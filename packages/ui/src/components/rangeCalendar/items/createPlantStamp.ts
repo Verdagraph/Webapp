@@ -1,5 +1,4 @@
 import { fromDate, getLocalTimeZone } from '@internationalized/date';
-import { mode } from 'mode-watcher';
 
 import {
 	type Cultivar,
@@ -8,15 +7,12 @@ import {
 	historyGetRange
 } from '@vdg-webapp/models';
 
-import { getColor } from '$utils';
+import { themeMode } from '$state/themeMode.svelte';
+import { getCultivarColors } from '$utils';
 
 import { type CalendarItem, type CalendarItemInfoPoint } from '../types';
 
 type StampPlant = PlantsCreateCommand['plants'][number];
-
-const defaultBaseColor = getColor('grass', 6, mode.current);
-const defaultBorderColor = getColor('grass', 11, mode.current);
-const defaultItemColor = getColor('grass', 8, mode.current);
 
 /**
  * Builds a preview CalendarItem for a not-yet-saved stamp staged in the Add
@@ -59,10 +55,11 @@ export function createPlantStampCalendarItem(value: {
 	const startDate = fromDate(minDate, getLocalTimeZone());
 	const endDate = fromDate(maxDate, getLocalTimeZone());
 
-	const fillColor = value.cultivar?.attributes.color?.baseColor || defaultBaseColor;
-	const borderColor =
-		value.cultivar?.attributes.color?.outlineColor || defaultBorderColor;
-	const itemColor = value.cultivar?.attributes.color?.textColor || defaultItemColor;
+	const {
+		fill: fillColor,
+		border: borderColor,
+		text: itemColor
+	} = getCultivarColors(value.cultivar, themeMode.current);
 
 	const infoPoints: CalendarItemInfoPoint[] = value.plant.expectedObservations.map(
 		(observation) => ({

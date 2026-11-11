@@ -3,8 +3,8 @@ import { z } from 'zod';
 
 import * as AnnualLifeCycle from './annualLifeCycle/index.js';
 import * as Classification from './classification/index.js';
-import * as Color from './color/index.js';
 import * as Companions from './companions/index.js';
+import * as Display from './display/index.js';
 import * as Ecology from './ecology/index.js';
 import * as Flowering from './flowering/index.js';
 import * as ExpectedGeometry from './geometry/index.js';
@@ -25,7 +25,7 @@ export * from './range.js';
 
 export const attributesSchemas = {
 	...AnnualLifeCycle.fields,
-	...Color,
+	...Display.fields,
 	...ExpectedGeometry.fields,
 	...Origin.fields,
 	...Sowing.fields,
@@ -60,7 +60,7 @@ export const CultivarAttributes = S.Record({
 	resistance: S.Optional(Resistance.ResistanceProfile),
 	harvest: S.Optional(Harvest.HarvestProfile),
 	flowering: S.Optional(Flowering.FloweringProfile),
-	color: S.Optional(Color.ColorProfile),
+	displayColor: S.Optional(Display.DisplayProfile),
 	expectedGeometry: S.Optional(ExpectedGeometry.ExpectedGeometryProfile),
 	webResources: S.Optional(WebResources.WebResourceProfile)
 });
@@ -82,7 +82,7 @@ export const CultivarAttributesUpdateCommandSchema = z
 		resistance: Resistance.ResistanceUpdateCommandSchema.optional(),
 		harvest: Harvest.HarvestUpdateCommandSchema.optional(),
 		flowering: Flowering.FloweringUpdateCommandSchema.optional(),
-		color: Color.ColorUpdateCommandSchema.optional(),
+		displayColor: Display.DisplayUpdateCommandSchema.optional(),
 		expectedGeometry: ExpectedGeometry.ExpectedGeometryUpdateCommandSchema.optional(),
 		webResources: WebResources.WebResourceUpdateCommandSchema.optional()
 	})

@@ -15,6 +15,9 @@
 			"abbreviation": "Am",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#E93D82"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 4,
@@ -99,8 +102,8 @@
 			"abbreviation": "Hrd",
 			"description": "Certified organic, heirloom.",
 			"attributes": {
-				"color": {
-					"baseColor": "#E5484D"
+				"displayColor": {
+					"fill": "#E5484D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/hopi-red-dye-organic",
@@ -137,6 +140,9 @@
 			"abbreviation": "Ak",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#7A9E5A"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 10,
@@ -206,8 +212,8 @@
 						"max": 100
 					}
 				},
-				"color": {
-					"baseColor": "#8E4EC6"
+				"displayColor": {
+					"fill": "#8E4EC6"
 				},
 				"classification": {
 					"lifecycle": "PERENNIAL"
@@ -273,6 +279,9 @@
 			"abbreviation": "Ar",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#46A758"
+				},
 				"annualLifeCycle": {
 					"maturityBasis": "TRANSPLANT"
 				},
@@ -392,8 +401,8 @@
 			"abbreviation": "Su",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/surrey",
@@ -453,6 +462,9 @@
 			"abbreviation": "As",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#30A46C"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 14,
@@ -545,8 +557,8 @@
 			"abbreviation": "Va",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"classification": {
 					"lifecycle": "PERENNIAL"
@@ -566,6 +578,9 @@
 			"abbreviation": "Be",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#B0285A"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 5,
@@ -814,8 +829,8 @@
 			"abbreviation": "Gb",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/golden-boy",
@@ -988,7 +1003,11 @@
 			"tags": [],
 			"abbreviation": "Be",
 			"description": "",
-			"attributes": {}
+			"attributes": {
+				"displayColor": {
+					"fill": "#46A758"
+				}
+			}
 		},
 		{
 			"name": "Broad Bean",
@@ -1104,6 +1123,9 @@
 			"abbreviation": "Br",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#30A46C"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 7,
@@ -1217,8 +1239,8 @@
 			"abbreviation": "Be",
 			"description": "Certified organic, hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/belstar-f1-certified-organic",
@@ -1243,8 +1265,8 @@
 			"abbreviation": "Bu",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#8E4EC6"
+				"displayColor": {
+					"fill": "#8E4EC6"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/burgundy-f1",
@@ -1433,6 +1455,9 @@
 			"abbreviation": "Bq",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#30A46C"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 7,
@@ -1527,6 +1552,9 @@
 			"abbreviation": "Bs",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#46A758"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 7,
@@ -1701,6 +1729,9 @@
 			"abbreviation": "Bb",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#46A758"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 8,
@@ -1805,8 +1836,8 @@
 			"abbreviation": "Ca",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"classification": {
 					"habit": "BUSH"
@@ -1900,8 +1931,8 @@
 						"max": 55
 					}
 				},
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/ferrari",
@@ -1923,8 +1954,8 @@
 						"max": 58
 					}
 				},
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"classification": {
 					"habit": "BUSH"
@@ -1943,8 +1974,8 @@
 			"abbreviation": "Gr",
 			"description": "Certified organic.",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"classification": {
 					"habit": "BUSH"
@@ -1986,8 +2017,8 @@
 			"abbreviation": "Go",
 			"description": "Certified organic.",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"classification": {
 					"habit": "BUSH"
@@ -2038,8 +2069,8 @@
 						"max": 55
 					}
 				},
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"classification": {
 					"habit": "BUSH"
@@ -2250,8 +2281,8 @@
 			"abbreviation": "Ve",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#8E4EC6"
+				"displayColor": {
+					"fill": "#8E4EC6"
 				},
 				"classification": {
 					"habit": "BUSH"
@@ -2271,6 +2302,9 @@
 			"abbreviation": "Cb",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#7FB36B"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 7,
@@ -2344,8 +2378,8 @@
 			"abbreviation": "Bi",
 			"description": "Certified organic, hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/bilko-f1-certified-organic",
@@ -2541,8 +2575,8 @@
 			"abbreviation": "Fa",
 			"description": "Certified organic, hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/famosa-f1-certified-organic",
@@ -2558,8 +2592,8 @@
 			"abbreviation": "Fa",
 			"description": "Certified organic, hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/farao-f1-certified-organic",
@@ -2658,8 +2692,8 @@
 			"abbreviation": "Rbi",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#8E4EC6"
+				"displayColor": {
+					"fill": "#8E4EC6"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/ruby-ball-improved-f1",
@@ -2675,8 +2709,8 @@
 			"abbreviation": "Rp",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#8E4EC6"
+				"displayColor": {
+					"fill": "#8E4EC6"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/ruby-perfection-f1",
@@ -2732,8 +2766,8 @@
 			"abbreviation": "Ti",
 			"description": "Certified organic, hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/tiara-f1-certified-organic",
@@ -2770,6 +2804,9 @@
 			"abbreviation": "Ca",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#F76B15"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 14,
@@ -2850,8 +2887,8 @@
 						"max": 70
 					}
 				},
-				"color": {
-					"baseColor": "#F76B15"
+				"displayColor": {
+					"fill": "#F76B15"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/autumn-king-organic",
@@ -2873,8 +2910,8 @@
 						"max": 75
 					}
 				},
-				"color": {
-					"baseColor": "#F76B15"
+				"displayColor": {
+					"fill": "#F76B15"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/bolero",
@@ -2896,8 +2933,8 @@
 						"max": 75
 					}
 				},
-				"color": {
-					"baseColor": "#F76B15"
+				"displayColor": {
+					"fill": "#F76B15"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/bolero-pelleted",
@@ -2913,8 +2950,8 @@
 			"abbreviation": "Ca",
 			"description": "Certified organic, hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#F76B15"
+				"displayColor": {
+					"fill": "#F76B15"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/caravel-certified-organic-f1",
@@ -2930,8 +2967,8 @@
 			"abbreviation": "Cst",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#F76B15"
+				"displayColor": {
+					"fill": "#F76B15"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/chantenay-seed-tape",
@@ -2947,8 +2984,8 @@
 			"abbreviation": "Cp",
 			"description": "Open pollinated.",
 			"attributes": {
-				"color": {
-					"baseColor": "#8E4EC6"
+				"displayColor": {
+					"fill": "#8E4EC6"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/cosmic-purple",
@@ -2970,8 +3007,8 @@
 						"max": 75
 					}
 				},
-				"color": {
-					"baseColor": "#8E4EC6"
+				"displayColor": {
+					"fill": "#8E4EC6"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/deep-purple",
@@ -2993,8 +3030,8 @@
 						"max": 85
 					}
 				},
-				"color": {
-					"baseColor": "#8E4EC6"
+				"displayColor": {
+					"fill": "#8E4EC6"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/dragons-organic",
@@ -3010,8 +3047,8 @@
 			"abbreviation": "Gn",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/gold-nugget-f1",
@@ -3033,8 +3070,8 @@
 						"max": 110
 					}
 				},
-				"color": {
-					"baseColor": "#F76B15"
+				"displayColor": {
+					"fill": "#F76B15"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/kuroda-nova",
@@ -3056,8 +3093,8 @@
 						"max": 60
 					}
 				},
-				"color": {
-					"baseColor": "#F76B15"
+				"displayColor": {
+					"fill": "#F76B15"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/little-fingers",
@@ -3073,8 +3110,8 @@
 			"abbreviation": "Lw",
 			"description": "Heirloom.",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/lunar-white",
@@ -3096,8 +3133,8 @@
 						"max": 60
 					}
 				},
-				"color": {
-					"baseColor": "#F76B15"
+				"displayColor": {
+					"fill": "#F76B15"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/mokum",
@@ -3119,8 +3156,8 @@
 						"max": 75
 					}
 				},
-				"color": {
-					"baseColor": "#F76B15"
+				"displayColor": {
+					"fill": "#F76B15"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/nantes-coreless",
@@ -3142,8 +3179,8 @@
 						"max": 58
 					}
 				},
-				"color": {
-					"baseColor": "#F76B15"
+				"displayColor": {
+					"fill": "#F76B15"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/napoli-organic",
@@ -3159,8 +3196,8 @@
 			"abbreviation": "Na",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#F76B15"
+				"displayColor": {
+					"fill": "#F76B15"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/narvik-f1",
@@ -3182,8 +3219,8 @@
 						"max": 65
 					}
 				},
-				"color": {
-					"baseColor": "#F76B15"
+				"displayColor": {
+					"fill": "#F76B15"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/neptune",
@@ -3205,8 +3242,8 @@
 						"max": 70
 					}
 				},
-				"color": {
-					"baseColor": "#F76B15"
+				"displayColor": {
+					"fill": "#F76B15"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/paris-market",
@@ -3228,8 +3265,8 @@
 						"max": 95
 					}
 				},
-				"color": {
-					"baseColor": "#8E4EC6"
+				"displayColor": {
+					"fill": "#8E4EC6"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/purple-haze",
@@ -3271,8 +3308,8 @@
 						"max": 76
 					}
 				},
-				"color": {
-					"baseColor": "#E5484D"
+				"displayColor": {
+					"fill": "#E5484D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/red-sun-f1",
@@ -3288,8 +3325,8 @@
 			"abbreviation": "Re",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#F76B15"
+				"displayColor": {
+					"fill": "#F76B15"
 				},
 				"resistance": {
 					"resistances": ["carrot rust fly"]
@@ -3314,8 +3351,8 @@
 						"max": 70
 					}
 				},
-				"color": {
-					"baseColor": "#F76B15"
+				"displayColor": {
+					"fill": "#F76B15"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/royal-chantenay",
@@ -3337,8 +3374,8 @@
 						"max": 65
 					}
 				},
-				"color": {
-					"baseColor": "#F76B15"
+				"displayColor": {
+					"fill": "#F76B15"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/scarlet-nantes",
@@ -3363,8 +3400,8 @@
 						"max": 120
 					}
 				},
-				"color": {
-					"baseColor": "#F76B15"
+				"displayColor": {
+					"fill": "#F76B15"
 				},
 				"resistance": {
 					"resistances": ["Alternaria"]
@@ -3389,8 +3426,8 @@
 						"max": 65
 					}
 				},
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/white-satin",
@@ -3412,8 +3449,8 @@
 						"max": 70
 					}
 				},
-				"color": {
-					"baseColor": "#F76B15"
+				"displayColor": {
+					"fill": "#F76B15"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/ya-ya-organic",
@@ -3435,8 +3472,8 @@
 						"max": 75
 					}
 				},
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/yellowstone-organic",
@@ -3453,6 +3490,9 @@
 			"abbreviation": "Cf",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#E8E2C8"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 7,
@@ -3535,8 +3575,8 @@
 						"max": 90
 					}
 				},
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/adona-f1-coated-certified-organic",
@@ -3558,8 +3598,8 @@
 						"max": 75
 					}
 				},
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/amazing-cauliflower-seeds",
@@ -3575,8 +3615,8 @@
 			"abbreviation": "Cl",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/clarify-f1",
@@ -3592,8 +3632,8 @@
 			"abbreviation": "Cl",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#F76B15"
+				"displayColor": {
+					"fill": "#F76B15"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/clementine-f1",
@@ -3635,8 +3675,8 @@
 						"max": 80
 					}
 				},
-				"color": {
-					"baseColor": "#8E4EC6"
+				"displayColor": {
+					"fill": "#8E4EC6"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/graffiti",
@@ -3672,8 +3712,8 @@
 			"abbreviation": "Pm",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#8E4EC6"
+				"displayColor": {
+					"fill": "#8E4EC6"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/purple-moon-f1",
@@ -3695,8 +3735,8 @@
 						"max": 75
 					}
 				},
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/skywalker-organic",
@@ -3712,8 +3752,8 @@
 			"abbreviation": "Sy",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/synergy-f1",
@@ -3755,8 +3795,8 @@
 						"max": 300
 					}
 				},
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/walcheren-winter",
@@ -3773,6 +3813,9 @@
 			"abbreviation": "Ce",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#BDEE63"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 20,
@@ -3875,8 +3918,8 @@
 			"abbreviation": "Cys",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/chinese-yellow-stem",
@@ -3953,6 +3996,9 @@
 			"abbreviation": "Co",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#FFC53D"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 7,
@@ -4373,6 +4419,9 @@
 			"abbreviation": "Cs",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#46A758"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 7,
@@ -4473,6 +4522,9 @@
 			"abbreviation": "Cu",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#30A46C"
+				},
 				"annualLifeCycle": {
 					"germToTransplant": {
 						"min": 21,
@@ -4553,8 +4605,8 @@
 			"abbreviation": "An",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/anya-f1",
@@ -4570,8 +4622,8 @@
 			"abbreviation": "Ar",
 			"description": "Open pollinated.",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/armenian",
@@ -4710,8 +4762,8 @@
 			"abbreviation": "Lba",
 			"description": "Open pollinated.",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/lebanese-beit-alpha",
@@ -4747,8 +4799,8 @@
 			"abbreviation": "Ma",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/manny-f1",
@@ -4804,8 +4856,8 @@
 			"abbreviation": "M7",
 			"description": "Certified organic, open pollinated.",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/marketmore-76-certified-organic",
@@ -5044,8 +5096,8 @@
 			"abbreviation": "Vi",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/vista-f1",
@@ -5082,6 +5134,9 @@
 			"abbreviation": "Db",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#AD7F58"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 8,
@@ -5260,6 +5315,9 @@
 			"abbreviation": "Eg",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#8E4EC6"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 7,
@@ -5585,6 +5643,9 @@
 			"abbreviation": "En",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#BDEE63"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 2,
@@ -5661,8 +5722,8 @@
 			"abbreviation": "Am",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#8E4EC6"
+				"displayColor": {
+					"fill": "#8E4EC6"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/adige-medio",
@@ -5741,8 +5802,8 @@
 			"abbreviation": "Gce",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/green-curled-endive",
@@ -5792,8 +5853,8 @@
 			"abbreviation": "Ne",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/nettuno",
@@ -5809,8 +5870,8 @@
 			"abbreviation": "Pe",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/perseo",
@@ -5840,8 +5901,8 @@
 			"abbreviation": "Tv",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/tvg1",
@@ -5858,6 +5919,9 @@
 			"abbreviation": "Fe",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#A8C97F"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 10,
@@ -5993,6 +6057,9 @@
 			"abbreviation": "Gl",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#30A46C"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 7,
@@ -6077,6 +6144,9 @@
 			"abbreviation": "Gl",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#E8DCC0"
+				},
 				"origin": {
 					"preferred": "DIRECT_SEED",
 					"allowed": ["DIRECT_SEED"]
@@ -6237,6 +6307,9 @@
 			"abbreviation": "Ka",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#3D7F5A"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 7,
@@ -6340,8 +6413,8 @@
 			"abbreviation": "Bm",
 			"description": "Certified organic.",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/black-magic-certified-organic",
@@ -6357,8 +6430,8 @@
 			"abbreviation": "Ch",
 			"description": "Certified organic, open pollinated.",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/champion-certified-organic",
@@ -6380,8 +6453,8 @@
 						"max": 120
 					}
 				},
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/crane-feather-king",
@@ -6403,8 +6476,8 @@
 						"max": 120
 					}
 				},
-				"color": {
-					"baseColor": "#E93D82"
+				"displayColor": {
+					"fill": "#E93D82"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/crane-feather-queen",
@@ -6440,8 +6513,8 @@
 			"abbreviation": "Hy",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/hydra-f1",
@@ -6511,8 +6584,8 @@
 			"abbreviation": "Me",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#8E4EC6"
+				"displayColor": {
+					"fill": "#8E4EC6"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/medusa",
@@ -6648,8 +6721,8 @@
 			"abbreviation": "Sc",
 			"description": "Certified organic.",
 			"attributes": {
-				"color": {
-					"baseColor": "#8E4EC6"
+				"displayColor": {
+					"fill": "#8E4EC6"
 				},
 				"size": {
 					"height": {
@@ -6818,6 +6891,9 @@
 			"abbreviation": "Kh",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#A8C97F"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 7,
@@ -6897,8 +6973,8 @@
 			"abbreviation": "As",
 			"description": "Certified organic, open pollinated.",
 			"attributes": {
-				"color": {
-					"baseColor": "#8E4EC6"
+				"displayColor": {
+					"fill": "#8E4EC6"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/azur-star-certified-organic",
@@ -6920,8 +6996,8 @@
 						"max": 55
 					}
 				},
-				"color": {
-					"baseColor": "#8E4EC6"
+				"displayColor": {
+					"fill": "#8E4EC6"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/kolibri",
@@ -6963,8 +7039,8 @@
 						"max": 69
 					}
 				},
-				"color": {
-					"baseColor": "#8E4EC6"
+				"displayColor": {
+					"fill": "#8E4EC6"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/purple-vienna",
@@ -6980,8 +7056,8 @@
 			"abbreviation": "Sp",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/sparta-f1",
@@ -6997,8 +7073,8 @@
 			"abbreviation": "Su",
 			"description": "Certified organic.",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/superschmelz-certified-organic",
@@ -7015,6 +7091,9 @@
 			"abbreviation": "Lk",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#7FB36B"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 10,
@@ -7123,8 +7202,8 @@
 			"abbreviation": "Bi",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/biker-f1",
@@ -7180,8 +7259,8 @@
 			"abbreviation": "Os",
 			"description": "Certified organic, hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/oslo-f1-certified-organic",
@@ -7198,6 +7277,9 @@
 			"abbreviation": "Le",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#BDEE63"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 7,
@@ -7345,8 +7427,8 @@
 			"abbreviation": "Ba",
 			"description": "Certified organic.",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/bauer-certified-organic",
@@ -7788,8 +7870,8 @@
 			"abbreviation": "Nrf",
 			"description": "Certified organic.",
 			"attributes": {
-				"color": {
-					"baseColor": "#E5484D"
+				"displayColor": {
+					"fill": "#E5484D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/new-red-fire-certified-organic",
@@ -7805,8 +7887,8 @@
 			"abbreviation": "Ne",
 			"description": "Certified organic.",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/newham-pelleted-certified-organic",
@@ -8078,8 +8160,8 @@
 			"abbreviation": "Tr",
 			"description": "Certified organic.",
 			"attributes": {
-				"color": {
-					"baseColor": "#E5484D"
+				"displayColor": {
+					"fill": "#E5484D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/truchas-pelleted-certified-organic",
@@ -8116,6 +8198,9 @@
 			"abbreviation": "Ml",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#F2B04D"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 5,
@@ -8363,8 +8448,8 @@
 			"abbreviation": "Tb",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#F76B15"
+				"displayColor": {
+					"fill": "#F76B15"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/tasty-bites-f1",
@@ -8401,6 +8486,9 @@
 			"abbreviation": "Me",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#BDEE63"
+				},
 				"origin": {
 					"preferred": "DIRECT_SEED",
 					"allowed": ["DIRECT_SEED"]
@@ -8645,6 +8733,9 @@
 			"abbreviation": "Mg",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#46A758"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 5,
@@ -8799,8 +8890,8 @@
 			"abbreviation": "Ma",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#8E4EC6"
+				"displayColor": {
+					"fill": "#8E4EC6"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/miz-america",
@@ -8881,8 +8972,8 @@
 						"max": 40
 					}
 				},
-				"color": {
-					"baseColor": "#8E4EC6"
+				"displayColor": {
+					"fill": "#8E4EC6"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/ruby-mizuna",
@@ -8923,8 +9014,8 @@
 			"abbreviation": "Sgc",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/southern-giant-curled",
@@ -9001,6 +9092,9 @@
 			"abbreviation": "Nz",
 			"description": "Open pollinated.",
 			"attributes": {
+				"displayColor": {
+					"fill": "#46A758"
+				},
 				"annualLifeCycle": {
 					"maturityBasis": "SOWING",
 					"maturityDays": {
@@ -9071,6 +9165,9 @@
 			"abbreviation": "Ok",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#30A46C"
+				},
 				"origin": {
 					"preferred": "DIRECT_SEED",
 					"allowed": ["DIRECT_SEED", "SEEDLING_TO_TRANSPLANT", "SEED_TO_TRANSPLANT"]
@@ -9146,6 +9243,9 @@
 			"abbreviation": "On",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#E0B24D"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 6,
@@ -9339,8 +9439,8 @@
 			"abbreviation": "Bl",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#E93D82"
+				"displayColor": {
+					"fill": "#E93D82"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/blush-f1",
@@ -9439,8 +9539,8 @@
 			"abbreviation": "Fr",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/frontier-f1",
@@ -9456,8 +9556,8 @@
 			"abbreviation": "Fu",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/fukagawa",
@@ -9722,6 +9822,9 @@
 			"abbreviation": "Pc",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#46A758"
+				},
 				"origin": {
 					"preferred": "DIRECT_SEED",
 					"allowed": ["DIRECT_SEED"]
@@ -9798,8 +9901,8 @@
 			"abbreviation": "Bo",
 			"description": "Certified organic, hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"resistance": {
 					"resistances": ["cold temperatures", "hot"]
@@ -10001,6 +10104,9 @@
 			"abbreviation": "Ps",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#E8DCC0"
+				},
 				"annualLifeCycle": {
 					"maturityBasis": "SOWING"
 				},
@@ -10111,6 +10217,9 @@
 			"abbreviation": "Pa",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#BDEE63"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 7,
@@ -10318,8 +10427,8 @@
 						"max": 58
 					}
 				},
-				"color": {
-					"baseColor": "#E93D82"
+				"displayColor": {
+					"fill": "#E93D82"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/dwarf-grey-sugar",
@@ -10458,8 +10567,8 @@
 			"abbreviation": "Osp",
 			"description": "Certified organic.",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/oregon-sugar-pod-ii-certified-organic",
@@ -10495,8 +10604,8 @@
 			"abbreviation": "P5",
 			"description": "Certified organic.",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/pls-595-certified-organic",
@@ -10589,8 +10698,8 @@
 			"abbreviation": "Sa",
 			"description": "Certified organic.",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"classification": {
 					"habit": "BUSH"
@@ -10670,6 +10779,9 @@
 			"abbreviation": "Pe",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#E5484D"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 10,
@@ -10946,8 +11058,8 @@
 			"abbreviation": "Fl",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/flavorburst-f1",
@@ -11069,8 +11181,8 @@
 			"abbreviation": "Jn",
 			"description": "Certified organic, heirloom.",
 			"attributes": {
-				"color": {
-					"baseColor": "#E5484D"
+				"displayColor": {
+					"fill": "#E5484D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/jimmy-nardello-certified-organic",
@@ -11166,8 +11278,8 @@
 			"abbreviation": "Pa",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/pathfinder-f1",
@@ -11203,8 +11315,8 @@
 			"abbreviation": "Pr",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#E5484D"
+				"displayColor": {
+					"fill": "#E5484D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/prism-f1",
@@ -11358,6 +11470,9 @@
 			"abbreviation": "Pb",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#46A758"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 8,
@@ -11658,8 +11773,8 @@
 			"abbreviation": "Nk",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"classification": {
 					"habit": "POLE"
@@ -11722,6 +11837,9 @@
 			"abbreviation": "Po",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#AD7F58"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 10,
@@ -11796,6 +11914,9 @@
 			"abbreviation": "Sq",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#FFC53D"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 7,
@@ -11872,6 +11993,9 @@
 			"abbreviation": "Pu",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#F76B15"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 7,
@@ -11983,8 +12107,8 @@
 			"abbreviation": "Bl",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/blanco-f1",
@@ -12000,8 +12124,8 @@
 			"abbreviation": "Ca",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/casperita-f1",
@@ -12091,8 +12215,8 @@
 			"abbreviation": "Ic",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/icicle-f1",
@@ -12148,8 +12272,8 @@
 			"abbreviation": "Jk",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/jade-knight-f1",
@@ -12179,8 +12303,8 @@
 			"abbreviation": "Mp",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/mint-prince-f1",
@@ -12256,8 +12380,8 @@
 						"max": 105
 					}
 				},
-				"color": {
-					"baseColor": "#F76B15"
+				"displayColor": {
+					"fill": "#F76B15"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/naked-bear",
@@ -12293,8 +12417,8 @@
 			"abbreviation": "Or",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#F76B15"
+				"displayColor": {
+					"fill": "#F76B15"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/orangita-f1",
@@ -12310,8 +12434,8 @@
 			"abbreviation": "Pp",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#E93D82"
+				"displayColor": {
+					"fill": "#E93D82"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/porcelain-princess-f1",
@@ -12449,8 +12573,8 @@
 			"abbreviation": "Wl",
 			"description": "Certified organic, heirloom.",
 			"attributes": {
-				"color": {
-					"baseColor": "#F76B15"
+				"displayColor": {
+					"fill": "#F76B15"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/winter-luxury-certified-organic",
@@ -12467,6 +12591,9 @@
 			"abbreviation": "Ra",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#E93D82"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 5,
@@ -12591,8 +12718,8 @@
 			"abbreviation": "Cbs",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#E5484D"
+				"displayColor": {
+					"fill": "#E5484D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/cherry-belle-seed-tape",
@@ -12711,8 +12838,8 @@
 			"abbreviation": "Or2",
 			"description": "Certified organic.",
 			"attributes": {
-				"color": {
-					"baseColor": "#E93D82"
+				"displayColor": {
+					"fill": "#E93D82"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/ostergruss-rosa-2-certified-organic",
@@ -12728,8 +12855,8 @@
 			"abbreviation": "Pe",
 			"description": "Certified organic, hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/pearl-certified-organic-f1",
@@ -12745,8 +12872,8 @@
 			"abbreviation": "Pu",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#8E4EC6"
+				"displayColor": {
+					"fill": "#8E4EC6"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/purpura-f1",
@@ -12762,8 +12889,8 @@
 			"abbreviation": "Ra",
 			"description": "Certified organic.",
 			"attributes": {
-				"color": {
-					"baseColor": "#E5484D"
+				"displayColor": {
+					"fill": "#E5484D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/raxe-certified-organic",
@@ -12799,8 +12926,8 @@
 			"abbreviation": "Ro",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#E5484D"
+				"displayColor": {
+					"fill": "#E5484D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/rover-f1",
@@ -12877,6 +13004,9 @@
 			"abbreviation": "Rh",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#C8324A"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 5,
@@ -12973,6 +13103,9 @@
 			"abbreviation": "Rb",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#E5484D"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 8,
@@ -13056,8 +13189,8 @@
 			"abbreviation": "Su",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"classification": {
 					"habit": "POLE"
@@ -13077,6 +13210,9 @@
 			"abbreviation": "Rt",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#C9A8D0"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 7,
@@ -13178,6 +13314,9 @@
 			"abbreviation": "Ss",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#E8DCC0"
+				},
 				"annualLifeCycle": {
 					"maturityBasis": "TRANSPLANT"
 				},
@@ -13369,6 +13508,9 @@
 			"abbreviation": "Sp",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#2E8B57"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 7,
@@ -13588,8 +13730,8 @@
 			"abbreviation": "Sp",
 			"description": "Certified organic, hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/space-f1-certified-organic",
@@ -13628,8 +13770,8 @@
 			"abbreviation": "Ag",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#F76B15"
+				"displayColor": {
+					"fill": "#F76B15"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/autumn-gold-f1",
@@ -13654,8 +13796,8 @@
 			"abbreviation": "Awb",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/autumn-wings-blend",
@@ -13671,8 +13813,8 @@
 			"abbreviation": "Bb",
 			"description": "Certified organic, open pollinated.",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/baby-blue-certified-organic",
@@ -13832,8 +13974,8 @@
 			"abbreviation": "Bd",
 			"description": "Certified organic.",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/bush-delicata-certified-organic",
@@ -13878,8 +14020,8 @@
 			"abbreviation": "Bu",
 			"description": "Certified organic, hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#D2B48C"
+				"displayColor": {
+					"fill": "#D2B48C"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/butterbaby-f1-certifed-organic",
@@ -13947,8 +14089,8 @@
 			"abbreviation": "Em",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/emerald-f1",
@@ -13987,8 +14129,8 @@
 			"abbreviation": "Gos",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/galaxy-of-stars-f1",
@@ -14004,8 +14146,8 @@
 			"abbreviation": "Gsc",
 			"description": "Open pollinated.",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/golden-summer-crookneck",
@@ -14087,8 +14229,8 @@
 			"abbreviation": "Gp",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/green-pearl-f1",
@@ -14213,8 +14355,8 @@
 			"abbreviation": "Llm",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/lunch-lady-mix",
@@ -14230,8 +14372,8 @@
 			"abbreviation": "Ma",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/magda-f1",
@@ -14301,8 +14443,8 @@
 			"abbreviation": "Pp",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#E93D82"
+				"displayColor": {
+					"fill": "#E93D82"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/pink-panther-f1",
@@ -14668,6 +14810,9 @@
 			"abbreviation": "Sc",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#C8324A"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 7,
@@ -14798,8 +14943,8 @@
 						"max": 60
 					}
 				},
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/eldorado",
@@ -14861,8 +15006,8 @@
 						"max": 60
 					}
 				},
-				"color": {
-					"baseColor": "#E93D82"
+				"displayColor": {
+					"fill": "#E93D82"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/peppermint",
@@ -14898,8 +15043,8 @@
 			"abbreviation": "Rs",
 			"description": "Certified organic.",
 			"attributes": {
-				"color": {
-					"baseColor": "#E5484D"
+				"displayColor": {
+					"fill": "#E5484D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/rhubarb-supreme-certified-organic",
@@ -14939,6 +15084,9 @@
 			"abbreviation": "Tm",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#BDEE63"
+				},
 				"annualLifeCycle": {
 					"maturityBasis": "TRANSPLANT"
 				},
@@ -15033,6 +15181,9 @@
 			"abbreviation": "To",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#E5484D"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 7,
@@ -15488,8 +15639,8 @@
 			"abbreviation": "Ma",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#E5484D"
+				"displayColor": {
+					"fill": "#E5484D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/marzito-f1",
@@ -15933,8 +16084,8 @@
 			"abbreviation": "Rg",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#E5484D"
+				"displayColor": {
+					"fill": "#E5484D"
 				},
 				"classification": {
 					"habit": "INDETERMINATE"
@@ -16094,8 +16245,8 @@
 			"abbreviation": "Ss",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#F76B15"
+				"displayColor": {
+					"fill": "#F76B15"
 				},
 				"classification": {
 					"habit": "BUSH"
@@ -16174,8 +16325,8 @@
 			"abbreviation": "Sg",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/sweet-gold-f1",
@@ -16287,6 +16438,9 @@
 			"abbreviation": "Tu",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#C9A8D0"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 7,
@@ -16439,6 +16593,9 @@
 			"abbreviation": "Zu",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#30A46C"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 7,
@@ -16622,8 +16779,8 @@
 			"abbreviation": "Oe",
 			"description": "Certified organic, open pollinated.",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"classification": {
 					"habit": "POLE"
@@ -16703,6 +16860,9 @@
 			"abbreviation": "Fj",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#D6409F"
+				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/frizzy-joe",
 					"retrievedAt": "2026-10-20"
@@ -16717,6 +16877,9 @@
 			"abbreviation": "Fl",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#D6409F"
+				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/frizzy-lizzy",
 					"retrievedAt": "2026-10-20"
@@ -16731,6 +16894,9 @@
 			"abbreviation": "Gh",
 			"description": "Open pollinated.",
 			"attributes": {
+				"displayColor": {
+					"fill": "#D6409F"
+				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/garden-huckleberry",
 					"retrievedAt": "2026-10-20"
@@ -16745,6 +16911,9 @@
 			"abbreviation": "Rtt",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#D6409F"
+				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/red-tah-tsai",
 					"retrievedAt": "2026-10-20"
@@ -16759,6 +16928,9 @@
 			"abbreviation": "Ssp",
 			"description": "Hybrid.",
 			"attributes": {
+				"displayColor": {
+					"fill": "#D6409F"
+				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/saisai-purple",
 					"retrievedAt": "2026-10-20"
@@ -16773,6 +16945,9 @@
 			"abbreviation": "Th",
 			"description": "Hybrid.",
 			"attributes": {
+				"displayColor": {
+					"fill": "#D6409F"
+				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/thriller-f1",
 					"retrievedAt": "2026-10-20"
@@ -16787,6 +16962,9 @@
 			"abbreviation": "Bs",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#2E8B57"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 5,
@@ -17150,6 +17328,9 @@
 			"abbreviation": "Bg",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#D6409F"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 10,
@@ -17250,6 +17431,9 @@
 			"abbreviation": "Bo",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#0090FF"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 5,
@@ -17307,6 +17491,9 @@
 			"abbreviation": "Cw",
 			"description": "Open pollinated.",
 			"attributes": {
+				"displayColor": {
+					"fill": "#C9B27D"
+				},
 				"origin": {
 					"preferred": "DIRECT_SEED",
 					"allowed": ["DIRECT_SEED"]
@@ -17352,6 +17539,9 @@
 			"abbreviation": "Cn",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#F2F2F2"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 10,
@@ -17405,9 +17595,6 @@
 					"hardinessZone": 3,
 					"difficulty": "EASY"
 				},
-				"color": {
-					"baseColor": "#F2F2F2"
-				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/catnip",
 					"retrievedAt": "2026-10-20"
@@ -17423,6 +17610,9 @@
 			"abbreviation": "Cm",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#F2F2F2"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 10,
@@ -17483,8 +17673,8 @@
 			"abbreviation": "Gc",
 			"description": "Certified organic.",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/german-organic",
@@ -17501,6 +17691,9 @@
 			"abbreviation": "Cv",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#8FBF7F"
+				},
 				"origin": {
 					"preferred": "DIRECT_SEED",
 					"allowed": ["DIRECT_SEED"]
@@ -17542,6 +17735,9 @@
 			"abbreviation": "Ch",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#30A46C"
+				},
 				"origin": {
 					"preferred": "SEED_TO_TRANSPLANT",
 					"allowed": ["DIRECT_SEED", "SEEDLING_TO_TRANSPLANT", "SEED_TO_TRANSPLANT"]
@@ -17598,8 +17794,8 @@
 			"abbreviation": "Ch",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#8E4EC6"
+				"displayColor": {
+					"fill": "#8E4EC6"
 				},
 				"classification": {
 					"hardinessZone": 3
@@ -17618,8 +17814,8 @@
 			"abbreviation": "Gc",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/garlic-chives",
@@ -17659,6 +17855,9 @@
 			"abbreviation": "Cl",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#46A758"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 5,
@@ -17735,8 +17934,8 @@
 			"abbreviation": "Sa",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/santo-long-standing",
@@ -17757,8 +17956,8 @@
 			"abbreviation": "Sm",
 			"description": "Open pollinated.",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/santo-monogerm",
@@ -17779,8 +17978,8 @@
 			"abbreviation": "Sa",
 			"description": "Certified organic.",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/santo-organic",
@@ -17797,6 +17996,9 @@
 			"abbreviation": "Cx",
 			"description": "Open pollinated.",
 			"attributes": {
+				"displayColor": {
+					"fill": "#C9B27D"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 7,
@@ -17867,6 +18069,9 @@
 			"abbreviation": "Di",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#A8C97F"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 10,
@@ -17993,8 +18198,8 @@
 			"abbreviation": "Lim",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"size": {
 					"height": {
@@ -18031,6 +18236,9 @@
 			"abbreviation": "Fg",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#A8C97F"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 7,
@@ -18104,6 +18312,9 @@
 			"abbreviation": "Lv",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#8E4EC6"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 14,
@@ -18158,8 +18369,8 @@
 			"abbreviation": "Dm",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#8E4EC6"
+				"displayColor": {
+					"fill": "#8E4EC6"
 				},
 				"classification": {
 					"hardinessZone": 5
@@ -18184,8 +18395,8 @@
 			"abbreviation": "Fl",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#8E4EC6"
+				"displayColor": {
+					"fill": "#8E4EC6"
 				},
 				"classification": {
 					"hardinessZone": 5,
@@ -18222,8 +18433,8 @@
 			"abbreviation": "Se",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#8E4EC6"
+				"displayColor": {
+					"fill": "#8E4EC6"
 				},
 				"classification": {
 					"hardinessZone": 5
@@ -18243,6 +18454,9 @@
 			"abbreviation": "Lb",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#BDEE63"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 10,
@@ -18332,6 +18546,9 @@
 			"abbreviation": "Lg",
 			"description": "Open pollinated.",
 			"attributes": {
+				"displayColor": {
+					"fill": "#A8C97F"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 5,
@@ -18376,6 +18593,9 @@
 			"abbreviation": "Lq",
 			"description": "Open pollinated.",
 			"attributes": {
+				"displayColor": {
+					"fill": "#6B4E3D"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 7,
@@ -18440,6 +18660,9 @@
 			"abbreviation": "Lo",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#30A46C"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 10,
@@ -18492,6 +18715,9 @@
 			"abbreviation": "Mj",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#8FB38F"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 7,
@@ -18548,6 +18774,9 @@
 			"abbreviation": "Mt",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#FFE629"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 4,
@@ -18620,6 +18849,9 @@
 			"abbreviation": "Mi",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#3DAA6D"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 10,
@@ -18732,6 +18964,9 @@
 			"abbreviation": "Oe",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#6FA070"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 7,
@@ -18828,6 +19063,9 @@
 			"abbreviation": "Pa",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#30A46C"
+				},
 				"origin": {
 					"preferred": "DIRECT_SEED",
 					"allowed": ["DIRECT_SEED", "SEEDLING_TO_TRANSPLANT", "SEED_TO_TRANSPLANT"]
@@ -18952,6 +19190,9 @@
 			"abbreviation": "Rm",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#5E8C7B"
+				},
 				"origin": {
 					"preferred": "SEED_TO_TRANSPLANT",
 					"allowed": ["DIRECT_SEED", "SEEDLING_TO_TRANSPLANT", "SEED_TO_TRANSPLANT"]
@@ -18993,6 +19234,9 @@
 			"abbreviation": "Sg",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#8FA89A"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 14,
@@ -19068,6 +19312,9 @@
 			"abbreviation": "Sv",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#6FA070"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 10,
@@ -19134,8 +19381,8 @@
 			"abbreviation": "Ws",
 			"description": "Open pollinated.",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"classification": {
 					"hardinessZone": 5,
@@ -19156,6 +19403,9 @@
 			"abbreviation": "Sh",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#AB4ABA"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 7,
@@ -19244,6 +19494,9 @@
 			"abbreviation": "Sv",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#8FBF7F"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 10,
@@ -19299,6 +19552,9 @@
 			"abbreviation": "Ne",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#3D7F5A"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 14,
@@ -19353,6 +19609,9 @@
 			"abbreviation": "Th",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#6F9A7B"
+				},
 				"origin": {
 					"preferred": "SEED_TO_TRANSPLANT",
 					"allowed": ["DIRECT_SEED", "SEEDLING_TO_TRANSPLANT", "SEED_TO_TRANSPLANT"]
@@ -19443,6 +19702,9 @@
 			"abbreviation": "Stb",
 			"description": "Certified organic.",
 			"attributes": {
+				"displayColor": {
+					"fill": "#D6409F"
+				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/sweet-thai-basil-certified-organic",
 					"retrievedAt": "2026-10-20"
@@ -19457,6 +19719,9 @@
 			"abbreviation": "Ag",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#8E4EC6"
+				},
 				"origin": {
 					"preferred": "SEED_TO_TRANSPLANT",
 					"allowed": ["DIRECT_SEED", "SEEDLING_TO_TRANSPLANT", "SEED_TO_TRANSPLANT"],
@@ -19509,8 +19774,8 @@
 			"abbreviation": "Lm",
 			"description": "Open pollinated.",
 			"attributes": {
-				"color": {
-					"baseColor": "#8E4EC6"
+				"displayColor": {
+					"fill": "#8E4EC6"
 				},
 				"classification": {
 					"hardinessZone": 6
@@ -19536,6 +19801,9 @@
 			"abbreviation": "Al",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#F2F2F2"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 5,
@@ -19603,8 +19871,8 @@
 			"abbreviation": "Dp",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#8E4EC6"
+				"displayColor": {
+					"fill": "#8E4EC6"
 				},
 				"size": {
 					"height": {
@@ -19626,8 +19894,8 @@
 			"abbreviation": "Sc",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"size": {
 					"height": {
@@ -19669,6 +19937,9 @@
 			"abbreviation": "Au",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#FFE629"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 5,
@@ -19707,8 +19978,8 @@
 			"abbreviation": "Bog",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"classification": {
 					"lifecycle": "PERENNIAL"
@@ -19728,6 +19999,9 @@
 			"abbreviation": "Be",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#0090FF"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 30,
@@ -19779,6 +20053,9 @@
 			"abbreviation": "Bt",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#E8DCC0"
+				},
 				"origin": {
 					"preferred": "SEED_TO_TRANSPLANT",
 					"allowed": ["DIRECT_SEED", "SEEDLING_TO_TRANSPLANT", "SEED_TO_TRANSPLANT"]
@@ -19837,6 +20114,9 @@
 			"abbreviation": "Cl",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#F76B15"
+				},
 				"origin": {
 					"preferred": "DIRECT_SEED",
 					"allowed": ["DIRECT_SEED", "SEEDLING_TO_TRANSPLANT", "SEED_TO_TRANSPLANT"]
@@ -19876,8 +20156,8 @@
 			"abbreviation": "Fg",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"size": {
 					"height": {
@@ -19918,8 +20198,8 @@
 			"abbreviation": "Pbm",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/pacific-beauty-mix",
@@ -19935,8 +20215,8 @@
 			"abbreviation": "Pbm",
 			"description": "Certified organic.",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/pacific-beauty-mix-organic-1",
@@ -19958,8 +20238,8 @@
 						"max": 14
 					}
 				},
-				"color": {
-					"baseColor": "#F76B15"
+				"displayColor": {
+					"fill": "#F76B15"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/single-orange",
@@ -19976,6 +20256,9 @@
 			"abbreviation": "Cp",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#F76B15"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 14,
@@ -20024,8 +20307,8 @@
 			"abbreviation": "Co",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#F76B15"
+				"displayColor": {
+					"fill": "#F76B15"
 				},
 				"classification": {
 					"hardinessZone": 8
@@ -20158,6 +20441,9 @@
 			"abbreviation": "Cm",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#6E56CF"
+				},
 				"origin": {
 					"preferred": "SEED_TO_TRANSPLANT",
 					"allowed": ["DIRECT_SEED", "SEEDLING_TO_TRANSPLANT", "SEED_TO_TRANSPLANT"]
@@ -20221,8 +20507,8 @@
 			"abbreviation": "Bp",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#3E63DD"
+				"displayColor": {
+					"fill": "#3E63DD"
 				},
 				"classification": {
 					"hardinessZone": 4,
@@ -20243,6 +20529,9 @@
 			"abbreviation": "Ce",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#E93D82"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 6,
@@ -20319,8 +20608,8 @@
 			"abbreviation": "Ct",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#E5484D"
+				"displayColor": {
+					"fill": "#E5484D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/china-town",
@@ -20365,6 +20654,9 @@
 			"abbreviation": "Ct",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#4F5BA8"
+				},
 				"origin": {
 					"preferred": "DIRECT_SEED",
 					"allowed": ["DIRECT_SEED", "SEEDLING_TO_TRANSPLANT", "SEED_TO_TRANSPLANT"]
@@ -20429,6 +20721,9 @@
 			"abbreviation": "Ca",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#8E4EC6"
+				},
 				"annualLifeCycle": {
 					"germToTransplant": {
 						"min": 42,
@@ -20662,6 +20957,9 @@
 			"abbreviation": "Cl",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#D6409F"
+				},
 				"origin": {
 					"preferred": "DIRECT_SEED",
 					"allowed": ["DIRECT_SEED"]
@@ -20703,8 +21001,8 @@
 			"abbreviation": "Fts",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"size": {
 					"height": {
@@ -20727,6 +21025,9 @@
 			"abbreviation": "Cm",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#D6409F"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 10,
@@ -20781,8 +21082,8 @@
 			"abbreviation": "Rmb",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#E93D82"
+				"displayColor": {
+					"fill": "#E93D82"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/rocky-mountain-bee-plant",
@@ -20798,8 +21099,8 @@
 			"abbreviation": "Sf",
 			"description": "Open pollinated.",
 			"attributes": {
-				"color": {
-					"baseColor": "#E93D82"
+				"displayColor": {
+					"fill": "#E93D82"
 				},
 				"size": {
 					"height": {
@@ -20822,6 +21123,9 @@
 			"abbreviation": "Co",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#8E4EC6"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 14,
@@ -20883,6 +21187,9 @@
 			"abbreviation": "Cb",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#6E56CF"
+				},
 				"origin": {
 					"preferred": "DIRECT_SEED",
 					"allowed": ["DIRECT_SEED", "SEEDLING_TO_TRANSPLANT", "SEED_TO_TRANSPLANT"]
@@ -20937,8 +21244,8 @@
 			"abbreviation": "Rc",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#E5484D"
+				"displayColor": {
+					"fill": "#E5484D"
 				},
 				"classification": {
 					"hardinessZone": 3,
@@ -20959,6 +21266,9 @@
 			"abbreviation": "Cp",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#FFE629"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 5,
@@ -21017,6 +21327,9 @@
 			"abbreviation": "Cf",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#0090FF"
+				},
 				"origin": {
 					"preferred": "DIRECT_SEED",
 					"allowed": ["DIRECT_SEED", "SEEDLING_TO_TRANSPLANT", "SEED_TO_TRANSPLANT"]
@@ -21067,8 +21380,8 @@
 			"abbreviation": "Bb",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#8E4EC6"
+				"displayColor": {
+					"fill": "#8E4EC6"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/black-ball",
@@ -21090,8 +21403,8 @@
 			"abbreviation": "Bb",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#3E63DD"
+				"displayColor": {
+					"fill": "#3E63DD"
 				},
 				"size": {
 					"height": {
@@ -21174,6 +21487,9 @@
 			"abbreviation": "Cs",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#D6409F"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 3,
@@ -21249,8 +21565,8 @@
 			"abbreviation": "Bl",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#F76B15"
+				"displayColor": {
+					"fill": "#F76B15"
 				},
 				"size": {
 					"height": {
@@ -21272,8 +21588,8 @@
 			"abbreviation": "Ccm",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/cotton-candy-mix",
@@ -21303,8 +21619,8 @@
 			"abbreviation": "Dca",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"size": {
 					"height": {
@@ -21326,8 +21642,8 @@
 			"abbreviation": "Dcr",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#E93D82"
+				"displayColor": {
+					"fill": "#E93D82"
 				},
 				"size": {
 					"height": {
@@ -21348,8 +21664,8 @@
 			"abbreviation": "Dcs",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/snow-puff",
@@ -21365,8 +21681,8 @@
 			"abbreviation": "Mb",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#8E4EC6"
+				"displayColor": {
+					"fill": "#8E4EC6"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/mini-blend",
@@ -21382,8 +21698,8 @@
 			"abbreviation": "Pu",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"size": {
 					"height": {
@@ -21404,8 +21720,8 @@
 			"abbreviation": "Sm",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#8E4EC6"
+				"displayColor": {
+					"fill": "#8E4EC6"
 				},
 				"size": {
 					"height": {
@@ -21442,6 +21758,9 @@
 			"abbreviation": "Cy",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#0090FF"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 5,
@@ -21494,8 +21813,8 @@
 						"max": 10
 					}
 				},
-				"color": {
-					"baseColor": "#3E63DD"
+				"displayColor": {
+					"fill": "#3E63DD"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/chinese-forget-me-nots",
@@ -21512,6 +21831,9 @@
 			"abbreviation": "Da",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#F2F2F2"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 10,
@@ -21616,6 +21938,9 @@
 			"abbreviation": "De",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#0090FF"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 14,
@@ -21658,8 +21983,8 @@
 			"abbreviation": "Mfm",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/magic-fountains-mix",
@@ -21675,8 +22000,8 @@
 			"abbreviation": "Rl",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#8E4EC6"
+				"displayColor": {
+					"fill": "#8E4EC6"
 				},
 				"size": {
 					"height": {
@@ -21698,6 +22023,9 @@
 			"abbreviation": "Di",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#D6409F"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 10,
@@ -21747,8 +22075,8 @@
 			"abbreviation": "Sw",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"classification": {
 					"lifecycle": "PERENNIAL"
@@ -21768,6 +22096,9 @@
 			"abbreviation": "Dd",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#7CE2FE"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 14,
@@ -21859,6 +22190,9 @@
 			"abbreviation": "Ec",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#AB4ABA"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 10,
@@ -21925,8 +22259,8 @@
 			"abbreviation": "Pc",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#8E4EC6"
+				"displayColor": {
+					"fill": "#8E4EC6"
 				},
 				"classification": {
 					"hardinessZone": 3,
@@ -21947,6 +22281,9 @@
 			"abbreviation": "Ey",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#4F6BA8"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 5,
@@ -21998,6 +22335,9 @@
 			"abbreviation": "Eu",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#6F9A9A"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 14,
@@ -22057,8 +22397,8 @@
 			"abbreviation": "Hlw",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/heart-leaf-websteriana",
@@ -22074,8 +22414,8 @@
 			"abbreviation": "Rbp",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#30A46C"
+				"displayColor": {
+					"fill": "#30A46C"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/red-box-polyanthemos",
@@ -22124,6 +22464,9 @@
 			"abbreviation": "Ep",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#FFE629"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 5,
@@ -22167,8 +22510,8 @@
 			"abbreviation": "Pep",
 			"description": "Open pollinated.",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"classification": {
 					"lifecycle": "PERENNIAL"
@@ -22188,6 +22531,9 @@
 			"abbreviation": "Fx",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#0090FF"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 20,
@@ -22273,8 +22619,8 @@
 			"abbreviation": "Lf",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#3E63DD"
+				"displayColor": {
+					"fill": "#3E63DD"
 				},
 				"classification": {
 					"lifecycle": "PERENNIAL"
@@ -22294,6 +22640,9 @@
 			"abbreviation": "Fo",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#AB4ABA"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 14,
@@ -22352,8 +22701,8 @@
 			"abbreviation": "Dp",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#E93D82"
+				"displayColor": {
+					"fill": "#E93D82"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/dalmation-peach-f1",
@@ -22369,8 +22718,8 @@
 			"abbreviation": "Dw",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/dalmation-white-f1",
@@ -22386,8 +22735,8 @@
 			"abbreviation": "Fo",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#8E4EC6"
+				"displayColor": {
+					"fill": "#8E4EC6"
 				},
 				"classification": {
 					"hardinessZone": 3
@@ -22440,6 +22789,9 @@
 			"abbreviation": "Gd",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#F76B15"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 7,
@@ -22497,8 +22849,8 @@
 			"abbreviation": "Bl",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/blanketflower",
@@ -22515,6 +22867,9 @@
 			"abbreviation": "Gi",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#0090FF"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 17,
@@ -22558,8 +22913,8 @@
 			"abbreviation": "Beg",
 			"description": "Open pollinated.",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/birds-eye",
@@ -22575,8 +22930,8 @@
 			"abbreviation": "Gg",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#3E63DD"
+				"displayColor": {
+					"fill": "#3E63DD"
 				},
 				"size": {
 					"height": {
@@ -22598,6 +22953,9 @@
 			"abbreviation": "Gj",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#E5484D"
+				},
 				"origin": {
 					"preferred": "SEED_TO_TRANSPLANT",
 					"allowed": ["DIRECT_SEED", "SEEDLING_TO_TRANSPLANT", "SEED_TO_TRANSPLANT"]
@@ -22633,8 +22991,8 @@
 			"abbreviation": "Se",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#E5484D"
+				"displayColor": {
+					"fill": "#E5484D"
 				},
 				"classification": {
 					"lifecycle": "PERENNIAL"
@@ -22654,6 +23012,9 @@
 			"abbreviation": "Go",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#8E4EC6"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 7,
@@ -22764,6 +23125,9 @@
 			"abbreviation": "Gy",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#F2F2F2"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 10,
@@ -22803,8 +23167,8 @@
 			"abbreviation": "Bb",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"size": {
 					"height": {
@@ -22826,6 +23190,9 @@
 			"abbreviation": "He",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#FFC53D"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 7,
@@ -22875,8 +23242,8 @@
 			"abbreviation": "As",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"classification": {
 					"hardinessZone": 3,
@@ -22897,6 +23264,9 @@
 			"abbreviation": "Hh",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#D6409F"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 10,
@@ -22960,8 +23330,8 @@
 			"abbreviation": "Is",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/indian-spring",
@@ -22978,6 +23348,9 @@
 			"abbreviation": "Ib",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#F2F2F2"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 10,
@@ -23040,8 +23413,8 @@
 			"abbreviation": "Ca",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#E93D82"
+				"displayColor": {
+					"fill": "#E93D82"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/candytuft",
@@ -23058,6 +23431,9 @@
 			"abbreviation": "Lt",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#D6409F"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 15,
@@ -23121,8 +23497,8 @@
 						"max": 20
 					}
 				},
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"size": {
 					"height": {
@@ -23145,6 +23521,9 @@
 			"abbreviation": "Lb",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#0090FF"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 15,
@@ -23188,8 +23567,8 @@
 			"abbreviation": "Mb",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#3E63DD"
+				"displayColor": {
+					"fill": "#3E63DD"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/midnight-blue",
@@ -23206,6 +23585,9 @@
 			"abbreviation": "Ln",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#8E4EC6"
+				},
 				"origin": {
 					"preferred": "DIRECT_SEED",
 					"allowed": ["DIRECT_SEED"]
@@ -23239,8 +23621,8 @@
 			"abbreviation": "Ho",
 			"description": "Heirloom.",
 			"attributes": {
-				"color": {
-					"baseColor": "#E93D82"
+				"displayColor": {
+					"fill": "#E93D82"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/honesty",
@@ -23257,6 +23639,9 @@
 			"abbreviation": "Lu",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#6E56CF"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 14,
@@ -23330,6 +23715,9 @@
 			"abbreviation": "Mg",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#F76B15"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 4,
@@ -23387,8 +23775,8 @@
 			"abbreviation": "Br",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#E5484D"
+				"displayColor": {
+					"fill": "#E5484D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/brocade",
@@ -23428,8 +23816,8 @@
 			"abbreviation": "Rc",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"size": {
 					"height": {
@@ -23451,8 +23839,8 @@
 			"abbreviation": "Sm",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/french-marigold-sparky-mix",
@@ -23488,8 +23876,8 @@
 			"abbreviation": "Sb",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/strawberry-blonde",
@@ -23531,6 +23919,9 @@
 			"abbreviation": "Mw",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#D6409F"
+				},
 				"origin": {
 					"preferred": "SEED_TO_TRANSPLANT",
 					"allowed": ["DIRECT_SEED", "SEEDLING_TO_TRANSPLANT", "SEED_TO_TRANSPLANT"]
@@ -23579,8 +23970,8 @@
 			"abbreviation": "Bb",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#F76B15"
+				"displayColor": {
+					"fill": "#F76B15"
 				},
 				"classification": {
 					"hardinessZone": 3,
@@ -23647,6 +24038,9 @@
 			"abbreviation": "Mo",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#0090FF"
+				},
 				"origin": {
 					"preferred": "DIRECT_SEED",
 					"allowed": ["DIRECT_SEED"],
@@ -23701,8 +24095,8 @@
 			"abbreviation": "Hb",
 			"description": "Heirloom, open pollinated.",
 			"attributes": {
-				"color": {
-					"baseColor": "#3E63DD"
+				"displayColor": {
+					"fill": "#3E63DD"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/heavenly-blue",
@@ -23719,6 +24113,9 @@
 			"abbreviation": "Nt",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#F76B15"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 7,
@@ -23828,8 +24225,8 @@
 			"abbreviation": "Eoi",
 			"description": "Heirloom.",
 			"attributes": {
-				"color": {
-					"baseColor": "#E5484D"
+				"displayColor": {
+					"fill": "#E5484D"
 				},
 				"size": {
 					"height": {
@@ -23856,8 +24253,8 @@
 			"abbreviation": "Gg",
 			"description": "Heirloom.",
 			"attributes": {
-				"color": {
-					"baseColor": "#E5484D"
+				"displayColor": {
+					"fill": "#E5484D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/glorious-gleam",
@@ -23938,8 +24335,8 @@
 			"abbreviation": "Tta",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/tip-top-alaska-mix",
@@ -23960,8 +24357,8 @@
 			"abbreviation": "Tta",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#E93D82"
+				"displayColor": {
+					"fill": "#E93D82"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/tip-top-alaska-salmon",
@@ -23998,6 +24395,9 @@
 			"abbreviation": "Nw",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#FFC53D"
+				},
 				"origin": {
 					"preferred": "DIRECT_SEED",
 					"allowed": ["DIRECT_SEED"]
@@ -24037,6 +24437,9 @@
 			"abbreviation": "Nm",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#7CE2FE"
+				},
 				"annualLifeCycle": {
 					"germToTransplant": {
 						"min": 42,
@@ -24066,8 +24469,8 @@
 			"abbreviation": "Bbe",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#3E63DD"
+				"displayColor": {
+					"fill": "#3E63DD"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/baby-blue-eyes",
@@ -24103,6 +24506,9 @@
 			"abbreviation": "Ni",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#F2F2F2"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 10,
@@ -24151,8 +24557,8 @@
 			"abbreviation": "Jt",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"size": {
 					"height": {
@@ -24175,6 +24581,9 @@
 			"abbreviation": "Ng",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#7CE2FE"
+				},
 				"origin": {
 					"preferred": "SEED_TO_TRANSPLANT",
 					"allowed": ["DIRECT_SEED", "SEEDLING_TO_TRANSPLANT", "SEED_TO_TRANSPLANT"]
@@ -24253,6 +24662,9 @@
 			"abbreviation": "Om",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#8E4EC6"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 10,
@@ -24395,8 +24807,8 @@
 			"abbreviation": "Pmm",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#8E4EC6"
+				"displayColor": {
+					"fill": "#8E4EC6"
 				},
 				"size": {
 					"height": {
@@ -24418,6 +24830,9 @@
 			"abbreviation": "Pg",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#E8DCC0"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 10,
@@ -24501,6 +24916,9 @@
 			"abbreviation": "Pc",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#6E56CF"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 12,
@@ -24547,8 +24965,8 @@
 			"abbreviation": "Cb",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#3E63DD"
+				"displayColor": {
+					"fill": "#3E63DD"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/california-bluebell",
@@ -24579,6 +24997,9 @@
 			"abbreviation": "Ph",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#D6409F"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 5,
@@ -24655,6 +25076,9 @@
 			"abbreviation": "Pp",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#E5484D"
+				},
 				"origin": {
 					"preferred": "DIRECT_SEED",
 					"allowed": ["DIRECT_SEED"],
@@ -24744,8 +25168,8 @@
 			"abbreviation": "Cm",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"classification": {
 					"hardinessZone": 3
@@ -24770,8 +25194,8 @@
 			"abbreviation": "Fp",
 			"description": "Heirloom.",
 			"attributes": {
-				"color": {
-					"baseColor": "#E5484D"
+				"displayColor": {
+					"fill": "#E5484D"
 				},
 				"size": {
 					"height": {
@@ -24949,6 +25373,9 @@
 			"abbreviation": "Pr",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#8E4EC6"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 10,
@@ -25014,6 +25441,9 @@
 			"abbreviation": "Rg",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#E93D82"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 10,
@@ -25106,6 +25536,9 @@
 			"abbreviation": "Rb",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#FFC53D"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 5,
@@ -25164,8 +25597,8 @@
 			"abbreviation": "Bes",
 			"description": "Heirloom.",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/black-eyed-susan",
@@ -25181,8 +25614,8 @@
 			"abbreviation": "Ca",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#F76B15"
+				"displayColor": {
+					"fill": "#F76B15"
 				},
 				"classification": {
 					"lifecycle": "PERENNIAL"
@@ -25208,6 +25641,9 @@
 			"abbreviation": "Sl",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#0090FF"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 14,
@@ -25266,8 +25702,8 @@
 			"abbreviation": "Bb",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#3E63DD"
+				"displayColor": {
+					"fill": "#3E63DD"
 				},
 				"classification": {
 					"hardinessZone": 8
@@ -25292,6 +25728,9 @@
 			"abbreviation": "Sc",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#6E56CF"
+				},
 				"annualLifeCycle": {
 					"germToTransplant": {
 						"min": 56,
@@ -25331,8 +25770,8 @@
 			"abbreviation": "Fm",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#F9B572"
+				"displayColor": {
+					"fill": "#F9B572"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/fata-morgana",
@@ -25397,6 +25836,9 @@
 			"abbreviation": "Fs",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#8FA89A"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 21,
@@ -25433,6 +25875,9 @@
 			"abbreviation": "Sn",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#D6409F"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 10,
@@ -25494,8 +25939,8 @@
 			"abbreviation": "Mbc",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#E93D82"
+				"displayColor": {
+					"fill": "#E93D82"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/madame-butterfly-cherry-bronze-f1",
@@ -25517,8 +25962,8 @@
 			"abbreviation": "Mbi",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/madame-butterfly-ivory-f1",
@@ -25540,8 +25985,8 @@
 			"abbreviation": "Mbm",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/madame-butterfly-mix-f1",
@@ -25563,8 +26008,8 @@
 			"abbreviation": "Pab",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/potomac-apple-blossom-f1",
@@ -25600,8 +26045,8 @@
 			"abbreviation": "Pi",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/potomac-ivory-f1",
@@ -25623,8 +26068,8 @@
 			"abbreviation": "Po",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/potomac-orange-f1",
@@ -25669,6 +26114,9 @@
 			"abbreviation": "Sp",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#D6409F"
+				},
 				"annualLifeCycle": {
 					"germToTransplant": {
 						"min": 56,
@@ -25708,8 +26156,8 @@
 			"abbreviation": "Rs",
 			"description": "Open pollinated.",
 			"attributes": {
-				"color": {
-					"baseColor": "#E93D82"
+				"displayColor": {
+					"fill": "#E93D82"
 				},
 				"classification": {
 					"lifecycle": "PERENNIAL"
@@ -25729,6 +26177,9 @@
 			"abbreviation": "Sa",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#8E4EC6"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 21,
@@ -25816,6 +26267,9 @@
 			"abbreviation": "St",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#D6409F"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 3,
@@ -25872,8 +26326,8 @@
 			"abbreviation": "Ess",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#8E4EC6"
+				"displayColor": {
+					"fill": "#8E4EC6"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/stocks-evening-scented",
@@ -25889,8 +26343,8 @@
 			"abbreviation": "Ka",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#F9B572"
+				"displayColor": {
+					"fill": "#F9B572"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/katz-apricot",
@@ -25906,8 +26360,8 @@
 			"abbreviation": "Kcb",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#E93D82"
+				"displayColor": {
+					"fill": "#E93D82"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/katz-cherry-blossom",
@@ -25923,8 +26377,8 @@
 			"abbreviation": "Klb",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#8E4EC6"
+				"displayColor": {
+					"fill": "#8E4EC6"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/katz-lavender-blue",
@@ -25955,6 +26409,9 @@
 			"abbreviation": "St",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#E5484D"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 7,
@@ -26141,6 +26598,9 @@
 			"abbreviation": "Sf",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#FFC53D"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 5,
@@ -26194,8 +26654,8 @@
 			"abbreviation": "Br",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#E93D82"
+				"displayColor": {
+					"fill": "#E93D82"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/bright-rose",
@@ -26211,8 +26671,8 @@
 			"abbreviation": "Cr",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/copper-red",
@@ -26228,8 +26688,8 @@
 			"abbreviation": "Gy",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/golden-yellow",
@@ -26265,8 +26725,8 @@
 			"abbreviation": "Sr",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#F9B572"
+				"displayColor": {
+					"fill": "#F9B572"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/salmon-rose",
@@ -26282,8 +26742,8 @@
 			"abbreviation": "Sr",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/silvery-rose",
@@ -26299,8 +26759,8 @@
 			"abbreviation": "Wh",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/white-strawflower",
@@ -26317,6 +26777,9 @@
 			"abbreviation": "Su",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#FFE629"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 10,
@@ -26388,8 +26851,8 @@
 			"abbreviation": "Bs",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/big-smile",
@@ -26405,8 +26868,8 @@
 			"abbreviation": "Cr",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/cherry-rose-f1",
@@ -26436,8 +26899,8 @@
 			"abbreviation": "Ds",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"size": {
 					"height": {
@@ -26524,8 +26987,8 @@
 			"abbreviation": "Lq",
 			"description": "Certified organic.",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/lemon-queen-organic",
@@ -26580,8 +27043,8 @@
 			"abbreviation": "Pe",
 			"description": "Certified organic, heirloom, open pollinated.",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"size": {
 					"height": {
@@ -26602,8 +27065,8 @@
 			"abbreviation": "Pgl",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/procut-gold-lite-dmr-f1",
@@ -26619,8 +27082,8 @@
 			"abbreviation": "Pp",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#7B2D3B"
+				"displayColor": {
+					"fill": "#7B2D3B"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/procut-plum-f1",
@@ -26669,8 +27132,8 @@
 			"abbreviation": "Pwn",
 			"description": "Hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/procut-white-nite-f1",
@@ -26692,8 +27155,8 @@
 			"abbreviation": "Rm",
 			"description": "Certified organic, heirloom, open pollinated.",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"size": {
 					"height": {
@@ -26714,8 +27177,8 @@
 			"abbreviation": "Sb",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/short-blend-sunflowers",
@@ -26818,8 +27281,8 @@
 						"max": 70
 					}
 				},
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/sunrich-lemon",
@@ -26861,8 +27324,8 @@
 						"max": 70
 					}
 				},
-				"color": {
-					"baseColor": "#F76B15"
+				"displayColor": {
+					"fill": "#F76B15"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/sunrich-orange",
@@ -26884,8 +27347,8 @@
 						"max": 65
 					}
 				},
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"size": {
 					"height": {
@@ -26907,8 +27370,8 @@
 			"abbreviation": "Ta",
 			"description": "Certified organic.",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/taiyo-organic",
@@ -26938,8 +27401,8 @@
 			"abbreviation": "Tb",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/teddy-bear",
@@ -26955,8 +27418,8 @@
 			"abbreviation": "Vq",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#E5484D"
+				"displayColor": {
+					"fill": "#E5484D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/velvet-queen",
@@ -26972,8 +27435,8 @@
 			"abbreviation": "Zo",
 			"description": "Certified organic, hybrid.",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/zohar-organic",
@@ -26990,6 +27453,9 @@
 			"abbreviation": "Sw",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#D6409F"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 10,
@@ -27084,8 +27550,8 @@
 			"abbreviation": "Hs",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"size": {
 					"height": {
@@ -27140,8 +27606,8 @@
 			"abbreviation": "Ma",
 			"description": "Heirloom.",
 			"attributes": {
-				"color": {
-					"baseColor": "#8E4EC6"
+				"displayColor": {
+					"fill": "#8E4EC6"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/matucana",
@@ -27157,8 +27623,8 @@
 			"abbreviation": "Mi",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#7B2D3B"
+				"displayColor": {
+					"fill": "#7B2D3B"
 				},
 				"classification": {
 					"habit": "POLE"
@@ -27244,8 +27710,8 @@
 			"abbreviation": "Rfl",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#8E4EC6"
+				"displayColor": {
+					"fill": "#8E4EC6"
 				},
 				"classification": {
 					"habit": "POLE"
@@ -27264,8 +27730,8 @@
 			"abbreviation": "Rfm",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#8E4EC6"
+				"displayColor": {
+					"fill": "#8E4EC6"
 				},
 				"classification": {
 					"habit": "POLE"
@@ -27284,8 +27750,8 @@
 			"abbreviation": "Rfr",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#E93D82"
+				"displayColor": {
+					"fill": "#E93D82"
 				},
 				"classification": {
 					"habit": "POLE"
@@ -27304,8 +27770,8 @@
 			"abbreviation": "Rfs",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#E5484D"
+				"displayColor": {
+					"fill": "#E5484D"
 				},
 				"classification": {
 					"habit": "POLE"
@@ -27359,6 +27825,9 @@
 			"abbreviation": "Ti",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#F76B15"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 5,
@@ -27404,8 +27873,8 @@
 			"abbreviation": "Mt",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#F76B15"
+				"displayColor": {
+					"fill": "#F76B15"
 				},
 				"size": {
 					"height": {
@@ -27428,6 +27897,9 @@
 			"abbreviation": "Vi",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#8E4EC6"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 14,
@@ -27495,8 +27967,8 @@
 			"abbreviation": "Fsl",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/frizzle-sizzle-lemonberry",
@@ -27535,8 +28007,8 @@
 			"abbreviation": "Fsr",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#8E4EC6"
+				"displayColor": {
+					"fill": "#8E4EC6"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/frizzle-sizzle-raspberry",
@@ -27552,8 +28024,8 @@
 			"abbreviation": "Jju",
 			"description": "Heirloom.",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/johnny-jump-up",
@@ -27608,6 +28080,9 @@
 			"abbreviation": "Wf",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#FFC53D"
+				},
 				"origin": {
 					"preferred": "DIRECT_SEED",
 					"allowed": ["DIRECT_SEED"]
@@ -27754,8 +28229,8 @@
 			"abbreviation": "Cws",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"classification": {
 					"hardinessZone": 5,
@@ -27980,8 +28455,8 @@
 			"abbreviation": "Pc",
 			"description": "Open pollinated.",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"classification": {
 					"hardinessZone": 3,
@@ -28069,6 +28544,9 @@
 			"abbreviation": "Ya",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#E8DC8C"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 10,
@@ -28163,8 +28641,8 @@
 			"abbreviation": "Ya",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"classification": {
 					"hardinessZone": 3,
@@ -28191,6 +28669,9 @@
 			"abbreviation": "Zi",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#E93D82"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 5,
@@ -28313,8 +28794,8 @@
 			"abbreviation": "Cq",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#E5484D"
+				"displayColor": {
+					"fill": "#E5484D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/cherry-queen",
@@ -28330,8 +28811,8 @@
 			"abbreviation": "En",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/envy",
@@ -28347,8 +28828,8 @@
 			"abbreviation": "Gbp",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/giant-blue-point-formula",
@@ -28458,8 +28939,8 @@
 			"abbreviation": "Ps",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/peppermint-stick",
@@ -28475,8 +28956,8 @@
 			"abbreviation": "Pb",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/polar-bear",
@@ -28511,8 +28992,8 @@
 			"abbreviation": "Qlr",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/queeny-lime-red",
@@ -28528,8 +29009,8 @@
 			"abbreviation": "Qlw",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#FFC53D"
+				"displayColor": {
+					"fill": "#FFC53D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/queeny-lime-with-blotch",
@@ -28564,8 +29045,8 @@
 			"abbreviation": "So",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#F76B15"
+				"displayColor": {
+					"fill": "#F76B15"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/soleado",
@@ -28581,8 +29062,8 @@
 			"abbreviation": "Uts",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/under-the-sea-mix",
@@ -28639,6 +29120,9 @@
 			"abbreviation": "Da",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#D6409F"
+				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/dreams-appleblossom-pelleted",
 					"retrievedAt": "2026-10-20"
@@ -28653,6 +29137,9 @@
 			"abbreviation": "Dwm",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#D6409F"
+				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/dreams-waterfall-mixture-pelleted",
 					"retrievedAt": "2026-10-20"
@@ -28667,6 +29154,9 @@
 			"abbreviation": "Gt",
 			"description": "Open pollinated.",
 			"attributes": {
+				"displayColor": {
+					"fill": "#D6409F"
+				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/green-tails",
 					"retrievedAt": "2026-10-20"
@@ -28681,8 +29171,8 @@
 			"abbreviation": "Hb",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#F9B572"
+				"displayColor": {
+					"fill": "#F9B572"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/hot-biscuits",
@@ -28698,8 +29188,8 @@
 			"abbreviation": "Llb",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#E5484D"
+				"displayColor": {
+					"fill": "#E5484D"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/love-lies-bleeding",
@@ -28715,6 +29205,9 @@
 			"abbreviation": "Pr",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#D6409F"
+				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/pierrot-red",
 					"retrievedAt": "2026-10-20"
@@ -28729,6 +29222,9 @@
 			"abbreviation": "Pd",
 			"description": "Open pollinated.",
 			"attributes": {
+				"displayColor": {
+					"fill": "#D6409F"
+				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/pink-dandelion",
 					"retrievedAt": "2026-10-20"
@@ -28743,6 +29239,9 @@
 			"abbreviation": "Poa",
 			"description": "Open pollinated.",
 			"attributes": {
+				"displayColor": {
+					"fill": "#D6409F"
+				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/pumpkin-on-a-stick",
 					"retrievedAt": "2026-10-20"
@@ -28757,6 +29256,9 @@
 			"abbreviation": "Pk",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#D6409F"
+				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/purple-kisses",
 					"retrievedAt": "2026-10-20"
@@ -28771,8 +29273,8 @@
 			"abbreviation": "Sw",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#F2F2F2"
+				"displayColor": {
+					"fill": "#F2F2F2"
 				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/sparkle-white",
@@ -28788,6 +29290,9 @@
 			"abbreviation": "Ac",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#D6409F"
+				},
 				"origin": {
 					"preferred": "DIRECT_SEED",
 					"allowed": ["DIRECT_SEED"]
@@ -28829,6 +29334,9 @@
 			"abbreviation": "Ba",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#C9B27D"
+				},
 				"origin": {
 					"preferred": "DIRECT_SEED",
 					"allowed": ["DIRECT_SEED"]
@@ -28886,6 +29394,9 @@
 			"abbreviation": "Bw",
 			"description": "Open pollinated.",
 			"attributes": {
+				"displayColor": {
+					"fill": "#F2F2F2"
+				},
 				"origin": {
 					"preferred": "DIRECT_SEED",
 					"allowed": ["DIRECT_SEED"]
@@ -28921,6 +29432,9 @@
 			"abbreviation": "Cr",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#E93D82"
+				},
 				"origin": {
 					"preferred": "DIRECT_SEED",
 					"allowed": ["DIRECT_SEED"]
@@ -28956,8 +29470,8 @@
 			"abbreviation": "Cc",
 			"description": "Open pollinated.",
 			"attributes": {
-				"color": {
-					"baseColor": "#E5484D"
+				"displayColor": {
+					"fill": "#E5484D"
 				},
 				"size": {
 					"height": {
@@ -29006,6 +29520,9 @@
 			"abbreviation": "Fr",
 			"description": "Open pollinated.",
 			"attributes": {
+				"displayColor": {
+					"fill": "#C9B27D"
+				},
 				"origin": {
 					"preferred": "DIRECT_SEED",
 					"allowed": ["DIRECT_SEED"]
@@ -29042,6 +29559,9 @@
 			"abbreviation": "Fb",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#5E8C7B"
+				},
 				"origin": {
 					"preferred": "DIRECT_SEED",
 					"allowed": ["DIRECT_SEED"]
@@ -29099,6 +29619,9 @@
 			"abbreviation": "Hv",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#8E4EC6"
+				},
 				"origin": {
 					"preferred": "DIRECT_SEED",
 					"allowed": ["DIRECT_SEED"]
@@ -29161,6 +29684,9 @@
 			"abbreviation": "Lc",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#46A758"
+				},
 				"origin": {
 					"preferred": "DIRECT_SEED",
 					"allowed": ["DIRECT_SEED"]
@@ -29209,6 +29735,9 @@
 			"abbreviation": "Oa",
 			"description": "Open pollinated.",
 			"attributes": {
+				"displayColor": {
+					"fill": "#C9B27D"
+				},
 				"origin": {
 					"preferred": "DIRECT_SEED",
 					"allowed": ["DIRECT_SEED"]
@@ -29237,6 +29766,9 @@
 			"abbreviation": "Pr",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#46A758"
+				},
 				"origin": {
 					"preferred": "DIRECT_SEED",
 					"allowed": ["DIRECT_SEED"]
@@ -29281,6 +29813,9 @@
 			"abbreviation": "Sa",
 			"description": "Open pollinated.",
 			"attributes": {
+				"displayColor": {
+					"fill": "#F2F2F2"
+				},
 				"annualLifeCycle": {
 					"sowToGerm": {
 						"min": 5,
@@ -29320,6 +29855,9 @@
 			"abbreviation": "Wd",
 			"description": "Open pollinated.",
 			"attributes": {
+				"displayColor": {
+					"fill": "#46A758"
+				},
 				"origin": {
 					"preferred": "DIRECT_SEED",
 					"allowed": ["DIRECT_SEED"]
@@ -29354,6 +29892,9 @@
 			"abbreviation": "Wp",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#5E8C7B"
+				},
 				"origin": {
 					"preferred": "DIRECT_SEED",
 					"allowed": ["DIRECT_SEED"]
@@ -29420,6 +29961,9 @@
 			"abbreviation": "Ww",
 			"description": "Open pollinated.",
 			"attributes": {
+				"displayColor": {
+					"fill": "#C9B27D"
+				},
 				"origin": {
 					"preferred": "DIRECT_SEED",
 					"allowed": ["DIRECT_SEED"]
@@ -29456,6 +30000,9 @@
 			"abbreviation": "Fsb",
 			"description": "",
 			"attributes": {
+				"displayColor": {
+					"fill": "#D6409F"
+				},
 				"webResources": {
 					"sourceUrl": "https://www.westcoastseeds.com/products/fall-soil-builder-blend",
 					"retrievedAt": "2026-10-20"
@@ -29479,6 +30026,9 @@
 						"min": 0.15,
 						"max": 0.15
 					}
+				},
+				"displayColor": {
+					"fill": "#D6409F"
 				}
 			}
 		},
@@ -30066,8 +30616,8 @@
 			"abbreviation": "Pp",
 			"description": "",
 			"attributes": {
-				"color": {
-					"baseColor": "#E93D82"
+				"displayColor": {
+					"fill": "#E93D82"
 				},
 				"classification": {
 					"hardinessZone": 4

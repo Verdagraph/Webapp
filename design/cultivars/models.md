@@ -26,7 +26,7 @@ classDiagram
     Cultivar --> ResistanceProfile : composed of one
     Cultivar --> HarvestProfile : composed of one
     Cultivar --> FloweringProfile : composed of one
-    Cultivar --> ColorProfile : composed of one
+    Cultivar --> DisplayProfile : composed of one
     Cultivar --> ExpectedGeometryProfile : composed of one
     Cultivar --> WebResourceProfile : composed of one
     Cultivar --> TemperatureProfile : composed of one
@@ -151,10 +151,10 @@ classDiagram
         minTemperature: number
         maxTemperature: number
     }
-    class ColorProfile {
-        baseColor: string
-        outlineColor: string
-        textColor: string
+    class DisplayProfile {
+        fill: string
+        outline: string
+        text: string
     }
     class ExpectedGeometryProfile {
         geometryType: GeometryTypeEnum
@@ -355,9 +355,13 @@ Where the details came from: `sourceUrl`, `retrievedAt` (a date), and `reference
 
 Not implemented yet, and deliberately kept rather than dropped: `minTemperature`/`maxTemperature` only become useful once an Environment's actual temperature is something that gets recorded, so this is waiting on Environment observations (see [Planner wireframes](../planner/wireframes.md#environment-observations)) to exist before there's anything to compare it against.
 
-### Color
+### Display Color
 
-Drives the default Layout rendering of a Plant's icon (see [Planner wireframes](../planner/wireframes.md#layout)): `baseColor` fills the icon's shape, `outlineColor` strokes it, `textColor` colors the abbreviation text shown in its center. All are optional hex values; a Plant without a Cultivar color falls back to a neutral default.
+`displayColor` is how the Cultivar is drawn in the Layout (see [Planner wireframes](../planner/wireframes.md#layout)) and the planting calendars: `fill` fills its shape or bar, `outline` strokes it, `text` colors labels drawn over it. All are optional hex values.
+
+`fill` is a base hue, not the exact color drawn: it is softened toward white on the light theme and deepened toward black on the dark one. A missing `outline` and `text` are derived from it per theme, so the default data stores only `fill`. An `outline` or `text` that is set is used as is in both themes, so set them only when one color works on both. A Cultivar with no `fill` falls back to a hue for its category.
+
+The color is the one most people associate with the plant, not a botanical fact: Tomato is red because of the fruit, Carrot orange, Lettuce light green. Crops carry it and varieties inherit it, so a variety only sets one when it differs (a yellow tomato). It does not describe the flower or fruit color of a variety.
 
 ### Expected Geometry
 

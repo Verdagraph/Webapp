@@ -1,4 +1,3 @@
-import { mode } from 'mode-watcher';
 import { getContext, setContext } from 'svelte';
 
 import { PlantingAreaCreateCommandSchema } from '@vdg-webapp/models';
@@ -14,6 +13,7 @@ import { getAppContext, isMobile } from '$state';
 import { createPaneSettings } from '$state';
 import createCommandHandler from '$state/commandHandler.svelte';
 import { createForm } from '$state/form';
+import { themeMode } from '$state/themeMode.svelte';
 
 import { workspaceToolbox } from './tools';
 
@@ -39,7 +39,7 @@ export function createWorkspaceEditorContext(defaultId: string) {
 	/** If true, the workspace is being edited by the user. */
 	let editing: boolean = $state(false);
 	/** Layout canvas. */
-	let canvas = setCanvasContext('workspaceLayoutCanvas', defaultId, mode);
+	let canvas = setCanvasContext('workspaceLayoutCanvas', defaultId, themeMode);
 	/** Activated popout tools. */
 	const toolbox = workspaceToolbox();
 	/** Activated pane settings. */
@@ -73,7 +73,7 @@ export function createWorkspaceEditorContext(defaultId: string) {
 		editing = false;
 		selections.resetAll();
 		plantingAreaCreateForm.reset();
-		canvas = resetCanvasContext('workspaceLayoutCanvas', id, mode);
+		canvas = resetCanvasContext('workspaceLayoutCanvas', id, themeMode);
 	}
 
 	return {

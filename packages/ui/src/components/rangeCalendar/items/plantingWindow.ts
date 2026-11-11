@@ -1,5 +1,4 @@
 import { fromDate, getLocalTimeZone } from '@internationalized/date';
-import { mode } from 'mode-watcher';
 
 import {
 	type CultivarPlantingWindow,
@@ -9,13 +8,10 @@ import {
 	getBoundingDateRange
 } from '@vdg-webapp/models';
 
-import { getColor } from '$utils';
+import { themeMode } from '$state/themeMode.svelte';
+import { getColor, getCultivarColors } from '$utils';
 
 import type { CalendarItem } from '../types';
-
-const defaultBaseColor = getColor('grass', 6, mode.current);
-const defaultBorderColor = getColor('grass', 11, mode.current);
-const defaultItemColor = getColor('grass', 8, mode.current);
 
 /** Names a window by how the plant is started and which season it is for. */
 export function plantingWindowLabel(window: PlantingWindow): string {
@@ -45,22 +41,38 @@ function cultivarPlantingWindowCalendarItem(
 	}
 
 	const { cultivar, environment } = plantingWindow;
-	const fillColor = cultivar.attributes.color?.baseColor || defaultBaseColor;
-	const borderColor = cultivar.attributes.color?.outlineColor || defaultBorderColor;
-	const itemColor = cultivar.attributes.color?.textColor || defaultItemColor;
+	const {
+		fill: fillColor,
+		border: borderColor,
+		text: itemColor
+	} = getCultivarColors(cultivar, themeMode.current);
 	const rowId = `${environment.id}|${cultivar.id}`;
 
-	const windowItems: CalendarItem[] = plantingWindow.windows.map((window, index) => ({
-		id: `${rowId}|window[${index}]`,
-		label: plantingWindowLabel(window),
-		labelOnly: false,
-		description: `${Math.round(window.suitability * 100)}% suitable`,
-		...toDateValues(window.range),
-		fillColor,
-		borderColor,
-		itemColor,
-		bottomMargin: 4
-	}));
+	/** One row per kind of window, with each year's occurrence as an occurrence of that row. */
+	const windowsByKind = Map.groupBy(
+		plantingWindow.windows,
+		(window) => `${window.method}|${window.frost}`
+	);
+	const windowItems: CalendarItem[] = [...windowsByKind.entries()].map(
+		([kind, kindWindows]) => {
+			const occurrences = kindWindows.map((window) => toDateValues(window.range));
+			return {
+				id: `${rowId}|${kind}`,
+				label: plantingWindowLabel(kindWindows[0]),
+				labelOnly: false,
+				description: `${Math.round(kindWindows[0].suitability * 100)}% suitable`,
+				...occurrences[0],
+				occurrences,
+				fillColor,
+				borderColor,
+				itemColor,
+				bottomMargin: 4,
+				/** Joins the parent row above it: square top corners and no doubled border. */
+				itemStyleCollapsed: 'rounded-t-none border-t-0',
+				itemStyleExpanded: 'rounded-t-none border-t-0'
+			};
+		}
+	);
 
 	return {
 		id: rowId,
@@ -110,9 +122,9 @@ export function plantingWindowCalendarItems(
 				labelOnly: true,
 				description: '',
 				...toDateValues(totalRange),
-				fillColor: defaultBaseColor,
-				borderColor: defaultBorderColor,
-				itemColor: defaultItemColor,
+				fillColor: getColor('grass', 6, themeMode.current),
+				borderColor: getColor('grass', 11, themeMode.current),
+				itemColor: getColor('grass', 8, themeMode.current),
 				bottomMargin: 4,
 				bottomMarginChild: 0,
 				itemStyleExpanded: 'rounded-b-none',

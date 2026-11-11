@@ -110,7 +110,7 @@ A Plant's shape also changes style depending on which Lifespan is driving it, so
 
 #### Default icon
 
-Absent a Cultivar `iconPackId`, a Plant renders as its active Geometry's shape (an ellipse, for most plants) filled with the Cultivar's `baseColor`, stroked with `outlineColor`, and labeled in the center with the Cultivar's `abbreviation` in `textColor` (see [Cultivars models](../cultivars/models.md#color)). The shape scales and reshapes with whichever Geometry entry is active, growing over the Plant's life the same way its Geometry does.
+Absent a Cultivar `iconPackId`, a Plant renders as its active Geometry's shape (an ellipse, for most plants) filled with the Cultivar's `displayColor.fill`, stroked with `displayColor.outline`, and labeled in the center with the Cultivar's `abbreviation` in a contrasting color (see [Cultivars models](../cultivars/models.md#color)). The shape scales and reshapes with whichever Geometry entry is active, growing over the Plant's life the same way its Geometry does.
 
 #### Icon packs
 

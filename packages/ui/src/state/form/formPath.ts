@@ -86,7 +86,7 @@ export function getValueAtPath(path: string, obj: unknown): unknown {
  * Writes a value at a dot/bracket path, creating intermediate objects as needed.
  * Writing undefined removes the key, so optional fields are cleared rather than
  * left as undefined entries.
- * @param path The path to write, e.g. "attributes.color.baseColor".
+ * @param path The path to write, e.g. "attributes.displayColor.fill".
  * @param obj The object to mutate.
  * @param value The value to write.
  */

@@ -1,8 +1,7 @@
-import { mode } from 'mode-watcher';
-
 import type { Position } from '@vdg-webapp/models';
 
 import { localStore } from '$state/localStore.svelte';
+import { themeMode } from '$state/themeMode.svelte';
 import { getColor } from '$utils';
 
 import { type CanvasContainer } from './container.svelte';
@@ -52,19 +51,19 @@ export function createCanvasGridManager(container: CanvasContainer) {
 	 * need to recompute these colors.
 	 */
 	const horizontalLine: GridlineStyle = $derived({
-		color: getColor('neutral', 3, mode.current),
+		color: getColor('neutral', 3, themeMode.current),
 		strokeWidth: 1
 	});
 	const verticalLine: GridlineStyle = $derived({
-		color: getColor('neutral', 2, mode.current),
+		color: getColor('neutral', 2, themeMode.current),
 		strokeWidth: 1
 	});
 	const horizontalOriginLine: GridlineStyle = $derived({
-		color: getColor('neutral', 4, mode.current),
+		color: getColor('neutral', 4, themeMode.current),
 		strokeWidth: 2
 	});
 	const verticalOriginLine: GridlineStyle = $derived({
-		color: getColor('neutral', 3, mode.current),
+		color: getColor('neutral', 3, themeMode.current),
 		strokeWidth: 2
 	});
 

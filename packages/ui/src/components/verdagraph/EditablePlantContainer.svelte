@@ -13,6 +13,7 @@
 	import { Plant as PlantComponent, getVerdagraphContext } from '$components';
 	import { getAppContext } from '$state';
 	import createCommandHandler from '$state/commandHandler.svelte';
+	import { getCultivarColors } from '$utils';
 
 	type Props = {
 		plant: Plant;
@@ -138,6 +139,7 @@ area in the workspace editor, ie., editable
 		{editable}
 		{selected}
 		{ghost}
+		colors={getCultivarColors(cultivar, canvasContext.mode.current)}
 		{onTranslate}
 		{onTransform}
 		onClick={() => {

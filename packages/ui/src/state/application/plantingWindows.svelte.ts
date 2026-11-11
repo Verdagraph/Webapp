@@ -57,14 +57,23 @@ export function createPlantingWindowsContext(
 		);
 	});
 
+	/**
+	 * Windows are calculated for whole calendar years around the timeline selection rather than
+	 * the selection itself. These are plain numbers, so panning within a year does not recalculate
+	 * every window; the calendar only draws the ones inside the visible range.
+	 */
+	const firstYear = $derived(timeline.beginSelection.getFullYear());
+	const lastYear = $derived(timeline.endSelection.getFullYear());
+
 	const frostDatesPlantingWindows = $derived.by(() => {
 		const windows: CultivarPlantingWindow[] = [];
+		const range = { start: new Date(firstYear, 0, 1), end: new Date(lastYear, 11, 31) };
 		for (const environment of environments.environments) {
 			for (const cultivar of shownCultivars) {
 				const cultivarPlantingWindow = calculatePlantingWindow(
 					cultivar,
 					environment,
-					{ start: timeline.beginSelection, end: timeline.endSelection },
+					range,
 					'frostDates'
 				);
 				if (cultivarPlantingWindow.windows.length > 0) {

@@ -1,5 +1,4 @@
 import { fromDate, getLocalTimeZone } from '@internationalized/date';
-import { mode } from 'mode-watcher';
 
 import {
 	type Cultivar,
@@ -10,7 +9,8 @@ import {
 	isDraftPlant
 } from '@vdg-webapp/models';
 
-import { getColor } from '$utils';
+import { themeMode } from '$state/themeMode.svelte';
+import { getCultivarColors } from '$utils';
 
 import {
 	type CalendarItem,
@@ -18,10 +18,6 @@ import {
 	createInfoPoint
 } from '../types';
 import { PlantObservationPopupContentComponents } from './infoPoints/observations/index';
-
-const defaultBaseColor = getColor('grass', 6, mode.current);
-const defaultBorderColor = getColor('grass', 11, mode.current);
-const defaultItemColor = getColor('grass', 8, mode.current);
 
 export function plantCalendarItem(value: {
 	plant: Plant;
@@ -67,10 +63,11 @@ export function plantCalendarItem(value: {
 	const startDate = fromDate(minDate, getLocalTimeZone());
 	const endDate = fromDate(maxDate, getLocalTimeZone());
 
-	const fillColor = value.cultivar.attributes.color?.baseColor || defaultBaseColor;
-	const borderColor =
-		value.cultivar.attributes.color?.outlineColor || defaultBorderColor;
-	const itemColor = value.cultivar.attributes.color?.textColor || defaultItemColor;
+	const {
+		fill: fillColor,
+		border: borderColor,
+		text: itemColor
+	} = getCultivarColors(value.cultivar, themeMode.current);
 
 	/**
 	 * A plant still sitting in an open, uncommitted DraftBucket renders

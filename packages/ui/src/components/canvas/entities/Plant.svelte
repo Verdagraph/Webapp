@@ -7,7 +7,7 @@
 		type Position
 	} from '@vdg-webapp/models';
 
-	import { getColor } from '$utils';
+	import { type CultivarColors, getColor } from '$utils';
 
 	import type { CanvasContext } from '../state';
 	import EditableShape from './EditableShape.svelte';
@@ -28,6 +28,8 @@
 		selected: boolean;
 		/** If true, the plant belongs to an open DraftBucket the viewer has opted into seeing but isn't actively staging - renders faded to distinguish an uncommitted plan from the rest of the garden. */
 		ghost?: boolean;
+		/** Colors of the plant's cultivar. Without them the plant is drawn green. */
+		colors?: CultivarColors;
 		labelTranslate?: Position;
 		/** The grid attributes of the plant. */
 		grid?: { numRows: number; numCols: number };
@@ -57,6 +59,7 @@
 		editable,
 		selected,
 		ghost = false,
+		colors,
 		labelTranslate = { x: 0, y: 0 },
 		onTranslate,
 		onTransform,
@@ -72,18 +75,22 @@
 	let strokeColor = $derived(
 		selected
 			? getColor('lime', 8, canvas.mode.current)
-			: getColor('green', 10, canvas.mode.current)
+			: (colors?.border ?? getColor('green', 10, canvas.mode.current))
 	);
 	let fillColor = $derived(
-		selected
-			? getColor('lime', 5, canvas.mode.current)
-			: getColor('green', 3, canvas.mode.current)
+		colors
+			? colors.fill
+			: selected
+				? getColor('lime', 5, canvas.mode.current)
+				: getColor('green', 3, canvas.mode.current)
 	);
 	let strokeWidth = $derived(selected ? 3 : 2);
 	let nameTextFillColor = $derived(
-		selected
-			? getColor('lime', 11, canvas.mode.current)
-			: getColor('green', 11, canvas.mode.current)
+		colors
+			? colors.text
+			: selected
+				? getColor('lime', 11, canvas.mode.current)
+				: getColor('green', 11, canvas.mode.current)
 	);
 </script>
 

@@ -19,7 +19,7 @@
 		form: FormState<z.ZodTypeAny, any>;
 		/** The object schema to render a field for each key of. */
 		schema: z.ZodTypeAny;
-		/** Path of the object in the form data, e.g. "attributes.color". */
+		/** Path of the object in the form data, e.g. "attributes.displayColor". */
 		path: string;
 		/** Nested objects are rendered as collapsed sections. */
 		depth?: number;

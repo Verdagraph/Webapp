@@ -2,8 +2,7 @@
 """Builds the West Coast Seeds default cultivar collection from the cached pages.
 
 Reads .cache/raw.json and .cache/groups.json (see build_raw.py and mkgroups.py), the hand-curated crop
-tables (curated_veg.py, curated_flowers.py), and writes one collection export plus a sidecar of the facts
-the cultivar schema has no field for into packages/models/src/cultivars/defaults.
+tables (curated_veg.py, curated_flowers.py, curated_display.py), and writes one collection export into packages/models/src/cultivars/defaults.
 
 The growing text on a page is shared by every variety of a crop, so it becomes a crop cultivar, optional
 subtypes group varieties, and each variety holds only what differs. Nothing here calls a model: the only
@@ -31,6 +30,10 @@ for module in ('curated_veg.py', 'curated_flowers.py'):
 windows_namespace = {}
 exec(open(os.path.join(HERE, 'curated_windows.py')).read(), windows_namespace)
 WINDOWS = windows_namespace['W']
+
+display_namespace = {}
+exec(open(os.path.join(HERE, 'curated_display.py')).read(), display_namespace)
+DISPLAY_FILL = display_namespace['D']
 
 raw = json.load(open(os.path.join(CACHE, 'raw.json')))
 groups = json.load(open(os.path.join(CACHE, 'groups.json')))
@@ -362,7 +365,7 @@ def seedling_age_from_germination(curated):
 
 def crop_attributes(curated, group, facts, override=None):
     c = {**curated, **(override or {})}
-    attrs = {}
+    attrs = {'displayColor': {'fill': DISPLAY_FILL.get(c.get('crop'))}}
     life = {'sowToGerm': rng(c.get('germ'), digits=1), 'germToTransplant': rng(seedling_age_from_germination(c), digits=1)}
     basis = {'sowing': 'SOWING', 'transplant': 'TRANSPLANT', 'germination': 'GERMINATION'}.get(c.get('basis'))
     if basis:
@@ -413,7 +416,7 @@ def variety_attributes(product, curated):
         attrs['annualLifeCycle'] = {'maturityDays': maturity}
     color = COLOR_HEX.get((product.get('color') or '').strip().title())
     if color:
-        attrs['color'] = {'baseColor': color}
+        attrs['displayColor'] = {'fill': color}
     classification = {'habit': variety_habit(product), 'hardinessZone': variety_zone(product)}
     if 'Perennial' in product['filters'] + product['other']:
         classification['lifecycle'] = 'PERENNIAL'
@@ -609,7 +612,7 @@ def build():
             if len(name) < 3 or not claim(name):
                 continue
             tags = variety_tags(p)
-            attrs = clean({'color': {'baseColor': COLOR_HEX.get((p.get('color') or '').strip().title())}, 'webResources': {'sourceUrl': p['url'], 'retrievedAt': TODAY}})
+            attrs = clean({'displayColor': {'fill': COLOR_HEX.get((p.get('color') or '').strip().title()) or DISPLAY_FILL.get('Flower Bulb')}, 'webResources': {'sourceUrl': p['url'], 'retrievedAt': TODAY}})
             bits = [t.replace('-', ' ') for t in tags if t in ('open-pollinated', 'hybrid', 'heirloom', 'certified-organic')]
             cultivars.append({'name': name, 'names': [], 'category': category, 'tags': tags, 'abbreviation': abbreviation(strip_variant(p['title'])), 'description': (', '.join(bits).capitalize() + '.') if bits else '', 'attributes': attrs})
 
@@ -643,6 +646,8 @@ def build():
         d['tags'] = sorted(set(d.get('tags', [])))
         if d.get('category') is None:
             d.pop('category', None)
+        if d['name'] in DISPLAY_FILL and not d['attributes'].get('displayColor'):
+            d['attributes']['displayColor'] = {'fill': DISPLAY_FILL[d['name']]}
         if d['name'] in alternate_urls:
             d['attributes'].setdefault('webResources', {})['referenceUrls'] = sorted(set(alternate_urls[d['name']]))
         out.append(d)

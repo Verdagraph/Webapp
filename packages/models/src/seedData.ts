@@ -50,7 +50,7 @@ export const lettuce: Cultivar = {
 			firstToLastHarvest: exactRange(20),
 			lastHarvestToExpiry: exactRange(10)
 		},
-		color: { baseColor: '#46A758', outlineColor: '#71D083', textColor: '#1A2E05' },
+		displayColor: { fill: '#46A758', outline: '#71D083' },
 		sowingWindows: {
 			directSeed: {
 				lastFrost: { open: -14, close: 21 },
@@ -95,7 +95,7 @@ export const tomato: Cultivar = {
 			firstToLastHarvest: exactRange(60),
 			lastHarvestToExpiry: exactRange(20)
 		},
-		color: { baseColor: '#E5484D', outlineColor: '#FF9592', textColor: '#641723' },
+		displayColor: { fill: '#E5484D', outline: '#FF9592' },
 		sowingWindows: {
 			transplantOut: {
 				lastFrost: { open: 14, close: 42 },
@@ -139,7 +139,7 @@ export const carrot: Cultivar = {
 			firstToLastHarvest: exactRange(14),
 			lastHarvestToExpiry: exactRange(7)
 		},
-		color: { baseColor: '#F76B15', outlineColor: '#FFA057', textColor: '#582D1D' },
+		displayColor: { fill: '#F76B15', outline: '#FFA057' },
 		sowingWindows: {
 			directSeed: {
 				lastFrost: { open: -7, close: 28 },
