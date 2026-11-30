@@ -92,6 +92,11 @@ export function createCalendarContainerContext(
 ) {
 	/** Calendar width in pixels. */
 	let width: number = $state(0);
+	/**
+	 * How far a pan drag has moved the calendar's content, in pixels, before it is turned into a
+	 * change of the timeline selection. Shared so every pane moves together.
+	 */
+	let panOffset: number = $state(0);
 	/** The number of days in the selected range. */
 	const numSections = $derived(timeline.sliderValue[2] - timeline.sliderValue[0]);
 	/** The height of the sections in the calendar. */
@@ -111,6 +116,9 @@ export function createCalendarContainerContext(
 		get numSections() {
 			return numSections;
 		},
+		get panOffset() {
+			return panOffset;
+		},
 		get sectionHeight() {
 			return sectionHeight;
 		},
@@ -121,6 +129,9 @@ export function createCalendarContainerContext(
 		/** Setters. */
 		set width(newVal) {
 			width = newVal;
+		},
+		set panOffset(newVal) {
+			panOffset = newVal;
 		}
 	};
 }

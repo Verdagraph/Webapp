@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { getDayOfWeek } from '@internationalized/date';
 	import { Slider } from 'bits-ui';
 
 	import { cn } from '$utils';
@@ -30,6 +29,27 @@
 	 */
 	let tickWidth = $derived(width / selection.maxSliderValue);
 	let tickLabelTranslate = $derived(tickWidth / 2 + tickLineWidth - 7);
+
+	/** The date at the start of the slider. */
+	const sliderStart = $derived(selection.sliderValueToDateValue(0));
+
+	/**
+	 * The calendar fields of a tick. Native dates are used because a date library call per tick
+	 * made every pan step cost more the longer the slider was.
+	 */
+	function describeTick(index: number) {
+		const date = new Date(
+			sliderStart.year,
+			sliderStart.month - 1,
+			sliderStart.day + index
+		);
+		return {
+			year: date.getFullYear(),
+			month: date.getMonth() + 1,
+			day: date.getDate(),
+			dayOfWeek: date.getDay()
+		};
+	}
 </script>
 
 <Slider.Root
@@ -58,7 +78,7 @@
 
 		{#each ticks as index}
 			{#if index >= 0 && index < selection.maxSliderValue}
-				{@const dateValue = selection.sliderValueToDateValue(index)}
+				{@const dateValue = describeTick(index)}
 
 				<!-- Render a different tick depending on the date. -->
 
@@ -103,7 +123,7 @@
 					</Slider.Tick>
 
 					<!-- Start of week. -->
-				{:else if getDayOfWeek(dateValue, 'en-US') === 0}
+				{:else if dateValue.dayOfWeek === 0}
 					<Slider.Tick {index}>
 						{#snippet child({ props })}
 							<div {...props} class={cn(baseTickClass, '')}>

@@ -58,14 +58,24 @@
 	}
 
 	/**
-	 * Whether an item overlaps the visible range. A row is always rendered at its full height so
-	 * rows never move as the timeline is panned, but the contents of one outside the visible range
+	 * While dragging, the content is moved with a transform and the timeline only follows when the
+	 * drag pauses or ends. So that content is there to be moved into view, items and lines are drawn
+	 * for this fraction of the visible range beyond each side of it.
+	 */
+	const OVERSCAN_RATIO = 0.4;
+	const overscanDays = $derived(
+		Math.ceil(context.container.numSections * OVERSCAN_RATIO)
+	);
+
+	/**
+	 * Whether an item overlaps the drawn range. A row is always rendered at its full height so
+	 * rows never move as the timeline is panned, but the contents of one outside the drawn range
 	 * are not, which keeps the DOM small.
 	 */
 	function isItemVisible(startDate: DateValue, endDate: DateValue): boolean {
 		return (
-			endDate.compare(context.timeline.beginSelection) >= 0 &&
-			startDate.compare(context.timeline.endSelection) <= 0
+			calculateDeltaDays(endDate, context.timeline.beginSelection) >= -overscanDays &&
+			calculateDeltaDays(startDate, context.timeline.endSelection) <= overscanDays
 		);
 	}
 
@@ -106,7 +116,11 @@
 		const { year, month, day } = context.timeline.beginSelection;
 		const everyDay = context.container.numSections <= MAX_DAILY_LINES;
 		const sectionCount = context.container.numSections + 1;
-		for (let section = 0; section <= context.container.numSections; section++) {
+		for (
+			let section = -overscanDays;
+			section <= context.container.numSections + overscanDays;
+			section++
+		) {
 			/** Native dates are used here, as a date library call per day is slow over long ranges. */
 			const date = new Date(year, month - 1, day + section);
 			const kind =
@@ -159,40 +173,46 @@
 		document.body.style.cursor = 'grabbing';
 	}
 
+	/** How long a drag must pause before the timeline catches up to the content. */
+	const PAN_IDLE_COMMIT_MS = 120;
+	let panIdleTimeoutId: ReturnType<typeof setTimeout> | null = null;
+
+	/**
+	 * Turns the distance the content has been dragged into whole days of the timeline selection
+	 * (matching its day granularity) and takes those days off the offset in the same update, so
+	 * nothing visibly moves. The sub-day remainder stays as the offset.
+	 */
+	function commitPan() {
+		if (panIdleTimeoutId !== null) {
+			clearTimeout(panIdleTimeoutId);
+			panIdleTimeoutId = null;
+		}
+		const days = Math.round(context.container.panOffset / sectionWidthPx);
+		if (days === 0) {
+			return;
+		}
+		context.timeline.translate({ days: -days });
+		context.container.panOffset -= days * sectionWidthPx;
+	}
+
 	function handlePointerMove(event: PointerEvent) {
 		if (!isPanning) {
 			return;
 		}
 		/**
-		 * Only translate by whole days (matching the day-granular selection
-		 * model), carrying the sub-day remainder forward in lastPointerX
-		 * rather than resetting it to event.clientX each move - otherwise a
-		 * slow drag would round its fractional movement away every frame and
-		 * never accumulate into a day.
+		 * Dragging only moves the content with a transform, which costs one style change per pane
+		 * however many rows there are. The timeline (and so the slider, canvas and tree) follows when
+		 * the drag pauses, or when the content has moved most of the way to the edge of what is drawn.
 		 */
-		const deltaDays = Math.round((event.clientX - lastPointerX) / sectionWidthPx);
-		if (deltaDays === 0) {
-			return;
+		context.container.panOffset += event.clientX - lastPointerX;
+		lastPointerX = event.clientX;
+		if (Math.abs(context.container.panOffset) >= overscanDays * sectionWidthPx * 0.8) {
+			commitPan();
 		}
-		lastPointerX += deltaDays * sectionWidthPx;
-		pendingPanDays += deltaDays;
-		panFrameId ??= requestAnimationFrame(flushPan);
-	}
-
-	/**
-	 * Pointers can report faster than frames are drawn, and every translation re-renders every
-	 * pane, so the days moved are collected and applied once per frame.
-	 */
-	let pendingPanDays = 0;
-	let panFrameId: number | null = null;
-
-	function flushPan() {
-		panFrameId = null;
-		if (pendingPanDays === 0) {
-			return;
+		if (panIdleTimeoutId !== null) {
+			clearTimeout(panIdleTimeoutId);
 		}
-		context.timeline.translate({ days: -pendingPanDays });
-		pendingPanDays = 0;
+		panIdleTimeoutId = setTimeout(commitPan, PAN_IDLE_COMMIT_MS);
 	}
 
 	function handlePointerUp(event: PointerEvent) {
@@ -201,10 +221,8 @@
 		}
 		(event.currentTarget as Element).releasePointerCapture(event.pointerId);
 		isPanning = false;
-		if (panFrameId !== null) {
-			cancelAnimationFrame(panFrameId);
-		}
-		flushPan();
+		commitPan();
+		context.container.panOffset = 0;
 		document.body.style.cursor = 'default';
 	}
 </script>
@@ -361,31 +379,36 @@
 		onpointermove={handlePointerMove}
 		onpointerup={handlePointerUp}
 	>
-		<!-- Focus day highlight. -->
 		<div
-			style:left="{calculateSectionLeft(focusSection)}%"
-			style:width="{calculateSectionLeft(focusSection + 1) -
-				calculateSectionLeft(focusSection)}%"
-			class="bg-neutral-9 absolute h-full opacity-10"
-		></div>
-
-		{#each backgroundLines as line (line.section)}
+			class="relative h-full w-full will-change-transform"
+			style:transform="translate3d({context.container.panOffset}px, 0, 0)"
+		>
+			<!-- Focus day highlight. -->
 			<div
-				style:left="{line.left}%"
-				style="translate: -50%"
-				class="{line.section === focusSection || line.section === focusSection + 1
-					? 'bg-neutral-9 opacity-30'
-					: line.kind === 'month'
-						? 'bg-neutral-7'
-						: line.kind === 'week'
-							? 'bg-neutral-5'
-							: 'bg-neutral-3'} absolute h-full w-[2px]"
+				style:left="{calculateSectionLeft(focusSection)}%"
+				style:width="{calculateSectionLeft(focusSection + 1) -
+					calculateSectionLeft(focusSection)}%"
+				class="bg-neutral-9 absolute h-full opacity-10"
 			></div>
-		{/each}
 
-		<ul {...pane.tree.root} class="pt-2">
-			{@render calendarItems(pane.tree.children)}
-		</ul>
+			{#each backgroundLines as line (line.section)}
+				<div
+					style:left="{line.left}%"
+					style="translate: -50%"
+					class="{line.section === focusSection || line.section === focusSection + 1
+						? 'bg-neutral-9 opacity-30'
+						: line.kind === 'month'
+							? 'bg-neutral-7'
+							: line.kind === 'week'
+								? 'bg-neutral-5'
+								: 'bg-neutral-3'} absolute h-full w-[2px]"
+				></div>
+			{/each}
+
+			<ul {...pane.tree.root} class="pt-2">
+				{@render calendarItems(pane.tree.children)}
+			</ul>
+		</div>
 	</div>
 	<!-- p -->
 </ScrollArea>
