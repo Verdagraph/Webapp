@@ -1,4 +1,3 @@
-import { mode } from 'mode-watcher';
 import { getContext, setContext } from 'svelte';
 
 import {
@@ -9,6 +8,7 @@ import {
 import { createTimelineSelection } from '$components';
 import { createPaneSettings, isMobile } from '$state';
 import { getAppContext } from '$state/application';
+import { themeMode } from '$state/themeMode.svelte';
 
 import { createDraftBucketsState } from './draftBucketsState.svelte';
 import { createPlantsCreateFormState } from './plantsCreateFormState.svelte';
@@ -58,7 +58,7 @@ export function createVerdagraphContext(params: VerdagraphContextParams) {
 		createCanvasContext(
 			verdagraphLayoutCanvasContextId,
 			params.defaultSelectedWorkspaceId,
-			mode
+			themeMode
 		)
 	);
 

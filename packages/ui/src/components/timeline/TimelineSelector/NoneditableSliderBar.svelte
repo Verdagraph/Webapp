@@ -1,6 +1,4 @@
 <script lang="ts">
-	import { getDayOfWeek } from '@internationalized/date';
-
 	import { cn } from '$utils';
 
 	import { type TimelineSelection } from '../timelineSelection.svelte';
@@ -32,100 +30,83 @@
 	);
 	let tickLabelTranslate = $derived(tickWidth / 2 + tickLineWidth - 7);
 
-	let ticks = $derived(
-		Array.from(
-			{ length: selection.sliderValue[2] - selection.sliderValue[0] + 1 },
-			(_, index) => selection.sliderValue[0] + index
-		)
-	);
-	let numTicks = $derived(ticks.length);
+	/**
+	 * What each visible tick is and where it goes. Built with native dates in one pass, since a
+	 * date library call per day made every pan step cost more the longer the range was.
+	 */
+	let ticks = $derived.by(() => {
+		const { year, month, day } = selection.sliderValueToDateValue(0);
+		const first = selection.sliderValue[0];
+		const count = selection.sliderValue[2] - first + 1;
+		const result: {
+			index: number;
+			left: number;
+			kind: 'year' | 'month' | 'week' | 'day';
+			year: number;
+			month: number;
+			dayOfMonth: number;
+		}[] = [];
+		for (let offset = 0; offset < count; offset++) {
+			const index = first + offset;
+			if (index < 0 || index >= selection.maxSliderValue) {
+				continue;
+			}
+			const date = new Date(year, month - 1, day + index);
+			const dayOfMonth = date.getDate();
+			const tickMonth = date.getMonth() + 1;
+			const kind =
+				dayOfMonth === 1 && tickMonth === 1
+					? 'year'
+					: dayOfMonth === 1
+						? 'month'
+						: date.getDay() === 0
+							? 'week'
+							: 'day';
+			result.push({
+				index,
+				left: (offset / count) * 100,
+				kind,
+				year: date.getFullYear(),
+				month: tickMonth,
+				dayOfMonth
+			});
+		}
+		return result;
+	});
 </script>
 
 <div class="relative flex h-8 w-full touch-none select-none">
-	{#each ticks as index}
-		{#if index >= 0 && index < selection.maxSliderValue}
-			{@const dateValue = selection.sliderValueToDateValue(index)}
-
-			<!-- Render a different tick depending on the date. -->
-
-			<!-- Start of year. -->
-			{#if dateValue.month === 1 && dateValue.day === 1}
-				<div
-					class={cn(baseTickClass, '')}
-					style="position: absolute; left: {(index - selection.sliderValue[0]) *
-						(1 / numTicks) *
-						100}%; translate: -50%"
-				>
-					<span class="text-neutral-11 absolute -translate-y-[14px] text-sm">
-						{dateValue.year}
-					</span>
-					<span
-						class={cn(baseTickDayLabelClass, '')}
-						style="transform: translateX({tickLabelTranslate}px)"
-						class:hidden={tickWidth < tickLabelThreshold}
-					>
-						{dateValue.day.toString().padStart(2, '0')}
-					</span>
-					<span class={cn(baseTickLineClass, 'h-[14px]')}></span>
-				</div>
-
-				<!-- Start of month. -->
-			{:else if dateValue.day === 1}
-				<div
-					class={cn(baseTickClass, '')}
-					style="position: absolute; left: {(index - selection.sliderValue[0]) *
-						(1 / numTicks) *
-						100}%; translate: -50%"
-				>
-					<span class="text-neutral-11 absolute -translate-y-[14px] text-xs">
-						{getMonthString(dateValue.month as MonthNumber)}
-					</span>
-					<span
-						class={cn(baseTickDayLabelClass, '')}
-						style="transform: translateX({tickLabelTranslate}px)"
-						class:hidden={tickWidth < tickLabelThreshold}
-					>
-						{dateValue.day.toString().padStart(2, '0')}
-					</span>
-					<span class={cn(baseTickLineClass, 'h-[14px]')}></span>
-				</div>
-
-				<!-- Start of week. -->
-			{:else if getDayOfWeek(dateValue, 'en-US') === 0}
-				<div
-					class={cn(baseTickClass, '')}
-					style="position: absolute; left: {(index - selection.sliderValue[0]) *
-						(1 / numTicks) *
-						100}%; translate: -50%"
-				>
-					<span
-						class={cn(baseTickDayLabelClass, 'text-neutral-11')}
-						style="transform: translateX({tickLabelTranslate}px)"
-						class:hidden={tickWidth < tickLabelThreshold}
-					>
-						{dateValue.day.toString().padStart(2, '0')}
-					</span>
-					<span class={cn(baseTickLineClass, '')}></span>
-				</div>
-
-				<!-- Other. -->
-			{:else}
-				<div
-					class={cn(baseTickClass, '')}
-					style="position: absolute; left: {(index - selection.sliderValue[0]) *
-						(1 / numTicks) *
-						100}%; translate: -50%"
-				>
-					<span
-						class={cn(baseTickDayLabelClass, '')}
-						style="transform: translateX({tickLabelTranslate}px)"
-						class:hidden={tickWidth < tickLabelThreshold}
-					>
-						{dateValue.day.toString().padStart(2, '0')}
-					</span>
-					<span class={cn(baseTickLineClass, '')}></span>
-				</div>
+	{#each ticks as tick (tick.index)}
+		<div
+			class={baseTickClass}
+			style="position: absolute; left: {tick.left}%; translate: -50%"
+		>
+			{#if tick.kind === 'year'}
+				<span class="text-neutral-11 absolute -translate-y-[14px] text-sm">
+					{tick.year}
+				</span>
+			{:else if tick.kind === 'month'}
+				<span class="text-neutral-11 absolute -translate-y-[14px] text-xs">
+					{getMonthString(tick.month as MonthNumber)}
+				</span>
 			{/if}
-		{/if}
+			{#if tickWidth >= tickLabelThreshold}
+				<span
+					class={cn(
+						baseTickDayLabelClass,
+						tick.kind === 'week' ? 'text-neutral-11' : ''
+					)}
+					style="transform: translateX({tickLabelTranslate}px)"
+				>
+					{tick.dayOfMonth.toString().padStart(2, '0')}
+				</span>
+			{/if}
+			<span
+				class={cn(
+					baseTickLineClass,
+					tick.kind === 'year' || tick.kind === 'month' ? 'h-[14px]' : ''
+				)}
+			></span>
+		</div>
 	{/each}
 </div>

@@ -41,6 +41,12 @@ export type CalendarItem = TreeItem & {
 	startDate: DateValue;
 	/** End date the item is rendered at. Inclusive. */
 	endDate: DateValue;
+	/**
+	 * Other ranges this same row occurs at, such as one planting window in each year. The row keeps
+	 * its place and shows the occurrence nearest the visible range, so rows do not come and go as the
+	 * timeline is panned. `startDate` and `endDate` are used when there are none.
+	 */
+	occurrences?: { startDate: DateValue; endDate: DateValue }[];
 	/** Colors of the item. TODO: change to match naming in cultivar attributes. */
 	fillColor: string;
 	borderColor: string;
