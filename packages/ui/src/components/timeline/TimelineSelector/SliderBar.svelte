@@ -34,8 +34,8 @@
 	const sliderStart = $derived(selection.sliderValueToDateValue(0));
 
 	/**
-	 * The calendar fields of a tick. Native dates are used because a date library call per tick
-	 * made every pan step cost more the longer the slider was.
+	 * The calendar fields of a tick. Evaluated for every tick on each pan step, so it uses plain
+	 * Date arithmetic rather than allocating a date library object per tick.
 	 */
 	function describeTick(index: number) {
 		const date = new Date(

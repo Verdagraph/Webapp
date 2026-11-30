@@ -1,4 +1,4 @@
-import type { Cultivar } from '@vdg-webapp/models';
+import type { Cultivar, CultivarCategory } from '@vdg-webapp/models';
 import type { Color } from '@vdg-webapp/tailwind-config/colors';
 
 import { getColor } from './colors';
@@ -11,7 +11,7 @@ export type CultivarColors = {
 };
 
 /** Hue for a cultivar with no color set, by what kind of plant it is. */
-const categoryHues: Record<string, Color> = {
+const categoryHues: Record<CultivarCategory, Color> = {
 	VEGETABLE: 'grass',
 	HERB: 'teal',
 	FLOWER: 'pink',
@@ -77,7 +77,8 @@ export function getCultivarColors(
 		};
 	}
 
-	const hue = categoryHues[cultivar?.category ?? 'OTHER'] ?? 'gray';
+	/** The stored category is a plain string, so a value outside the enum falls back to gray. */
+	const hue = categoryHues[cultivar?.category as CultivarCategory] ?? 'gray';
 	return {
 		fill: getColor(hue, isDarkMode(mode) ? 4 : 6, mode),
 		border: getColor(hue, 11, mode),

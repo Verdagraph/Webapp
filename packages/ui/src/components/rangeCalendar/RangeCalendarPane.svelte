@@ -121,7 +121,7 @@
 			section <= context.container.numSections + overscanDays;
 			section++
 		) {
-			/** Native dates are used here, as a date library call per day is slow over long ranges. */
+			/** Plain Date arithmetic: this runs for every drawn day on each pan step. */
 			const date = new Date(year, month - 1, day + section);
 			const kind =
 				date.getDate() === 1 ? 'month' : date.getDay() === 0 ? 'week' : 'day';

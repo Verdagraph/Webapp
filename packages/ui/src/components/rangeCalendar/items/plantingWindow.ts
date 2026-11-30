@@ -1,15 +1,12 @@
-import { fromDate, getLocalTimeZone } from '@internationalized/date';
-
 import {
 	type CultivarPlantingWindow,
-	type DateRange,
 	type PlantingWindow,
 	SowingMethodLabels,
 	getBoundingDateRange
 } from '@vdg-webapp/models';
 
 import { themeMode } from '$state/themeMode.svelte';
-import { getColor, getCultivarColors } from '$utils';
+import { dateRangeToDateValues, getColor, getCultivarColors } from '$utils';
 
 import type { CalendarItem } from '../types';
 
@@ -19,16 +16,9 @@ export function plantingWindowLabel(window: PlantingWindow): string {
 	return `${SowingMethodLabels[window.method]} (${season})`;
 }
 
-function toDateValues(range: DateRange) {
-	return {
-		startDate: fromDate(range.start, getLocalTimeZone()),
-		endDate: fromDate(range.end, getLocalTimeZone())
-	};
-}
-
 /**
  * Builds the calendar items for a cultivar's planting windows within one environment.
- * The cultivar row spans all of its windows, with one child bar per window.
+ * The cultivar row spans all of its windows, with one child row per kind of window.
  */
 function cultivarPlantingWindowCalendarItem(
 	plantingWindow: CultivarPlantingWindow
@@ -55,7 +45,9 @@ function cultivarPlantingWindowCalendarItem(
 	);
 	const windowItems: CalendarItem[] = [...windowsByKind.entries()].map(
 		([kind, kindWindows]) => {
-			const occurrences = kindWindows.map((window) => toDateValues(window.range));
+			const occurrences = kindWindows.map((window) =>
+				dateRangeToDateValues(window.range)
+			);
 			return {
 				id: `${rowId}|${kind}`,
 				label: plantingWindowLabel(kindWindows[0]),
@@ -79,7 +71,7 @@ function cultivarPlantingWindowCalendarItem(
 		label: cultivar.name || cultivar.abbreviation,
 		labelOnly: true,
 		description: '',
-		...toDateValues(totalRange),
+		...dateRangeToDateValues(totalRange),
 		fillColor,
 		borderColor,
 		itemColor,
@@ -121,7 +113,7 @@ export function plantingWindowCalendarItems(
 				label: environment.name,
 				labelOnly: true,
 				description: '',
-				...toDateValues(totalRange),
+				...dateRangeToDateValues(totalRange),
 				fillColor: getColor('grass', 6, themeMode.current),
 				borderColor: getColor('grass', 11, themeMode.current),
 				itemColor: getColor('grass', 8, themeMode.current),

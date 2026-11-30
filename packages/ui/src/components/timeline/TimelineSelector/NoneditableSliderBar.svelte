@@ -31,8 +31,9 @@
 	let tickLabelTranslate = $derived(tickWidth / 2 + tickLineWidth - 7);
 
 	/**
-	 * What each visible tick is and where it goes. Built with native dates in one pass, since a
-	 * date library call per day made every pan step cost more the longer the range was.
+	 * What each visible tick is and where it goes. This is recalculated for every visible day on
+	 * each pan step, so it uses plain Date arithmetic rather than allocating a date library object
+	 * per day.
 	 */
 	let ticks = $derived.by(() => {
 		const { year, month, day } = selection.sliderValueToDateValue(0);
