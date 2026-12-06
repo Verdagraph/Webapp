@@ -108,6 +108,27 @@ Writes are optimistic: `db.insert(...)` returns a `WriteResult` whose `.value` i
 **synchronously**, with `.wait({ tier })` for durable confirmation. That is what keeps
 canvas dragging instant, and it is the reason thin mode was not chosen.
 
+### Finding: `wait({ tier: 'local' })` resolves before the server authorizes
+
+Found while building Phase 0's harness, and worth treating as a first-class gotcha of the
+same kind `SPIKE_NOTES.md` catalogues. `DurabilityTier` is `'local' | 'global'`.
+`wait({ tier: 'local' })` resolves once the write is durable **on the writing client**,
+which is before the core has evaluated policy. A write the server will refuse therefore
+looks successful, and the refusal surfaces later, out of band, as an
+`Unhandled Jazz mutation error` log.
+
+Phase 0's harness initially waited at `local` and reported **8 false passes**: every
+denial case appeared to succeed while the server was in fact rejecting all of them.
+Switching to `tier: 'global'` turned all 8 into correct refusals and silenced the
+unhandled-error logs, since the rejection was then observed.
+
+Two consequences:
+
+- Any test or verification that asserts a write was *refused* must wait at `'global'`.
+- Application code has the same exposure. UI that awaits a write at `'local'` before
+  showing success will show success for writes that are about to be refused. Decide per
+  call site in Phase 2 which tier a given write should await, rather than defaulting.
+
 ### API drift to absorb (alpha.55 to beta.6)
 
 There is **no automated codemod for this jump**. `jazz-tools upgrade` was removed in

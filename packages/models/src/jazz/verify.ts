@@ -1,0 +1,273 @@
+import type { Db } from 'jazz-tools/backend';
+import { startTestJazz } from 'jazz-tools/testing';
+import { existsSync, readFileSync } from 'node:fs';
+
+import { app } from './jazz.generated.js';
+
+/**
+ * Phase 0 verification harness for the Jazz beta migration. Run manually, not
+ * part of the build or any CI:
+ *
+ *   pnpm --filter @vdg-webapp/models build
+ *   node packages/models/dist/jazz/verify.js
+ *
+ * This asserts the *server's* view of the gardens policies, not the client's.
+ * SPIKE_NOTES.md finding #6 was a policy that compiled client-side and was
+ * then rejected by a real server, so every check here goes through
+ * `jazz.forReqUser(request)` against a real backend fronting a real in-memory
+ * core, exactly as an HTTP request would.
+ *
+ * Every write assertion waits at `tier: 'global'`, and that is load-bearing.
+ * Writes are optimistic: `wait({ tier: 'local' })` resolves once the write is
+ * durable on this client, which is *before* the server has authorized it, so a
+ * write the server goes on to reject still looks successful. An earlier draft
+ * of this file waited at `local` and reported 8 false passes, with the real
+ * refusals arriving afterwards as "Unhandled Jazz mutation error" logs. Only
+ * `global` waits for the core, which is where policy is enforced. UI code has
+ * the same exposure: awaiting a write at `local` will show success for a write
+ * that is about to be refused.
+ */
+
+/** The generated permissions file, read from source (tsc does not copy JSON). */
+function loadPermissions(): Record<string, unknown> {
+	const candidates = [
+		new URL('../../src/jazz/jazz.permissions.json', import.meta.url),
+		new URL('./jazz.permissions.json', import.meta.url)
+	];
+	for (const candidate of candidates) {
+		if (existsSync(candidate)) {
+			return JSON.parse(readFileSync(candidate, 'utf8'));
+		}
+	}
+	throw new Error('jazz.permissions.json not found; run `jazz-tools generate` first');
+}
+
+let passed = 0;
+let failed = 0;
+
+function check(description: string, condition: boolean) {
+	if (condition) {
+		passed++;
+		console.log(`  ok    ${description}`);
+	} else {
+		failed++;
+		console.log(`  FAIL  ${description}`);
+	}
+}
+
+/** Asserts an operation is refused by the server, not merely by our own code. */
+async function checkDenied(description: string, operation: () => Promise<unknown>) {
+	try {
+		await operation();
+		failed++;
+		console.log(`  FAIL  ${description} (expected a refusal, the write succeeded)`);
+	} catch {
+		passed++;
+		console.log(`  ok    ${description}`);
+	}
+}
+
+async function checkAllowed(description: string, operation: () => Promise<unknown>) {
+	try {
+		await operation();
+		passed++;
+		console.log(`  ok    ${description}`);
+	} catch (error) {
+		failed++;
+		console.log(`  FAIL  ${description} (${(error as Error).message})`);
+	}
+}
+
+async function main() {
+	const testJazz = await startTestJazz({
+		app,
+		permissions: loadPermissions() as never
+	});
+
+	/**
+	 * Jazz assigns its own account id per user, separate from the id the app's
+	 * `authenticate` names them by. A `profiles` row is keyed by the Jazz
+	 * account id so `adminIds contains session.user` needs no join, which is
+	 * the reconciliation SPIKE_NOTES.md finding #7 left open.
+	 */
+	const userIds = ['alice', 'bob', 'carol', 'dave'] as const;
+	const accountIds: Record<string, string> = {};
+	const dbs: Record<string, Db> = {};
+
+	for (const userId of userIds) {
+		accountIds[userId] = await testJazz.jazz.createAccountFor(userId);
+		const token = testJazz.bearer(userId);
+		dbs[userId] = await testJazz.jazz.forReqUser(
+			new Request(testJazz.url, { headers: { Authorization: `Bearer ${token}` } })
+		);
+	}
+
+	/** Seed through the backend's own db, which carries backend authority. */
+	const backend = testJazz.jazz.db;
+	for (const userId of userIds) {
+		backend.insert(app.profiles, { username: userId }, { id: accountIds[userId] });
+	}
+
+	const hiddenGarden = backend.insert(app.gardens, {
+		slug: 'hidden-garden',
+		name: 'Hidden Garden',
+		visibility: 'HIDDEN',
+		creatorId: accountIds.alice,
+		adminIds: [accountIds.alice],
+		editorIds: [accountIds.bob],
+		viewerIds: [accountIds.carol]
+	}).value;
+
+	const publicGarden = backend.insert(app.gardens, {
+		slug: 'public-garden',
+		name: 'Public Garden',
+		visibility: 'PUBLIC',
+		creatorId: accountIds.alice,
+		adminIds: [accountIds.alice]
+	}).value;
+
+	const carolMembership = backend.insert(app.gardenMemberships, {
+		gardenId: hiddenGarden.id,
+		userId: accountIds.carol,
+		role: 'VIEWER',
+		status: 'ACCEPTED'
+	}).value;
+
+	const bobMembership = backend.insert(app.gardenMemberships, {
+		gardenId: hiddenGarden.id,
+		userId: accountIds.bob,
+		role: 'EDITOR',
+		status: 'ACCEPTED'
+	}).value;
+
+	console.log('\ngardens: read');
+	for (const userId of ['alice', 'bob', 'carol'] as const) {
+		const row = await dbs[userId].one(app.gardens.where({ id: hiddenGarden.id }));
+		check(`${userId} (member) reads the HIDDEN garden`, row != null);
+	}
+	check(
+		'dave (non-member) cannot read the HIDDEN garden',
+		(await dbs.dave.one(app.gardens.where({ id: hiddenGarden.id }))) == null
+	);
+	check(
+		'dave reads the PUBLIC garden',
+		(await dbs.dave.one(app.gardens.where({ id: publicGarden.id }))) != null
+	);
+	check(
+		'a HIDDEN garden is absent from a non-member list query',
+		(await dbs.dave.all(app.gardens)).every((row) => row.id !== hiddenGarden.id)
+	);
+
+	console.log('\ngardens: write');
+	await checkAllowed('alice (admin) updates the garden', async () =>
+		dbs.alice.update(app.gardens, hiddenGarden.id, { name: 'Renamed' }).wait({
+			tier: 'global'
+		})
+	);
+	await checkDenied('bob (editor) cannot update the garden', async () =>
+		dbs.bob
+			.update(app.gardens, hiddenGarden.id, { name: 'Nope' })
+			.wait({ tier: 'global' })
+	);
+	await checkDenied('carol (viewer) cannot update the garden', async () =>
+		dbs.carol
+			.update(app.gardens, hiddenGarden.id, { name: 'Nope' })
+			.wait({ tier: 'global' })
+	);
+	await checkDenied('dave (non-member) cannot delete a garden', async () =>
+		dbs.dave.delete(app.gardens, hiddenGarden.id).wait({ tier: 'global' })
+	);
+	await checkDenied('alice cannot delete a garden either (no delete rule)', async () =>
+		dbs.alice.delete(app.gardens, publicGarden.id).wait({ tier: 'global' })
+	);
+	await checkAllowed('dave creates a garden naming himself creator', async () =>
+		dbs.dave
+			.insert(app.gardens, {
+				slug: 'daves-garden',
+				name: "Dave's Garden",
+				visibility: 'PUBLIC',
+				creatorId: accountIds.dave,
+				adminIds: [accountIds.dave]
+			})
+			.wait({ tier: 'global' })
+	);
+	await checkDenied(
+		'dave cannot create a garden crediting alice as creator',
+		async () =>
+			dbs.dave
+				.insert(app.gardens, {
+					slug: 'forged-garden',
+					name: 'Forged',
+					visibility: 'PUBLIC',
+					creatorId: accountIds.alice,
+					adminIds: [accountIds.dave]
+				})
+				.wait({ tier: 'global' })
+	);
+
+	console.log('\ngardenMemberships');
+	check(
+		'carol reads her own membership',
+		(await dbs.carol.one(app.gardenMemberships.where({ id: carolMembership.id }))) !=
+			null
+	);
+	check(
+		'dave cannot read a membership in a HIDDEN garden',
+		(await dbs.dave.one(app.gardenMemberships.where({ id: carolMembership.id }))) ==
+			null
+	);
+	await checkAllowed('alice (admin) invites a new member', async () =>
+		dbs.alice
+			.insert(app.gardenMemberships, {
+				gardenId: hiddenGarden.id,
+				userId: accountIds.dave,
+				role: 'VIEWER',
+				status: 'CREATED',
+				inviterId: accountIds.alice
+			})
+			.wait({ tier: 'global' })
+	);
+	await checkDenied('bob (editor) cannot invite a member', async () =>
+		dbs.bob
+			.insert(app.gardenMemberships, {
+				gardenId: hiddenGarden.id,
+				userId: accountIds.dave,
+				role: 'VIEWER',
+				status: 'CREATED'
+			})
+			.wait({ tier: 'global' })
+	);
+	await checkAllowed('carol updates her own membership', async () =>
+		dbs.carol
+			.update(app.gardenMemberships, carolMembership.id, { favorite: true })
+			.wait({ tier: 'global' })
+	);
+	await checkDenied("carol cannot update bob's membership", async () =>
+		dbs.carol
+			.update(app.gardenMemberships, bobMembership.id, { role: 'ADMIN' })
+			.wait({ tier: 'global' })
+	);
+	await checkAllowed('carol leaves the garden (deletes her membership)', async () =>
+		dbs.carol.delete(app.gardenMemberships, carolMembership.id).wait({ tier: 'global' })
+	);
+
+	console.log('\nprofiles');
+	check(
+		'dave reads a profile he has no relationship to',
+		(await dbs.dave.one(app.profiles.where({ id: accountIds.alice }))) != null
+	);
+	await checkDenied('dave cannot write a profile', async () =>
+		dbs.dave
+			.update(app.profiles, accountIds.alice, { username: 'hacked' })
+			.wait({ tier: 'global' })
+	);
+
+	console.log(`\n${passed} passed, ${failed} failed`);
+	await testJazz.stop();
+	process.exit(failed === 0 ? 0 : 1);
+}
+
+main().catch((error) => {
+	console.error(error);
+	process.exit(1);
+});

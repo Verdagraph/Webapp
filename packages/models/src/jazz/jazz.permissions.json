@@ -1,0 +1,45 @@
+{
+  "$schema": "https://jazz.tools/schemas/jazz.permissions.v1.json",
+  "$generated": {
+    "by": "jazz-tools generate from schema.ts — edit the TypeScript, not this file",
+    "sha256": "540b8d0249ee8d3b383164388d196878bbeb2d826f8cdb5f4afac55fa2ba82ed"
+  },
+  "tables": {
+    "gardenMemberships": {
+      "read": {
+        "anyOf": [
+          "exists gardens(id = this.gardenId, visibility != 'HIDDEN')",
+          "exists gardens(id = this.gardenId, adminIds contains session.user)",
+          "exists gardens(id = this.gardenId, editorIds contains session.user)",
+          "exists gardens(id = this.gardenId, viewerIds contains session.user)"
+        ]
+      },
+      "insert": "exists gardens(id = this.gardenId, adminIds contains session.user)",
+      "update": {
+        "anyOf": [
+          "exists gardens(id = this.gardenId, adminIds contains session.user)",
+          "userId = session.user"
+        ]
+      },
+      "delete": {
+        "anyOf": [
+          "exists gardens(id = this.gardenId, adminIds contains session.user)",
+          "userId = session.user"
+        ]
+      }
+    },
+    "gardens": {
+      "read": {
+        "anyOf": [
+          "visibility != 'HIDDEN'",
+          "adminIds contains session.user",
+          "editorIds contains session.user",
+          "viewerIds contains session.user"
+        ]
+      },
+      "insert": "creatorId = session.user",
+      "update": "adminIds contains session.user"
+    },
+    "profiles": { "read": "true" }
+  }
+}

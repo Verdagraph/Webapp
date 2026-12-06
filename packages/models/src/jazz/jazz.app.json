@@ -1,0 +1,43 @@
+{
+  "$schema": "https://jazz.tools/schemas/jazz.app.v1.json",
+  "$generated": {
+    "by": "jazz-tools generate from schema.ts — edit the TypeScript, not this file",
+    "sha256": "11bdc292acd124e00ffb7b26d4f8989a00bf2696b4e8164d7f437dbf84d2951c"
+  },
+  "tables": {
+    "gardenMemberships": {
+      "columns": {
+        "gardenId": "uuid",
+        "userId": "uuid",
+        "role": { "enum": ["ADMIN", "EDITOR", "VIEWER"] },
+        "inviterId": "uuid?",
+        "status": { "enum": ["CREATED", "PENDING", "ACCEPTED"] },
+        "acceptedAt": "timestamp?",
+        "favorite": { "type": "boolean", "default": false }
+      },
+      "relations": {
+        "garden": { "rel": "gardens", "column": "gardenId" },
+        "inviter": { "rel": "profiles", "column": "inviterId" },
+        "user": { "rel": "profiles", "column": "userId" }
+      }
+    },
+    "gardens": {
+      "columns": {
+        "slug": "string",
+        "name": "string",
+        "visibility": { "enum": ["HIDDEN", "UNLISTED", "PUBLIC"] },
+        "description": "string?",
+        "isActive": { "type": "boolean", "default": true },
+        "creatorId": "uuid?",
+        "adminIds": { "array": "uuid" },
+        "editorIds": { "array": "uuid", "default": [] },
+        "viewerIds": { "array": "uuid", "default": [] }
+      },
+      "relations": {
+        "creator": { "rel": "profiles", "column": "creatorId" },
+        "memberships": { "reverse": "gardenMemberships", "relation": "garden" }
+      }
+    },
+    "profiles": { "columns": { "username": "string" } }
+  }
+}
