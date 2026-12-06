@@ -1,0 +1,441 @@
+# Jazz v2 migration: resuming on `jazz-tools@2.0.0-beta.6`
+
+> **Temporary document.** This exists to carry the plan across sessions while this
+> workstream is active. Delete it when the migration concludes. It supersedes
+> `JAZZ_MIGRATION_PAUSE_TICKET.md` on `jazz-spike-gardens`, whose two premises (that the
+> migration stays paused, and that the `Commands` abstraction still needs porting back
+> onto Triplit) are both now out of date.
+>
+> Written 2026-12-06 against `jazz-tools@2.0.0-beta.6` and `better-auth@1.7.29`.
+
+## Context
+
+`jazz-spike-gardens` (last commit 2026-09-27, `jazz-tools@2.0.0-alpha.55`) carried a
+complete Triplit to Jazz port and was paused rather than merged because of
+`SPIKE_NOTES.md`'s **headline finding #10**: continuous main-thread blocking from
+`jazz_wasm.js`, edits that appeared to do nothing, zero outgoing WebSocket frames on
+write, and a production build that would not load at all. The cause was never isolated.
+
+Two things changed since.
+
+**Jazz shipped a beta.** `2.0.0-beta.6` was published 2026-11-29. The maintainers state
+the TypeScript client and backend APIs, the schema and permissions DSL, the storage
+format and the wire protocol are stable; that breaking changes come with an upgrade
+guide and, where feasible, a deprecation period; and that beta.1 through beta.5 changed
+nothing for TypeScript apps. That is the API stability the spike did not have, where
+`alpha.55 -> alpha.56` removed `s.ref()` outright.
+
+**`main` moved.** PR #96 ("Moves data command layer to models") already built the
+write-side abstraction the pause ticket asked for, in a better shape than the spike's:
+one controller class per domain (`commands.gardens.create(...)`), composed by
+`createCommands()` in `packages/models/src/controller.ts` and bound once in
+`packages/ui/src/state/application/appContext.svelte.ts`. **The swap point the pause
+ticket wanted already exists.** PR #98 then substantially rewrote the cultivars
+attribute system (new `classification`, `companions`, `display`, `ecology`, `flowering`,
+`germination`, `harvest`, `interplanting`; `color` and `frostDatePlantingWindows`
+removed; new `attributes/convert.ts`, `attributes/fields.ts`, `cultivars/queries.ts`,
+`rows.ts`, `system.ts`).
+
+So this is not "unpause the spike". It is "port `main` forward onto a beta SDK, using
+the spike as a worked reference".
+
+## Decisions
+
+- **Fresh branch off `main`**, with `jazz-spike-gardens` kept intact as a read-only
+  reference. Not a merge: ~48 files changed on both sides, and the Jazz-specific half of
+  the spike needs rewriting for beta.6 regardless.
+- **Local-first, not thin.** Also forced by the demo decision: `serverUrl: null`
+  requires the local-first client.
+- **Mount Jazz in the app's own backend**, eventually alongside a Hono port so the whole
+  thing can run on Cloudflare.
+- **`apps/demo` runs device-only** (`serverUrl: null`), keeping its static Cloudflare
+  deploy and dissolving the spike's unresolved multi-visitor identity problem.
+- **Replace the hand-rolled auth server with Better Auth**, using Jazz's first-party
+  `jazzAdapter`.
+- **No legacy password hashes exist**, so there is no argon2 verification path to
+  preserve. Use Better Auth's scrypt default and drop `argon2` outright.
+- **Keep a thin domain `profiles` table** keyed by the Better Auth user id, rather than
+  adopting `better-auth/plugins/username`. This preserves the existing public/private
+  split, where `profiles` is world-readable and credentials are not.
+- **Do not** use `better-auth/plugins/organization` for garden membership. It models
+  orgs, members, roles and invitations, which looks close to `gardenMemberships`, but
+  garden membership is domain data with its own semantics (the `favorite` flag, its
+  interplay with garden `visibility`) and is already modelled and permission-enforced in
+  `packages/models`. Entangling the domain model with the auth library buys little.
+
+## What beta.6 changes, verified empirically
+
+A throwaway Vite app was built against `jazz-tools@2.0.0-beta.6` using the Verdagraph
+permission shape (a `gardens` table with an `adminIds` uuid-array, a `workspaces` table
+related by `gardenId`, garden-scoped read/write policies) and driven in real Chromium.
+
+| Finding #10 symptom (alpha.55)                      | beta.6, measured                                                    |
+| --------------------------------------------------- | ------------------------------------------------------------------- |
+| 6-15+ s to become interactive                       | **114 ms** to `status: "ready"`                                     |
+| Continuous `[Violation]` stalls from `jazz_wasm.js` | **0 stalls >50 ms over 3 s idle**, worst 0 ms                       |
+| Edits appear to do nothing                          | 100 updates in **64 ms**, worst stall 1-3 ms, final value persisted |
+| Writes produce zero network traffic                 | writes confirm durable via `.wait({ tier: "local" })` and read back |
+| `pnpm build && pnpm preview` failed to load         | **production build loads and passes**, zero Vite config             |
+| SharedWorker patch required                         | **patch obsolete**, fixed upstream                                  |
+
+The WASM payload also shrank from 32.6 MB to 18.0 MB raw (5.76 MB gzipped), and loads as
+its own chunk.
+
+One real problem remains, on the **Vite dev server**: it answers the WASM request with
+`index.html` (`WebAssembly.instantiate(): expected magic word ... found 3c 21 64 6f`,
+which is `<!do`). beta.6's own error text names the fix, and it works:
+
+```ts
+// vite.config.ts
+optimizeDeps: {
+	exclude: ['jazz-tools', 'jazz-wasm'];
+}
+```
+
+With those two lines the dev server passes the identical suite (boot 228 ms, 0 idle
+stalls, 100 updates in 68 ms). That is the whole Vite story now: no `jazzPlugin`, no
+`pnpm patch`. `jazz-tools/dev/vite` no longer exists.
+
+**Why local-first is viable now is not only that it got faster.** beta.6 added
+`BrowserWorkerScriptLoadError`, which surfaces a broker-worker script failure within
+milliseconds and fetches the URL to explain what the server actually returned. The
+spike's hardest problem was that this failure was invisible ("No SharedWorker was
+visible in DevTools' worker inspector... unclear whether the worker never started").
+That class of bug is now self-diagnosing, as the dev-server WASM failure above
+demonstrates: it named its own fix.
+
+Writes are optimistic: `db.insert(...)` returns a `WriteResult` whose `.value` is the row
+**synchronously**, with `.wait({ tier })` for durable confirmation. That is what keeps
+canvas dragging instant, and it is the reason thin mode was not chosen.
+
+### API drift to absorb (alpha.55 to beta.6)
+
+There is **no automated codemod for this jump**. `jazz-tools upgrade` was removed in
+beta; the documented path for alpha.65-or-older is `npx jazz-tools@2.0.0-alpha.70
+upgrade` first, then the beta.0 guide. This jump crosses both the `s.ref()` removal
+(alpha.56) and the removal of the standalone server process (alpha.60), so treat the
+codemod as a dry-run experiment, not the plan.
+
+| Area                | alpha.55 (spike)                                               | beta.6                                                                                                     |
+| ------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Relations           | `s.ref('gardens')` column (**39 occurrences**, 8 schema files) | `s.uuid()` column + `s.rel('gardens','gardenId')` / `s.reverse(...)` in `s.table`'s 2nd arg                |
+| App                 | `s.defineApp(schema)`                                          | `s.defineSchema(...)` + `bindApp` from generated code                                                      |
+| Codegen             | none                                                           | `jazz-tools generate` writes `jazz.app.json`, `jazz.permissions.json`, `jazz.generated.ts`; all committed  |
+| Permissions         | `s.definePermissions(app, ({policy, session}) => ...)`         | `definePermissions({ t: { read, insert, update/updateIf+updateTo, delete } })` off `defineSchema`'s result |
+| Cross-table checks  | `policy.gardens.exists.where({...})`                           | `exists.gardens({...})`, multi-hop via `.hop(rel, {...})`                                                  |
+| Policy helper types | `PolicyContext`, `RowRefValue` (both **removed**)              | `s.Row<typeof schema,'t'>`, `s.OldRow`, `s.Conditions`                                                     |
+| Session identity    | `session.user.account`                                         | `session.user`; `session.claims` typed via `s.claims`                                                      |
+| Client auth         | `jwtAuth()` from `jazz-tools/svelte` (**removed**)             | backend's `authenticate(request)` returns `{ userId, expiresAt }`                                          |
+| Dev server          | `npx jazz-tools server <appId> --in-memory` (**gone**)         | `createJazz` in your backend with `memory()` / `sqlite()`                                                  |
+| Row types           | `TableRow<typeof gardenSchema,'gardens'>`                      | generated `Garden` / `GardenInsert` types                                                                  |
+
+Two of these are outright wins. `.hop()` is a first-class fix for **finding #6**
+(qualified 2-hop `exists.where(...)` compiled client-side but failed server-side). And
+`allowedTo.read/insert/update/delete(target)` lets a garden-scoped table inherit the
+garden's own policy, which may replace most of `shared/gardenScopedPolicies.ts` rather
+than translate it.
+
+The permission translation is mechanical. A hand-written beta.6 version of the
+garden-scoped policy compiled on the first run to exactly the intended semantics:
+
+```
+"workspaces": { "read": { "anyOf": [
+  "exists gardens(id = this.gardenId, visibility != 'HIDDEN')",
+  "exists gardens(id = this.gardenId, adminIds contains session.user)" ] } }
+```
+
+## PR structure: three, split by concern
+
+Three PRs, each a different concern with a different risk profile, each reviewable and
+shippable on its own schedule:
+
+| PR  | Branch                  | Concern                                     | Phases |
+| --- | ----------------------- | ------------------------------------------- | ------ |
+| 1   | `jazz-beta/data-layer`  | data layer: Triplit to Jazz                 | 0 to 4 |
+| 2   | `jazz-beta/better-auth` | auth provider: hand-rolled to Better Auth   | 5      |
+| 3   | `jazz-beta/cloudflare`  | runtime: Fastify on Node to Hono on Workers | 6, 7   |
+
+Each targets the one below it, not `main`. This document rides in PR 1 and is deleted
+by PR 3.
+
+PRs 2 and 3 are the genuinely detachable parts. PR 2 needs PR 1 only because
+`jazzAdapter` keeps Better Auth's tables in Jazz, and PR 3 wants PR 2 first because
+Better Auth deletes the eight `/users/*` routes Hono would otherwise port and then throw
+away. Beyond that ordering, either can sit unmerged for weeks without blocking the
+others.
+
+**PR 1 is a clean cutover, not a gradual one.** An earlier draft of this plan split the
+data layer by domain so that each step compiled, which required
+`ControllerContextParams` to carry both `triplit` and `db` with both clients live. That
+scaffolding existed _only_ to keep intermediate PRs green. With the data layer as one
+PR, it is not needed: Triplit comes out and Jazz goes in, once.
+
+The tradeoff is that PR 1 is large. The spike's equivalent diff was 189 files and ~6,000
+insertions, and this one will be comparable. Two things keep it reviewable:
+
+- **Stage it as commits in the phase order below**, so the PR reads as a sequence
+  (verify harness, schema and permissions, controllers, reads, wiring) rather than one
+  undifferentiated change. This keeps most of the benefit of staging without the branch
+  overhead.
+- **`pnpm check-types` and `pnpm lint` are only expected green at the end of PR 1**, not
+  at each commit. Nothing gates merges in this repo anyway, so per-commit green-ness was
+  always a review convenience rather than a real check.
+
+## Phases
+
+### Phase 0: verify harness
+
+Before touching app code, stand up the beta.6 equivalent of the spike's
+`spike-verify.ts`: one domain (gardens), schema + permissions + one controller, checked
+against an in-process `memory()` store via `jazz-tools/testing`'s policy test app, plus
+a browser smoke test. This is the discipline `SPIKE_NOTES.md` credits with catching 9 of
+its 10 findings, and it is cheap now that the whole stack runs in-process.
+
+### Phase 1: schema and permissions in `packages/models`
+
+Per domain (`gardens`, `workspaces`, `cultivars`, `environments`, `observations`,
+`plants`, `users`):
+
+1. `schema.ts`: Triplit `S.Collections` to `s.table`, with every `s.ref(...)` becoming an
+   `s.uuid()` column plus a `s.rel(...)` entry, and a `s.reverse(...)` where a context
+   reads the other direction. The spike's schema files show which columns exist and why,
+   but **take the column set from `main`**, since cultivars changed substantially in #98.
+2. `permissions.ts`: one function per table, as the spike established. Try `allowedTo.*`
+   inheritance for garden-scoped tables before translating `gardenScopedPolicies.ts`
+   condition by condition.
+3. Root `schema.ts` / `permissions.ts`: `s.defineSchema` + `definePermissions`, then
+   `jazz-tools generate`, committing `jazz.app.json`, `jazz.permissions.json` and
+   `jazz.generated.ts`. Wire `generate --check` into `pnpm check-types` so drift fails
+   fast.
+
+Re-read `SPIKE_NOTES.md` findings #1 (row ids must be UUIDs, so `Garden.slug` stays a
+column with controller-enforced uniqueness), #2, #3, #8 and #9 before writing policies.
+Several describe alpha bugs that may be fixed; verify rather than assume either way.
+
+### Phase 2: controllers behind the existing `Commands` seam
+
+`main`'s `ControllerContextParams` is `{ triplit, getClient }`; it becomes
+`{ db, app, getClient }`. Triplit is replaced here, not kept alongside.
+`createController`'s `getClientOrError` and `requireRole` translate directly (the
+spike's `controller.ts` shows both, including the `requireRoleForGardenId` variant
+needed when keying off a row's `gardenId`).
+
+Then each controller class's bodies: `ctx.triplit.fetch(query)` to `ctx.db.all(...)`,
+`fetchOne`/`fetchById` to `ctx.db.one(...)`, inserts and updates to
+`ctx.db.insert/update`, multi-write commands to `db.transaction(async (tx) => ...)`.
+
+**`packages/ui`'s ~24 write call sites should not change at all.** They already go
+through `ctx.controller.<domain>.<method>()`. If a call site needs editing, the seam has
+been broken, and that is the signal to stop and reconsider.
+
+### Phase 3: the read side
+
+The half the pause ticket flagged as never abstracted, and the largest mechanical chunk:
+**24 `useQuery` call sites**, concentrated in
+`packages/ui/src/state/application/*.svelte.ts` (`gardenContext`, `cultivarContext`,
+`workspacesContext`, `plantsContext`, `environmentContext`, `client.svelte.ts`) with a
+handful in `apps/web` routes. Each becomes `QuerySubscription` / `QuerySubscriptionOne`
+from `jazz-tools/svelte`. The spike did exactly this port, and its versions of these
+files are the closest thing to a worked example, modulo the alpha query API.
+
+Decide while here whether to close the read-side gap with a `Queries` interface
+mirroring `Commands`. `main` has already started down this road with
+`cultivars/queries.ts` and `plants/queries.ts`. Recommendation: **do not build it now.**
+It is a second large abstraction in the same pass as a backend swap, and the Jazz-side
+query shapes are the thing least likely to be right on the first attempt. Revisit once
+the contexts are green.
+
+`GardenInvite.svelte` queries pending memberships directly, and the spike left it on
+Triplit behind a standalone controller. Fold it in properly this time.
+
+### Phase 4: client wiring, backend mount, and the demo
+
+- **`apps/server`**: mount `createJazz({ app, permissions, store, authenticate })` at
+  `/jazz`, where `authenticate(request)` wraps the existing access-token verification to
+  return `{ userId, expiresAt }`. Start on `sqlite({ path })`. This is much less work
+  than the spike's **finding #7** claims-gated service-JWT scheme: the backend's
+  `jazz.db` has backend authority, so `apps/server/src/users/repository.ts` moves off
+  Triplit's `HttpClient` onto `jazz.db` directly, and the finding's complexity mostly
+  evaporates.
+- **`apps/web`**: `createJazzClient({ serverUrl: '/jazz', client: () => import('jazz-tools/local-first'), localFirst: 'now' })`,
+  replacing `apps/web/src/lib/data/jazz.ts`'s `jwtAuth()` config. Add the two-line
+  `optimizeDeps.exclude` to `vite.config.ts`. Delete `patches/jazz-tools@...` and the
+  `pnpm.patchedDependencies` entry.
+- **`apps/demo`**: `createJazzClient({ serverUrl: null, initial: 'device', client: ..., localFirst: 'now' })`.
+  `adapter-static` and the hand-maintained Cloudflare deploy stay exactly as they are.
+  Seeding (the spike's `jazzSeed.ts`) runs per visitor, in their own browser.
+- Finally remove `@triplit/*` from every `package.json`, delete
+  `packages/models/triplit/`, and retire `apps/web/src/lib/data/triplit.ts`.
+
+### Phase 5: hand-rolled auth to Better Auth
+
+**Jazz documents this as a first-party integration** at
+`jazz.tools/docs/setup/auth/better-auth`: Better Auth keeps its users, sessions and
+accounts _in Jazz_, so there is no second database. The documented wiring is a closure
+cycle between the two:
+
+```ts
+export const jazz = createJazz({
+	app,
+	permissions,
+	store: sqlite({ path: './data/jazz', blobs: files() }),
+	authenticate: async (request) => {
+		const session = await auth.api.getSession({ headers: request.headers });
+		if (!session) return null;
+		return {
+			userId: session.user.id,
+			expiresAt: Math.floor(session.session.expiresAt.getTime() / 1000)
+		};
+	}
+});
+
+export const auth = betterAuth({
+	...authOptions,
+	database: jazzAdapter({ db: async () => jazz.db, schema: app })
+});
+```
+
+**This resolves finding #7, which is why Better Auth was rejected last time.** That
+finding's blocker was that `jazzAdapter`'s `db` parameter "still just calls plain `Db`
+methods with no bypass mechanism", and that the real bypass
+(`JazzContext.asBackend()`) was an unexported internal blocked by the package exports
+map. In beta.6, `jazz.db` is public API on `createJazz`'s result: "the backend's own
+database, with backend permissions". Consequences:
+
+- `packages/models/src/credentials/` (the spike's ported `accounts`/`accountProfiles`)
+  is **deleted, not ported**. Better Auth's generated `better_auth_user`,
+  `better_auth_session`, `better_auth_account`, `better_auth_verification` and
+  `better_auth_jwks` tables replace it.
+- The claims-gated service-JWT scheme goes entirely: no `encodeServiceToken`, no
+  `session.where({'claims.role': 'service'})`, no second internal JWT. Jazz's generated
+  permissions **deny all client access** to the `better_auth_*` tables, and the docs say
+  "Never add allow rules for these tables."
+- `apps/server/src/users/auth/tokens.ts` and all 8 `POST /users/*` handlers retire:
+  Better Auth provides signup, signin, session, user update, email verification and
+  password reset natively. That also disposes of the two pre-existing bugs
+  `ARKTYPE_HONO_MIGRATION.md` catalogued (`decodeEmailConfirmationToken` verifying
+  against `REFRESH_TOKEN_SECRET`, and `cwd`-relative handlebars template loading).
+- A thin domain `profiles` table stays, keyed by the Better Auth user id, holding the
+  unique searchable `username` that garden invites use.
+- Email _sending_ remains the app's job, via `emailVerification.sendVerificationEmail`
+  and `emailAndPassword.sendResetPassword` callbacks.
+- Password hashing uses Better Auth's scrypt default. `argon2` is dropped; no legacy
+  hashes exist, so no custom `verify` is needed.
+
+The chicken-and-egg schema problem the old branch hit is now documented: use a second
+generation-only config importing neither `jazz.generated.ts` nor a session, run
+`@better-auth/cli generate --config ./auth-generate.ts --output
+./schema-better-auth/schema.ts --yes`, then `jazz-tools generate`. Keep shared options
+in an `authOptions` module so generation and runtime cannot drift. The CLI rewrites that
+module wholesale, so it is not hand-edited.
+
+**The client side is the part to budget for.** This changes the browser's auth model
+from bearer access tokens to cookie sessions, so it is not just a server swap:
+`apps/web`'s `accessToken.svelte.ts` and `auth.svelte.ts`, the Orval-generated client
+for `/users/*`, and `apps/web/server.json` all go, replaced by `better-auth/svelte`'s
+client. Needs an explicit CORS origin (not `*`) with `credentials: true`, plus
+`trustedOrigins` including the dev URL, or Better Auth answers `403 INVALID_ORIGIN`. If
+a token flow is wanted for some consumer later, `better-auth/plugins/bearer` and
+`.../jwt` exist.
+
+Versions: `better-auth` is at **1.7.29** (2026-11-28); the Jazz adapter declares
+`~1.7.22`, which that satisfies. A `1.8.0-beta` line is already publishing, so expect
+the adapter to lag. Do not enable `experimental.joins` (unsupported by the adapter).
+Adding any Better Auth plugin that introduces tables means regenerating both schemas and
+possibly `jazz-tools migrations create`.
+
+### Phase 6: Fastify to Hono
+
+Follow `ARKTYPE_HONO_MIGRATION.md`'s Phase A, but **after** Phase 5, because Better Auth
+deletes the 8 `/users/*` routes that would otherwise be ported and then thrown away.
+What remains is the app-level plumbing (cors, error handling, DI, openapi) plus a single
+catch-all mount: `app.all('/api/auth/*', (c) => auth.handler(c.req.raw))`. Register it
+before any other catch-all, and match Better Auth's `basePath` (`/api/auth` by default).
+
+On prior attempts: the local `arktype-hono` branch is **an empty branch pointer**, 0
+commits ahead of `0fb01ac7`, with no committed work. `origin/migrate-arktype-hono` has
+real Hono code (auth middleware, cors, errors, DI, openapi) but under the old
+pre-monorepo `server/` layout and 65 commits behind `main`. Mine it for patterns; do not
+merge it. Note that `ARKTYPE_HONO_MIGRATION.md` targets `@hono/node-server`, so it does
+not cover Phase 7's workerd constraints. Its arktype phases (B and C) are unrelated and
+stay separate.
+
+### Phase 7: Node to Cloudflare Workers
+
+`jazzWorker` from `jazz-tools/cloudflare` with `durableObjects({ binding: env.JAZZ })`,
+exporting `JazzCore` and `JazzBackend`. Hono's `app.fetch` drops straight into the slot
+`jazzWorker` expects:
+
+```ts
+const worker = jazzWorker((env: Env) => {
+	const jazz = createJazz({
+		app,
+		permissions,
+		authenticate,
+		store: durableObjects({ binding: env.JAZZ })
+	});
+	return { jazz, fetch: honoApp.fetch };
+});
+export const { JazzCore, JazzBackend } = worker;
+export default worker;
+```
+
+Specifics gathered so far:
+
+- **Use `durableObjects()`, not `sqlite()`.** `sqlite()` explicitly refuses to start on
+  serverless hosts with no lasting disk. Jazz's Better Auth page shows `sqlite()`, but
+  that is its Node example, not the Workers one.
+- Needs two SQLite-backed Durable Object classes (`JAZZ` to `JazzCore`, `JAZZ_BACKEND`
+  to `JazzBackend`) and optionally an R2 bucket bound as `JAZZ_BLOBS`.
+- Better Auth needs `nodejs_compat` (it uses `node:crypto` and `AsyncLocalStorage`); on
+  by default from compatibility date `2026-08-04`, otherwise add the flag.
+- Set `advanced.ipAddress.ipAddressHeaders: ['cf-connecting-ip']`: Workers do not send
+  `X-Forwarded-For`, which is Better Auth's default.
+- Use `waitUntil` as `advanced.backgroundTasks.handler`, and do not await email sends
+  (the docs warn about timing attacks).
+- `nodemailer` goes regardless of this phase; use an HTTP email API.
+- There is no `@better-auth/cloudflare` package (confirmed 404 on npm); Cloudflare
+  support is configuration, not a plugin.
+- Jazz flags both the Cloudflare Worker backend and `durableObjects()` `@experimental`.
+  Confirm SQLite-backed Durable Objects are available on the account's plan before
+  committing to this phase.
+
+## Verification
+
+No test runner exists in this repo, so verification is `pnpm check-types`, `pnpm lint`,
+and running the apps.
+
+1. **Per domain, in-process**: schema and permissions deploy against a `memory()` store,
+   and each ported controller runs end-to-end, including the authorization negatives
+   (a viewer's update denied, a non-member unable to read a `HIDDEN` garden). This is the
+   spike's `spike-verify.ts` discipline, and it is what made the alpha findings
+   reproducible.
+2. **`jazz-tools generate --check`** clean, wired into `check-types`.
+3. **`apps/demo` in a real browser**: seeds and renders with zero console errors.
+   Specifically re-run it twice against existing data, which is what caught the
+   multi-visitor admin collision last time.
+4. **`apps/web` in a real browser**: real login, garden route renders, a write
+   round-trips. Then the finding #10 regression check: 3 s idle with no main-thread stall
+   over 50 ms, and a canvas drag staying responsive.
+5. **Both `pnpm dev` and `pnpm build && pnpm preview`** for `apps/web` and `apps/demo`.
+   The production path specifically: it was broken on alpha.55, and is the only way to
+   rule out dev-mode overhead.
+6. Update `design/<area>/models.md` and their `status` frontmatter per `AGENTS.md`.
+
+## Open questions
+
+- **Policy enforcement in device-only mode.** In testing, a workspace under a `HIDDEN`
+  garden with empty `adminIds` was still readable by the device account that created it.
+  With no server there is no independent authority, so this may be correct by design
+  (creator/device authority) rather than a leak. It does not affect `apps/demo`, where
+  each visitor only sees their own data, and `apps/web` gets server-side enforcement.
+  Worth confirming before relying on client-side policy for anything.
+- **Better Auth token expiry defaults** for email verification and password reset were
+  not confirmed from the docs. Compare them against the current hand-rolled lifetimes
+  before cutting over, since they are a user-visible behaviour change.
+- **Durable Objects plan requirements** for Phase 7.
+- `jazz-tools/dev`'s `startLocalJazzServer` still exists programmatically even though the
+  `jazz-tools server` CLI command is gone. Worth a look as a lighter dev loop than
+  booting all of `apps/server`.
+- `planner` needs no port (pure computation, no persisted tables), as the spike
+  established.
