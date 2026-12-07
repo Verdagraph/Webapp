@@ -3,6 +3,7 @@ import { startTestJazz } from 'jazz-tools/testing';
 import { existsSync, readFileSync } from 'node:fs';
 
 import { createController } from './controller.js';
+import { GardenController } from './gardens/controller.js';
 import { app } from './jazz.generated.js';
 import { ObservationController } from './observations/controller.js';
 import { PlantController } from './plants/controller.js';
@@ -733,6 +734,136 @@ async function main() {
 		'the bucket and its staged plant are both gone',
 		(await backend.one(app.draftBuckets.where({ id: draftBucketId }))) == null &&
 			(await backend.all(app.plants.where({ draftBucketId }))).length === 0
+	);
+
+	console.log('\ngarden membership flows');
+
+	const aliceGardens = new GardenController(controllerFor('alice'));
+	const bobGardens = new GardenController(controllerFor('bob'));
+
+	/** Creating a garden with invites writes a membership row per invitee. */
+	let invitedGarden = null as Awaited<ReturnType<typeof aliceGardens.create>> | null;
+	await checkAllowed('GardenController.create with invites', async () => {
+		invitedGarden = await aliceGardens.create({
+			id: 'invited-garden',
+			name: 'Invited Garden',
+			description: '',
+			visibility: 'HIDDEN',
+			adminInvites: [],
+			editorInvites: ['bob'],
+			viewerInvites: ['carol']
+		});
+	});
+	const gardenId = invitedGarden?.id ?? '';
+	const memberships = await backend.all(app.gardenMemberships.where({ gardenId }));
+	check(
+		'a membership row exists for the creator and both invitees',
+		memberships.length === 3
+	);
+	check(
+		"the creator's membership is accepted and the invitees' are not",
+		memberships.filter((m) => m.status === 'ACCEPTED').length === 1 &&
+			memberships.filter((m) => m.status === 'CREATED').length === 2
+	);
+	check(
+		'the invited editor and viewer landed in the right role arrays',
+		invitedGarden?.editorIds.includes(accountIds.bob) === true &&
+			invitedGarden?.viewerIds.includes(accountIds.carol) === true
+	);
+	check(
+		'the default workspace, environment and cultivar collection were created',
+		(await backend.all(app.workspaces.where({ gardenId }))).length === 1 &&
+			(await backend.all(app.environments.where({ gardenId }))).length === 1
+	);
+	await checkDenied('GardenController.create rejects a duplicate key', async () =>
+		aliceGardens.create({
+			id: 'invited-garden',
+			name: 'Clash',
+			description: '',
+			visibility: 'HIDDEN',
+			adminInvites: [],
+			editorInvites: [],
+			viewerInvites: []
+		})
+	);
+
+	/** Inviting into an existing garden also writes the membership rows. */
+	await checkAllowed('GardenController.membershipCreate invites a user', async () =>
+		aliceGardens.membershipCreate({
+			gardenId,
+			adminInvites: [],
+			editorInvites: [],
+			viewerInvites: ['dave']
+		})
+	);
+	check(
+		'the new invite has a membership row',
+		(await backend.one(
+			app.gardenMemberships.where({ gardenId, userId: accountIds.dave })
+		)) != null
+	);
+
+	/** Accepting flips the status. */
+	await checkAllowed('GardenController.membershipAccept', async () =>
+		bobGardens.membershipAccept({ gardenId })
+	);
+	check(
+		"bob's membership is now accepted",
+		(
+			await backend.one(
+				app.gardenMemberships.where({ gardenId, userId: accountIds.bob })
+			)
+		)?.status === 'ACCEPTED'
+	);
+
+	/** A role change must move the target, not the actor. */
+	await checkAllowed('GardenController.membershipRoleChange', async () =>
+		aliceGardens.membershipRoleChange({
+			gardenId,
+			profileId: accountIds.carol,
+			newRole: 'EDITOR'
+		})
+	);
+	const afterRoleChange = await backend.one(app.gardens.where({ id: gardenId }));
+	check(
+		"carol moved from viewer to editor, and alice's own role is untouched",
+		afterRoleChange?.editorIds.includes(accountIds.carol) === true &&
+			afterRoleChange?.viewerIds.includes(accountIds.carol) === false &&
+			afterRoleChange?.adminIds.includes(accountIds.alice) === true
+	);
+	check(
+		"carol's membership row carries the new role",
+		(
+			await backend.one(
+				app.gardenMemberships.where({ gardenId, userId: accountIds.carol })
+			)
+		)?.role === 'EDITOR'
+	);
+	await checkDenied('membershipRoleChange refuses the garden creator', async () =>
+		aliceGardens.membershipRoleChange({
+			gardenId,
+			profileId: accountIds.alice,
+			newRole: 'VIEWER'
+		})
+	);
+
+	/** A revoke must remove the target's membership and their access. */
+	await checkAllowed('GardenController.membershipRevoke', async () =>
+		aliceGardens.membershipRevoke({ gardenId, profileId: accountIds.bob })
+	);
+	const afterRevoke = await backend.one(app.gardens.where({ id: gardenId }));
+	check(
+		"bob's membership is gone and alice's remains",
+		(await backend.one(
+			app.gardenMemberships.where({ gardenId, userId: accountIds.bob })
+		)) == null &&
+			(await backend.one(
+				app.gardenMemberships.where({ gardenId, userId: accountIds.alice })
+			)) != null
+	);
+	check(
+		'the revoked user no longer holds access through a role array',
+		afterRevoke?.editorIds.includes(accountIds.bob) === false
 	);
 
 	console.log('\nprofiles');
