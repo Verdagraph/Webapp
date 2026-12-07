@@ -348,6 +348,149 @@ async function main() {
 			.length === 0
 	);
 
+	console.log('\ncultivars: collection ownership and garden membership');
+
+	/**
+	 * A HIDDEN collection owned by the garden, so a read can only pass through
+	 * the hop to garden membership rather than on visibility.
+	 */
+	const gardenCollection = backend.insert(app.cultivarCollections, {
+		name: 'Garden Collection',
+		slug: 'garden-collection',
+		visibility: 'HIDDEN',
+		gardenId: hiddenGarden.id
+	}).value;
+
+	/** A HIDDEN collection owned by dave personally, with no garden at all. */
+	const daveCollection = backend.insert(app.cultivarCollections, {
+		name: "Dave's Collection",
+		slug: 'daves-collection',
+		visibility: 'HIDDEN',
+		userId: accountIds.dave
+	}).value;
+
+	const gardenCultivar = backend.insert(app.cultivars, {
+		collectionId: gardenCollection.id,
+		gardenId: hiddenGarden.id,
+		name: 'Tomato',
+		abbreviation: 'TOM'
+	}).value;
+
+	/** Reads resolve cultivar to collection to garden. */
+	check(
+		'carol (viewer) reads a cultivar via garden membership',
+		(await dbs.carol.one(app.cultivars.where({ id: gardenCultivar.id }))) != null
+	);
+	check(
+		'dave (non-member) cannot read a cultivar via garden membership',
+		(await dbs.dave.one(app.cultivars.where({ id: gardenCultivar.id }))) == null
+	);
+	check(
+		'dave reads a cultivar in his own collection',
+		(await dbs.dave.one(app.cultivarCollections.where({ id: daveCollection.id }))) !=
+			null
+	);
+	check(
+		'carol cannot read a collection owned by another user',
+		(await dbs.carol.one(app.cultivarCollections.where({ id: daveCollection.id }))) ==
+			null
+	);
+
+	/** Writes require admin of the owning garden, or personal ownership. */
+	await checkAllowed(
+		'alice (admin) adds a cultivar to the garden collection',
+		async () =>
+			dbs.alice
+				.insert(app.cultivars, {
+					collectionId: gardenCollection.id,
+					gardenId: hiddenGarden.id,
+					name: 'Carrot',
+					abbreviation: 'CAR'
+				})
+				.wait({ tier: 'global' })
+	);
+	await checkDenied(
+		'bob (editor) cannot add a cultivar to the garden collection',
+		async () =>
+			dbs.bob
+				.insert(app.cultivars, {
+					collectionId: gardenCollection.id,
+					gardenId: hiddenGarden.id,
+					name: 'Sneaky',
+					abbreviation: 'SNK'
+				})
+				.wait({ tier: 'global' })
+	);
+	await checkAllowed('dave adds a cultivar to his own collection', async () =>
+		dbs.dave
+			.insert(app.cultivars, {
+				collectionId: daveCollection.id,
+				name: 'Basil',
+				abbreviation: 'BAS'
+			})
+			.wait({ tier: 'global' })
+	);
+	await checkDenied("dave cannot add a cultivar to the garden's collection", async () =>
+		dbs.dave
+			.insert(app.cultivars, {
+				collectionId: gardenCollection.id,
+				gardenId: hiddenGarden.id,
+				name: 'Forged',
+				abbreviation: 'FRG'
+			})
+			.wait({ tier: 'global' })
+	);
+
+	console.log('\nplants');
+
+	const expectedLifespan = backend.insert(app.lifespans, {
+		gardenId: hiddenGarden.id,
+		origin: 'DIRECT_SEED'
+	}).value;
+	const recordedLifespan = backend.insert(app.lifespans, {
+		gardenId: hiddenGarden.id,
+		origin: 'DIRECT_SEED'
+	}).value;
+
+	await checkAllowed('bob (editor) creates a lifespan', async () =>
+		dbs.bob
+			.insert(app.lifespans, { gardenId: hiddenGarden.id, origin: 'DIRECT_SEED' })
+			.wait({ tier: 'global' })
+	);
+	await checkAllowed('bob (editor) plants a plant', async () =>
+		dbs.bob
+			.insert(app.plants, {
+				gardenId: hiddenGarden.id,
+				cultivarName: 'Tomato',
+				expectedLifespanId: expectedLifespan.id,
+				recordedLifespanId: recordedLifespan.id,
+				beginDate: new Date(),
+				endDate: new Date()
+			})
+			.wait({ tier: 'global' })
+	);
+	await checkDenied('carol (viewer) cannot plant a plant', async () =>
+		dbs.carol
+			.insert(app.plants, {
+				gardenId: hiddenGarden.id,
+				cultivarName: 'Tomato',
+				expectedLifespanId: expectedLifespan.id,
+				recordedLifespanId: recordedLifespan.id,
+				beginDate: new Date(),
+				endDate: new Date()
+			})
+			.wait({ tier: 'global' })
+	);
+	await checkAllowed('bob (editor) opens a draft bucket', async () =>
+		dbs.bob
+			.insert(app.draftBuckets, {
+				gardenId: hiddenGarden.id,
+				name: 'Spring plan',
+				creatorId: accountIds.bob
+			})
+			.wait({ tier: 'global' })
+	);
+
 	console.log('\nprofiles');
 	check(
 		'dave reads a profile he has no relationship to',

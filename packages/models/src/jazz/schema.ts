@@ -1,5 +1,10 @@
 import { schema as s } from 'jazz-tools';
 
+import {
+	buildCultivarCollectionsRules,
+	buildCultivarsRules
+} from './cultivars/permissions.js';
+import { cultivarSchema } from './cultivars/schema.js';
 import { buildEnvironmentsRules } from './environments/permissions.js';
 import { environmentSchema } from './environments/schema.js';
 import {
@@ -9,6 +14,12 @@ import {
 import { gardenSchema } from './gardens/schema.js';
 import { buildObservationsRules } from './observations/permissions.js';
 import { observationSchema } from './observations/schema.js';
+import {
+	buildDraftBucketsRules,
+	buildLifespansRules,
+	buildPlantsRules
+} from './plants/permissions.js';
+import { plantSchema } from './plants/schema.js';
 import { buildProfilesRules } from './profiles/permissions.js';
 import { profileSchema } from './profiles/schema.js';
 import {
@@ -34,7 +45,9 @@ export const schema = s.defineSchema({
 	...gardenSchema,
 	...workspaceSchema,
 	...environmentSchema,
-	...observationSchema
+	...observationSchema,
+	...cultivarSchema,
+	...plantSchema
 });
 
 export type AppSchema = typeof schema;
@@ -59,5 +72,12 @@ export const permissions = schema.definePermissions({
 
 	environments: buildEnvironmentsRules(schema),
 
-	observations: buildObservationsRules(schema)
+	observations: buildObservationsRules(schema),
+
+	cultivarCollections: buildCultivarCollectionsRules(schema),
+	cultivars: buildCultivarsRules(schema),
+
+	lifespans: buildLifespansRules(schema),
+	plants: buildPlantsRules(schema),
+	draftBuckets: buildDraftBucketsRules(schema)
 });

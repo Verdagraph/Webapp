@@ -421,6 +421,47 @@ Specifics gathered so far:
   Confirm SQLite-backed Durable Objects are available on the account's plan before
   committing to this phase.
 
+### Finding: `contains` does not evaluate inside an `exists` chain that hops
+
+The beta-era successor to finding #6. Array membership (`contains`) is silently
+unsatisfiable in any `exists` chain containing a `.hop()`, in either position. Scalar
+comparisons across a hop work, and the traversal itself works, so the rule compiles,
+deploys and reads as correct in `jazz.permissions.json`.
+
+Measured on an isolated three-table repro (items -> collections -> gardens) with the data
+verified correct first, against a real backend over an in-memory core:
+
+| Rule across a `.hop()`                                                           | Result                    |
+| -------------------------------------------------------------------------------- | ------------------------- |
+| `.hop('garden', {})`, no conditions                                              | allowed (traversal works) |
+| `.hop('garden', { label: 'mine' })`, scalar literal                              | allowed                   |
+| `.hop('garden', { soleAdminId: session.user })`, scalar session                  | allowed                   |
+| `.hop('garden', { adminIds: contains(session.user) })`                           | **denied**                |
+| `.hop('garden', { adminIds: contains(typed.uuid(...)) })`                        | **denied**                |
+| `exists.gardens({ adminIds: contains(session.user) }).hop('collections', {...})` | **denied**                |
+
+So it is not about session values, and reversing the chain so `contains` sits on the
+outer `exists` does not help either. `contains` works correctly whenever no hop is
+involved, which is what every other garden-scoped table relies on.
+
+**Workaround, applied to cultivars**: a denormalized `gardenId` on `cultivars`, so
+garden membership is checked one level deep (`exists gardens(id = this.gardenId,
+adminIds contains session.user)`) rather than hopping through the collection. The
+column must be maintained when a cultivar's collection changes garden. This matches
+how the schema already denormalizes `ancestorIds`, `locationHistories.workspaceIds` and
+the plant date range for query simplicity. Cultivars were the only table needing a hop,
+so nothing else is affected.
+
+Worth reporting upstream, and worth re-testing on each beta bump: if it is fixed, the
+denormalized column and its maintenance can be dropped and the rule written as the
+two-hop it naturally is.
+
+**Also learned**: write policies validate references more strictly than read policies.
+Matching a column against another table's ids in a write rule requires that column to be
+declared as a relation (`s.rel`), and `jazz-tools generate` refuses it otherwise with a
+message naming the column. Read rules accept the same comparison without the
+declaration.
+
 ## End-state requirements
 
 Two things must be true before PR 1 is done, beyond the phases above.
