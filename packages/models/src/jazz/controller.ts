@@ -24,6 +24,23 @@ export type ControllerContextParams = {
 };
 
 /**
+ * Written out rather than inferred from `createController`: the inferred type
+ * names the generated module's internal `Types`, which it does not export, so
+ * declaration emit cannot reference it.
+ */
+export interface ControllerContext extends ControllerContextParams {
+	getClientOrError(): Promise<User>;
+	requireRole(
+		gardenSlug: string,
+		action: ActionType
+	): Promise<{ client: User; garden: Garden }>;
+	requireRoleForGardenId(
+		gardenId: string,
+		action: ActionType
+	): Promise<{ client: User; garden: Garden }>;
+}
+
+/**
  * Singleton interface to the data layer, passed to every controller to provide
  * configurable behaviour.
  * @param params.db The database to read and write through.
@@ -31,7 +48,7 @@ export type ControllerContextParams = {
  * @param params.getClient A function returning the authenticated user.
  * @returns ControllerContext.
  */
-export function createController(params: ControllerContextParams) {
+export function createController(params: ControllerContextParams): ControllerContext {
 	/**
 	 * Fetches the client's account and profile.
 	 * @returns The authenticated user.
@@ -110,4 +127,3 @@ export function createController(params: ControllerContextParams) {
 		requireRoleForGardenId
 	};
 }
-export type ControllerContext = ReturnType<typeof createController>;
