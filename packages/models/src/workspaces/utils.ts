@@ -1,6 +1,36 @@
 import type { Geometry } from './types.js';
 
 /**
+ * Orders rows by their place in an id list.
+ *
+ * A relation has no order, so where the order is data - the points of a LINES
+ * geometry form a path - the owner keeps an array of ids alongside it. Rows the
+ * array does not list are kept, last, in the order given: a row the relation
+ * holds but the array has lost still belongs there, and dropping it would hide
+ * the inconsistency rather than show it.
+ * @param rows The rows to order, as the relation returned them.
+ * @param orderedIds The ids in the order they should appear.
+ * @returns The rows, ordered.
+ */
+export function orderByIds<TRow extends { id: string }>(
+	rows: TRow[],
+	orderedIds: readonly string[]
+): TRow[] {
+	const positions = new Map(orderedIds.map((id, position) => [id, position]));
+	const listed: TRow[] = [];
+	const unlisted: TRow[] = [];
+	for (const row of rows) {
+		if (positions.has(row.id)) {
+			listed.push(row);
+		} else {
+			unlisted.push(row);
+		}
+	}
+	listed.sort((a, b) => (positions.get(a.id) ?? 0) - (positions.get(b.id) ?? 0));
+	return [...listed, ...unlisted];
+}
+
+/**
  * Checks whether two dates are on the same day or not.
  * Dates must be in the same timezone.
  * @param date1 The first date.

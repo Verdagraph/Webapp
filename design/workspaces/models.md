@@ -15,7 +15,7 @@ classDiagram
     LocationHistory --> Location : refers to N
     Location --> Workspace : refers to one
     GeometryHistory --> Geometry : refers to N
-    Geometry --> Coordinate : refers to one
+    Geometry --> Coordinate : refers to N, ordered
 
     class Workspace{
         garden: Garden
@@ -43,7 +43,7 @@ classDiagram
         linesAttributes: Record
     }
     class GeometryHistory {
-        geometries: set of Geometry
+        geometries: Geometry, ordered by date
     }
     class Location {
         workspace: Workspace
@@ -53,7 +53,7 @@ classDiagram
         date: date
     }
     class LocationHistory {
-        locations: set of Location
+        locations: Location, ordered by date
     }
     class Coordinate {
         x: number
@@ -118,7 +118,9 @@ EllipseAttributes:
 
 Lines:
 
-- A set of Coordinates, located relative to the center of the shape.
+- Coordinates, located relative to the center of the shape. Their order is part of
+  the shape: they describe a path, not a set, so a lines geometry records the order of
+  its points as well as which points belong to it.
 - Whether the attributes describe a closed shape or not.
 
 ## scaleFactor
@@ -131,4 +133,4 @@ The Location model describes a position within a particular workspace. A Locatio
 
 # Coordinate
 
-The Coordinate model describes a position without reference to a workspace. It is used in the LinesAttributes to define an array of points.
+The Coordinate model describes a position without reference to a workspace. It is used in the LinesAttributes to define an array of points. Because it is an array rather than a set, a Coordinate's place in its geometry's path is itself data, and is recorded alongside the geometry's membership rather than being derived from any attribute of the point.

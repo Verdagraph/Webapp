@@ -3,14 +3,11 @@ import { QuerySubscription } from 'jazz-tools/svelte';
 import {
 	type ControllerContext,
 	type PlantingArea,
-	type Workspace
+	type Workspace,
+	orderByIds
 } from '@vdg-webapp/models';
 
 import type { GardenContext } from './gardenContext.svelte';
-import {
-	createGeometryAssembly,
-	createLocationHistoryAssembly
-} from './historyAssembly.svelte';
 
 /**
  * Holds context for the workspaces in a garden.
@@ -25,33 +22,35 @@ export function createWorkspacesContext(
 	const workspaces: Workspace[] = $derived(workspacesQuery.current ?? []);
 
 	/**
-	 * The location history is included because the assembly needs its
-	 * `locationIds`. The geometry is not: the assembly fetches geometries by id
-	 * anyway, to pick up the coordinates an included row would not carry.
+	 * The geometry's points and the history's locations both come back with the
+	 * row. A relation has no order, so the locations are ordered by date in the
+	 * query and the points by the geometry's own id array, which is what records
+	 * the path.
 	 */
 	const plantingAreasQuery = new QuerySubscription(() =>
 		garden.id
-			? controller.app.plantingAreas
-					.where({ gardenId: garden.id })
-					.include({ locationHistory: true })
+			? controller.app.plantingAreas.where({ gardenId: garden.id }).include({
+					geometry: { linesCoordinates: true },
+					locationHistory: {
+						locations: controller.app.locations.orderBy('date')
+					}
+				})
 			: undefined
-	);
-	const storedPlantingAreas = $derived(plantingAreasQuery.current ?? []);
-
-	const geometries = createGeometryAssembly(controller, () =>
-		storedPlantingAreas.map((plantingArea) => plantingArea.geometryId)
-	);
-	const locationHistories = createLocationHistoryAssembly(controller, () =>
-		storedPlantingAreas
-			.map((plantingArea) => plantingArea.locationHistory)
-			.filter((history): history is NonNullable<typeof history> => history != null)
 	);
 
 	const plantingAreas: PlantingArea[] = $derived(
-		storedPlantingAreas.map((plantingArea) => ({
+		(plantingAreasQuery.current ?? []).map((plantingArea) => ({
 			...plantingArea,
-			geometry: geometries.get(plantingArea.geometryId),
-			locationHistory: locationHistories.get(plantingArea.locationHistoryId)
+			geometry: plantingArea.geometry
+				? {
+						...plantingArea.geometry,
+						linesCoordinates: orderByIds(
+							plantingArea.geometry.linesCoordinates,
+							plantingArea.geometry.linesCoordinateIds
+						)
+					}
+				: null,
+			locationHistory: plantingArea.locationHistory ?? null
 		}))
 	);
 

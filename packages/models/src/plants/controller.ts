@@ -168,10 +168,10 @@ export class PlantController {
 	 * geometry and location histories those name, the geometries, coordinates
 	 * and locations within them, and the observations recorded against them.
 	 *
-	 * History members live in array columns rather than relations, so nothing
-	 * cascades on its own: each level is read and deleted here. An observation
-	 * can name several entities, so one that also names something being kept
-	 * loses the deleted ids instead of being deleted.
+	 * Nothing cascades on its own, so each level is read through its relation
+	 * and deleted here. An observation can name several entities, so one that
+	 * also names something being kept loses the deleted ids instead of being
+	 * deleted.
 	 * @param transaction The transaction to delete within.
 	 * @param plants The plants to delete.
 	 */
@@ -196,18 +196,24 @@ export class PlantController {
 				)
 			: [];
 
-		const geometryIds = geometryHistories.flatMap((history) => [
-			...history.geometryIds
-		]);
-		const geometries = geometryIds.length
+		/**
+		 * Found by the relation, not the history's id array: a child the array
+		 * has lost is still a child, and leaving it behind would orphan it.
+		 */
+		const geometries = geometryHistoryIds.length
 			? await transaction.all(
-					this.ctx.app.geometries.where({ id: { in: geometryIds } })
+					this.ctx.app.geometries.where({
+						geometryHistoryId: { in: geometryHistoryIds }
+					})
 				)
 			: [];
 
-		const coordinateIds = geometries.flatMap((geometry) => [
-			...geometry.linesCoordinateIds
-		]);
+		const geometryIds = geometries.map((geometry) => geometry.id);
+		const coordinates = geometryIds.length
+			? await transaction.all(
+					this.ctx.app.coordinates.where({ geometryId: { in: geometryIds } })
+				)
+			: [];
 
 		const locationHistoryIds = lifespans
 			.map((lifespan) => lifespan.locationHistoryId)
@@ -218,9 +224,13 @@ export class PlantController {
 				)
 			: [];
 
-		const locationIds = locationHistories.flatMap((history) => [
-			...history.locationIds
-		]);
+		const locations = locationHistoryIds.length
+			? await transaction.all(
+					this.ctx.app.locations.where({
+						locationHistoryId: { in: locationHistoryIds }
+					})
+				)
+			: [];
 
 		/** Observations name their lifespan in `entityIds`, so they are found per id. */
 		const deletedLifespanIds = new Set(lifespans.map((lifespan) => lifespan.id));
@@ -267,14 +277,14 @@ export class PlantController {
 		for (const geometry of geometries) {
 			transaction.delete(this.ctx.app.geometries, geometry.id);
 		}
-		for (const coordinateId of coordinateIds) {
-			transaction.delete(this.ctx.app.coordinates, coordinateId);
+		for (const coordinate of coordinates) {
+			transaction.delete(this.ctx.app.coordinates, coordinate.id);
 		}
 		for (const history of locationHistories) {
 			transaction.delete(this.ctx.app.locationHistories, history.id);
 		}
-		for (const locationId of locationIds) {
-			transaction.delete(this.ctx.app.locations, locationId);
+		for (const location of locations) {
+			transaction.delete(this.ctx.app.locations, location.id);
 		}
 	}
 

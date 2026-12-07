@@ -220,6 +220,7 @@ function buildSeedPlant(input: {
 	const geometryRows = geometries.map((geometry, index) => ({
 		id: `${input.plantId}-expected-geometry-${index}`,
 		gardenId: input.gardenId,
+		geometryHistoryId,
 		name: geometry.name,
 		type: geometry.type,
 		date: geometry.date,
@@ -231,7 +232,7 @@ function buildSeedPlant(input: {
 		polygonRadius: geometry.polygonRadius,
 		ellipseLength: geometry.ellipseLength,
 		ellipseWidth: geometry.ellipseWidth,
-		linesCoordinateIds: new Set<string>(),
+		linesCoordinateIds: [],
 		linesClosed: geometry.linesClosed
 	}));
 
@@ -287,7 +288,7 @@ function buildSeedPlant(input: {
 			{
 				id: geometryHistoryId,
 				gardenId: input.gardenId,
-				geometryIds: new Set(geometryRows.map((geometry) => geometry.id))
+				geometryIds: geometryRows.map((geometry) => geometry.id)
 			}
 		],
 		geometries: geometryRows,
@@ -303,6 +304,7 @@ function buildSeedPlant(input: {
 			{
 				id: locationId,
 				gardenId: input.gardenId,
+				locationHistoryId,
 				workspaceId: location.workspaceId,
 				x: location.coordinate.x,
 				y: location.coordinate.y,

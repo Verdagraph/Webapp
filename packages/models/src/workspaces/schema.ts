@@ -8,6 +8,13 @@ export const workspaceSchema = {
 			/** Garden the entity is located within - required for access control. */
 			gardenId: s.uuid(),
 
+			/**
+			 * The geometry whose line this point belongs to. Membership lives here
+			 * so the geometry can `include` its points; the geometry's
+			 * `linesCoordinateIds` carries their order, which a relation cannot.
+			 */
+			geometryId: s.uuid().optional(),
+
 			/** The horizontal X component of the coordinate in meters. */
 			x: s.float(),
 
@@ -18,7 +25,8 @@ export const workspaceSchema = {
 			z: s.float().default(0)
 		},
 		{
-			garden: s.rel('gardens', 'gardenId')
+			garden: s.rel('gardens', 'gardenId'),
+			geometry: s.rel('geometries', 'geometryId')
 		}
 	),
 
@@ -26,6 +34,13 @@ export const workspaceSchema = {
 		{
 			/** Garden the entity is located within - required for access control. */
 			gardenId: s.uuid(),
+
+			/**
+			 * The history this geometry belongs to, absent for one held on its own
+			 * such as a planting area's. Membership lives here so a history can
+			 * `include` its geometries.
+			 */
+			geometryHistoryId: s.uuid().optional(),
 
 			/**
 			 * Optional label for this geometry - e.g. the lifecycle milestone it
@@ -72,9 +87,11 @@ export const workspaceSchema = {
 			ellipseWidth: s.float().default(1),
 
 			/**
-			 * The coordinates describing an open or closed shape of line segments,
-			 * in segment order. The array's own order carries the shape, so no
-			 * separate ordering column is needed.
+			 * The ids of the coordinates describing an open or closed shape of line
+			 * segments, in segment order. The points themselves come from the
+			 * `linesCoordinates` relation; this array exists only to order them,
+			 * since a relation has no order and nothing else on a coordinate
+			 * records its place in the path. Maintained alongside the relation.
 			 */
 			linesCoordinateIds: s.array(s.uuid()).default([]),
 
@@ -82,7 +99,9 @@ export const workspaceSchema = {
 			linesClosed: s.boolean().default(true)
 		},
 		{
-			garden: s.rel('gardens', 'gardenId')
+			garden: s.rel('gardens', 'gardenId'),
+			geometryHistory: s.rel('geometryHistories', 'geometryHistoryId'),
+			linesCoordinates: s.reverse('coordinates', 'geometry')
 		}
 	),
 
@@ -91,11 +110,17 @@ export const workspaceSchema = {
 			/** Garden the entity is located within - required for access control. */
 			gardenId: s.uuid(),
 
-			/** A set of geometries which describe a history of geometric change. */
+			/**
+			 * The ids of the geometries describing a history of geometric change.
+			 * The geometries themselves come from the `geometries` relation, which
+			 * is ordered by their `date`; this array is the membership list the
+			 * writers maintain alongside it.
+			 */
 			geometryIds: s.array(s.uuid()).default([])
 		},
 		{
-			garden: s.rel('gardens', 'gardenId')
+			garden: s.rel('gardens', 'gardenId'),
+			geometries: s.reverse('geometries', 'geometryHistory')
 		}
 	),
 
@@ -103,6 +128,12 @@ export const workspaceSchema = {
 		{
 			/** Garden the entity is located within - required for access control. */
 			gardenId: s.uuid(),
+
+			/**
+			 * The history this location belongs to. Membership lives here so a
+			 * history can `include` its locations.
+			 */
+			locationHistoryId: s.uuid().optional(),
 
 			/** The workspace the cordinate is located in. */
 			workspaceId: s.uuid(),
@@ -121,7 +152,8 @@ export const workspaceSchema = {
 		},
 		{
 			garden: s.rel('gardens', 'gardenId'),
-			workspace: s.rel('workspaces', 'workspaceId')
+			workspace: s.rel('workspaces', 'workspaceId'),
+			locationHistory: s.rel('locationHistories', 'locationHistoryId')
 		}
 	),
 
@@ -130,14 +162,20 @@ export const workspaceSchema = {
 			/** Garden the entity is located within - required for access control. */
 			gardenId: s.uuid(),
 
-			/** A set of locations which describe a history of locational change. */
+			/**
+			 * The ids of the locations describing a history of locational change.
+			 * The locations themselves come from the `locations` relation, which is
+			 * ordered by their `date`; this array is the membership list the
+			 * writers maintain alongside it.
+			 */
 			locationIds: s.array(s.uuid()).default([]),
 
 			/** Denormalized set of workspace IDs that are represented by the locations. */
 			workspaceIds: s.array(s.uuid()).default([])
 		},
 		{
-			garden: s.rel('gardens', 'gardenId')
+			garden: s.rel('gardens', 'gardenId'),
+			locations: s.reverse('locations', 'locationHistory')
 		}
 	),
 

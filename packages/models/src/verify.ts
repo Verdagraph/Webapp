@@ -8,7 +8,8 @@ import { GardenController } from './gardens/controller.js';
 import { app } from './jazz.generated.js';
 import { ObservationController } from './observations/controller.js';
 import { PlantController } from './plants/controller.js';
-import { WorkspaceController } from './workspaces/controller.js';
+import { WorkspaceController, geometryHistoryCreate } from './workspaces/controller.js';
+import { orderByIds } from './workspaces/utils.js';
 
 /**
  * Verification harness for the schema, its permissions and the controllers.
@@ -702,6 +703,87 @@ async function main() {
 			?.linesCoordinateIds.length === 2
 	);
 
+	/**
+	 * Membership is the relation and the order is the array, so the two have to
+	 * agree. These assert both halves of every write path above: a point reached
+	 * through `include` but missing from the array would render out of place,
+	 * and one in the array but not the relation would not render at all.
+	 */
+	const includedGeometry = areaGeometry
+		? await backend.one(
+				app.geometries
+					.where({ id: areaGeometry.id })
+					.include({ linesCoordinates: true })
+			)
+		: null;
+	check(
+		'the geometry includes its points through the relation',
+		includedGeometry?.linesCoordinates.length === 2
+	);
+	check(
+		'the relation and the order array hold the same points',
+		(() => {
+			const included = (includedGeometry?.linesCoordinates ?? [])
+				.map((coordinate) => coordinate.id)
+				.sort();
+			const listed = [...(includedGeometry?.linesCoordinateIds ?? [])].sort();
+			return (
+				included.length === listed.length &&
+				included.every((id, index) => id === listed[index])
+			);
+		})()
+	);
+	check(
+		'orderByIds returns the points in the path order the array records',
+		(() => {
+			const ordered = orderByIds(
+				includedGeometry?.linesCoordinates ?? [],
+				includedGeometry?.linesCoordinateIds ?? []
+			);
+			return ordered.every(
+				(coordinate, index) =>
+					coordinate.id === includedGeometry?.linesCoordinateIds[index]
+			);
+		})()
+	);
+
+	/**
+	 * A geometry history resolves its geometries the same way, in date order,
+	 * which is what `geometryHistoryExtend` relies on to find the latest.
+	 */
+	const earlierDate = new Date('2026-03-01');
+	const laterDate = new Date('2026-06-01');
+	const builtHistory = await backend.transaction(async (transaction) =>
+		geometryHistoryCreate(
+			hiddenGarden.id,
+			[
+				{ type: 'RECTANGLE', date: laterDate },
+				{ type: 'RECTANGLE', date: earlierDate }
+			] as Parameters<typeof geometryHistoryCreate>[1],
+			app,
+			transaction
+		)
+	);
+	const includedHistory = await backend.one(
+		app.geometryHistories
+			.where({ id: builtHistory.value.id })
+			.include({ geometries: app.geometries.orderBy('date') })
+	);
+	check(
+		'a geometry history includes both its geometries through the relation',
+		includedHistory?.geometries.length === 2
+	);
+	check(
+		'the included geometries come back in date order',
+		includedHistory?.geometries[0]?.date.getTime() === earlierDate.getTime()
+	);
+	check(
+		'the history-first insert order left every geometry carrying the history id',
+		(includedHistory?.geometries ?? []).every(
+			(geometry) => geometry.geometryHistoryId === builtHistory.value.id
+		)
+	);
+
 	/** Discarding a draft bucket deletes its staged plants in one transaction. */
 	let draftBucketId = '';
 	await checkAllowed('PlantController.draftBucketCreate as an editor', async () => {
@@ -742,37 +824,48 @@ async function main() {
 	 * history holds its members in an array column, so every level below the
 	 * plant is deleted explicitly and is worth asserting.
 	 */
-	const cascadeCoordinate = backend.insert(app.coordinates, {
-		gardenId: hiddenGarden.id,
-		x: 1,
-		y: 1
+	const cascadeGeometryHistory = backend.insert(app.geometryHistories, {
+		gardenId: hiddenGarden.id
 	}).value;
 	const cascadeGeometry = backend.insert(app.geometries, {
 		gardenId: hiddenGarden.id,
+		geometryHistoryId: cascadeGeometryHistory.id,
 		name: 'Bed',
 		type: 'LINES',
-		date: new Date(),
-		linesCoordinateIds: [cascadeCoordinate.id]
+		date: new Date()
 	}).value;
-	const cascadeGeometryHistory = backend.insert(app.geometryHistories, {
+	const cascadeCoordinate = backend.insert(app.coordinates, {
 		gardenId: hiddenGarden.id,
-		geometryIds: [cascadeGeometry.id]
+		geometryId: cascadeGeometry.id,
+		x: 1,
+		y: 1
 	}).value;
+	backend.update(app.geometries, cascadeGeometry.id, {
+		linesCoordinateIds: [cascadeCoordinate.id]
+	});
+	backend.update(app.geometryHistories, cascadeGeometryHistory.id, {
+		geometryIds: [cascadeGeometry.id]
+	});
 	const cascadeWorkspace = await backend.one(
 		app.workspaces.where({ gardenId: hiddenGarden.id })
 	);
+	const cascadeLocationHistory = backend.insert(app.locationHistories, {
+		gardenId: hiddenGarden.id,
+		workspaceIds: [cascadeWorkspace?.id ?? '']
+	}).value;
 	const cascadeLocation = backend.insert(app.locations, {
 		gardenId: hiddenGarden.id,
+		locationHistoryId: cascadeLocationHistory.id,
 		workspaceId: cascadeWorkspace?.id ?? '',
 		x: 2,
 		y: 2,
 		date: new Date()
 	}).value;
-	const cascadeLocationHistory = backend.insert(app.locationHistories, {
-		gardenId: hiddenGarden.id,
-		locationIds: [cascadeLocation.id],
-		workspaceIds: [cascadeWorkspace?.id ?? '']
-	}).value;
+	await backend
+		.update(app.locationHistories, cascadeLocationHistory.id, {
+			locationIds: [cascadeLocation.id]
+		})
+		.wait({ tier: 'global' });
 	const cascadeLifespan = backend.insert(app.lifespans, {
 		gardenId: hiddenGarden.id,
 		origin: 'DIRECT_SEED',

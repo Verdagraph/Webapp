@@ -324,18 +324,44 @@ downstream context keeps scoping by `garden.id` unchanged. Child loaders take th
 from `await parent()` rather than re-reading the param. `gardenSlugQuery` is the only
 query that filters on the slug.
 
-#### Finding: array columns cannot be `include()`d, so histories need their own queries
+#### Finding: Triplit relations could be defined by a query; Jazz's cannot
 
-A geometry or location history holds its members in an array column (`geometryIds`,
-`linesCoordinateIds`, `locationIds`), not a relation, and Jazz only resolves relations.
-Triplit's nested `.Include('geometries', rel => rel('geometries').Include(...))` has no
-equivalent: each level is a separate query by id, then stitched.
+Jazz resolves relations in both directions - `s.rel` for to-one, `s.reverse` for to-many,
+both includable. What it has no equivalent for is Triplit's ability to define a relation
+from an arbitrary query over a column:
 
-`packages/ui/src/state/application/historyAssembly.svelte.ts` owns that fan-out, since
-planting areas, plants and the planner all need the same shape. Each level reads the
-level above it inside a `QuerySubscription` getter, so Jazz re-runs it when those ids
-change, and one subscription per level covers every row the caller passes rather than one
-per history. The typed views in `packages/models/src/*/types.ts` are what it fills in.
+```ts
+geometries: S.RelationMany('geometries', {
+	where: [['id', 'in', '$geometryIds']],
+	order: [['date', 'ASC']]
+});
+```
+
+Histories held their members as an array of ids and let that declaration turn the array
+into an ordered relation. Jazz relations are strictly foreign-key-column based, so the
+array had nothing to resolve it, and the first port stitched each level together by hand
+in a `historyAssembly.svelte.ts`.
+
+**Resolved by moving to native to-many relations and keeping the arrays for order.** Each
+child now carries its parent (`coordinates.geometryId`, `geometries.geometryHistoryId`,
+`locations.locationHistoryId`) with a matching `s.reverse` on the parent, so `include`
+resolves the whole tree in one query - three levels deep for a plant. The id arrays stay,
+because a relation has no order and nothing else on a coordinate records its place in a
+LINES path. `historyAssembly.svelte.ts` is deleted.
+
+The split to keep straight: **the relation is membership, the array is order.** Reads go
+through the relation, so a child the array has lost still appears rather than silently
+vanishing; `orderByIds` in `workspaces/utils.ts` puts the listed rows in order and keeps
+unlisted ones, last, instead of dropping them. Geometries and locations are ordered by
+their own `date` column in the query, so only `linesCoordinateIds` is load-bearing for
+order - the other two arrays are membership lists kept in step with the relation, and
+could be dropped if that duplication proves annoying.
+
+Writes now insert the parent first so each child can carry its id, then write the order
+array as a follow-up update, since the ids only exist once the rows do. The harness
+asserts both halves agree, which is the failure this shape invites: a point reachable
+through `include` but missing from the array would render out of place, and one in the
+array but not the relation would not render at all.
 
 #### Finding: the Triplit `in`-subscription workaround can be dropped
 

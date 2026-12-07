@@ -3,19 +3,17 @@ import { QuerySubscription } from 'jazz-tools/svelte';
 import {
 	type ControllerContext,
 	type Cultivar,
+	type GeometryHistory,
 	type Lifespan,
 	type Plant,
 	type PlantObservation,
 	PlantObservationIds,
-	asCultivarAttributes
+	asCultivarAttributes,
+	orderByIds
 } from '@vdg-webapp/models';
 
 import type { CultivarContext } from './cultivarContext.svelte';
 import type { GardenContext } from './gardenContext.svelte';
-import {
-	createGeometryHistoryAssembly,
-	createLocationHistoryAssembly
-} from './historyAssembly.svelte';
 import type { TimelineContext } from './timelineContext.svelte';
 
 /**
@@ -28,45 +26,30 @@ export function createPlantsContext(
 	cultivars: CultivarContext
 ) {
 	/**
-	 * Queries all plants in the garden, with the rows reachable by relation. The
-	 * lifespans' histories come back as rows, but their members are array
-	 * columns, so the assemblies below resolve those.
+	 * Queries all plants in the garden with everything reachable by relation:
+	 * both lifespans, their histories, and the geometries, points and locations
+	 * within those.
 	 */
-	const plantsQuery = new QuerySubscription(() =>
-		garden.id
-			? controller.app.plants.where({ gardenId: garden.id }).include({
-					expectedLifespan: { geometryHistory: true, locationHistory: true },
-					recordedLifespan: { geometryHistory: true, locationHistory: true },
-					draftBucket: true
-				})
-			: undefined
-	);
+	const plantsQuery = new QuerySubscription(() => {
+		if (!garden.id) {
+			return undefined;
+		}
+		const lifespanInclude = {
+			geometryHistory: { geometries: { linesCoordinates: true } },
+			locationHistory: { locations: controller.app.locations.orderBy('date') }
+		} as const;
+		return controller.app.plants.where({ gardenId: garden.id }).include({
+			expectedLifespan: lifespanInclude,
+			recordedLifespan: lifespanInclude,
+			draftBucket: true
+		});
+	});
 	const storedPlants = $derived(plantsQuery.current ?? []);
-
-	/** Both lifespans of every plant, which the assemblies are driven from. */
-	const storedLifespans = $derived(
-		storedPlants.flatMap((plant) =>
-			[plant.expectedLifespan, plant.recordedLifespan].filter(
-				(lifespan): lifespan is NonNullable<typeof lifespan> => lifespan != null
-			)
-		)
-	);
-
-	const geometryHistories = createGeometryHistoryAssembly(controller, () =>
-		storedLifespans
-			.map((lifespan) => lifespan.geometryHistory)
-			.filter((history): history is NonNullable<typeof history> => history != null)
-	);
-	const locationHistories = createLocationHistoryAssembly(controller, () =>
-		storedLifespans
-			.map((lifespan) => lifespan.locationHistory)
-			.filter((history): history is NonNullable<typeof history> => history != null)
-	);
 
 	/**
 	 * A lifespan's observations name it in `entityIds`, an array column, so they
-	 * cannot be included. One query covers the garden's plant observations and
-	 * they are grouped by the lifespan they name.
+	 * are not a relation and cannot be included. One query covers the garden's
+	 * plant observations and they are grouped by the lifespan they name.
 	 */
 	const observationsQuery = new QuerySubscription(() =>
 		garden.id
@@ -90,17 +73,43 @@ export function createPlantsContext(
 		return grouped;
 	});
 
+	type StoredLifespan = NonNullable<(typeof storedPlants)[number]['expectedLifespan']>;
+
+	/**
+	 * Puts a geometry history's members in order: the geometries by date, and
+	 * each one's points by the id array that records their path.
+	 */
+	function orderGeometryHistory(
+		history: StoredLifespan['geometryHistory']
+	): GeometryHistory | null {
+		if (!history) {
+			return null;
+		}
+		return {
+			...history,
+			geometries: [...history.geometries]
+				.sort((first, second) => first.date.getTime() - second.date.getTime())
+				.map((geometry) => ({
+					...geometry,
+					linesCoordinates: orderByIds(
+						geometry.linesCoordinates,
+						geometry.linesCoordinateIds
+					)
+				}))
+		};
+	}
+
 	/** Fills a stored lifespan's related rows in, or null when it has none. */
 	function assembleLifespan(
-		lifespan: (typeof storedLifespans)[number] | null | undefined
+		lifespan: StoredLifespan | null | undefined
 	): Lifespan | null {
 		if (!lifespan) {
 			return null;
 		}
 		return {
 			...lifespan,
-			geometryHistory: geometryHistories.get(lifespan.geometryHistoryId),
-			locationHistory: locationHistories.get(lifespan.locationHistoryId),
+			geometryHistory: orderGeometryHistory(lifespan.geometryHistory),
+			locationHistory: lifespan.locationHistory ?? null,
 			observations: observationsByEntityId.get(lifespan.id) ?? []
 		};
 	}
