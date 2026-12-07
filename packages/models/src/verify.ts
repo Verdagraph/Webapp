@@ -737,6 +737,140 @@ async function main() {
 			(await backend.all(app.plants.where({ draftBucketId }))).length === 0
 	);
 
+	/**
+	 * Deleting a plant cascades. Nothing in the schema cascades on its own: a
+	 * history holds its members in an array column, so every level below the
+	 * plant is deleted explicitly and is worth asserting.
+	 */
+	const cascadeCoordinate = backend.insert(app.coordinates, {
+		gardenId: hiddenGarden.id,
+		x: 1,
+		y: 1
+	}).value;
+	const cascadeGeometry = backend.insert(app.geometries, {
+		gardenId: hiddenGarden.id,
+		name: 'Bed',
+		type: 'LINES',
+		date: new Date(),
+		linesCoordinateIds: [cascadeCoordinate.id]
+	}).value;
+	const cascadeGeometryHistory = backend.insert(app.geometryHistories, {
+		gardenId: hiddenGarden.id,
+		geometryIds: [cascadeGeometry.id]
+	}).value;
+	const cascadeWorkspace = await backend.one(
+		app.workspaces.where({ gardenId: hiddenGarden.id })
+	);
+	const cascadeLocation = backend.insert(app.locations, {
+		gardenId: hiddenGarden.id,
+		workspaceId: cascadeWorkspace?.id ?? '',
+		x: 2,
+		y: 2,
+		date: new Date()
+	}).value;
+	const cascadeLocationHistory = backend.insert(app.locationHistories, {
+		gardenId: hiddenGarden.id,
+		locationIds: [cascadeLocation.id],
+		workspaceIds: [cascadeWorkspace?.id ?? '']
+	}).value;
+	const cascadeLifespan = backend.insert(app.lifespans, {
+		gardenId: hiddenGarden.id,
+		origin: 'DIRECT_SEED',
+		geometryHistoryId: cascadeGeometryHistory.id,
+		locationHistoryId: cascadeLocationHistory.id
+	}).value;
+	const cascadeRecordedLifespan = backend.insert(app.lifespans, {
+		gardenId: hiddenGarden.id,
+		origin: 'DIRECT_SEED'
+	}).value;
+	/** Names only the deleted lifespan, so it goes with it. */
+	const ownedObservation = backend.insert(app.observations, {
+		gardenId: hiddenGarden.id,
+		type: 'plant-seed',
+		entityIds: [cascadeLifespan.id],
+		date: new Date()
+	}).value;
+	/** A lifespan belonging to no deleted plant, so the plant's delete keeps it. */
+	const survivingLifespan = backend.insert(app.lifespans, {
+		gardenId: hiddenGarden.id,
+		origin: 'DIRECT_SEED'
+	}).value;
+	/** Also names the surviving lifespan, so it stays minus the deleted id. */
+	const sharedObservation = backend.insert(app.observations, {
+		gardenId: hiddenGarden.id,
+		type: 'plant-seed',
+		entityIds: [cascadeLifespan.id, survivingLifespan.id],
+		date: new Date()
+	}).value;
+	const cascadePlant = backend.insert(app.plants, {
+		gardenId: hiddenGarden.id,
+		cultivarName: 'Leek',
+		expectedLifespanId: cascadeLifespan.id,
+		recordedLifespanId: cascadeRecordedLifespan.id,
+		beginDate: new Date(),
+		endDate: new Date()
+	}).value;
+	const cascadeGroup = backend.insert(app.plantGroups, {
+		gardenId: hiddenGarden.id,
+		name: 'Leek row',
+		plantIds: [cascadePlant.id]
+	}).value;
+	await backend
+		.insert(app.plantGroups, { gardenId: hiddenGarden.id, name: 'noop' })
+		.wait({ tier: 'global' });
+
+	await checkAllowed('PlantController.delete as an editor', async () =>
+		editorPlants.delete(cascadePlant.id)
+	);
+	check(
+		'the plant is gone',
+		(await backend.one(app.plants.where({ id: cascadePlant.id }))) == null
+	);
+	check(
+		'both of its lifespans are gone',
+		(await backend.one(app.lifespans.where({ id: cascadeLifespan.id }))) == null &&
+			(await backend.one(app.lifespans.where({ id: cascadeRecordedLifespan.id }))) ==
+				null
+	);
+	check(
+		'its geometry history, geometry and coordinate are gone',
+		(await backend.one(
+			app.geometryHistories.where({ id: cascadeGeometryHistory.id })
+		)) == null &&
+			(await backend.one(app.geometries.where({ id: cascadeGeometry.id }))) == null &&
+			(await backend.one(app.coordinates.where({ id: cascadeCoordinate.id }))) == null
+	);
+	check(
+		'its location history and location are gone',
+		(await backend.one(
+			app.locationHistories.where({ id: cascadeLocationHistory.id })
+		)) == null &&
+			(await backend.one(app.locations.where({ id: cascadeLocation.id }))) == null
+	);
+	check(
+		'an observation naming only a deleted lifespan is gone',
+		(await backend.one(app.observations.where({ id: ownedObservation.id }))) == null
+	);
+	const sharedObservationAfter = await backend.one(
+		app.observations.where({ id: sharedObservation.id })
+	);
+	check(
+		'an observation naming another entity keeps it and loses the deleted id',
+		(() => {
+			const remaining = sharedObservationAfter?.entityIds ?? [];
+			return remaining.length === 1 && remaining[0] === survivingLifespan.id;
+		})()
+	);
+	check(
+		'the lifespan it still names was not deleted',
+		(await backend.one(app.lifespans.where({ id: survivingLifespan.id }))) != null
+	);
+	check(
+		'the plant group survives without the deleted plant',
+		(await backend.one(app.plantGroups.where({ id: cascadeGroup.id })))?.plantIds
+			.length === 0
+	);
+
 	console.log('\ngarden membership flows');
 
 	const aliceGardens = new GardenController(controllerFor('alice'));

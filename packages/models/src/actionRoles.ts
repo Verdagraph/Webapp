@@ -21,6 +21,7 @@ const permissions = Object.freeze({
 	/** Plants. */
 	PlantsCreate: 'EDITOR',
 	PlantUpdate: 'EDITOR',
+	PlantDelete: 'EDITOR',
 	LifespanUpdate: 'EDITOR',
 
 	/** Cultivars. Only applies to garden-owned collections. */

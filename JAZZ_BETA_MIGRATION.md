@@ -369,10 +369,6 @@ Carried in from Phase 3, besides what this section already lists:
   `profiles` by that id with no join - and so survives Better Auth untouched. Its
   `accountIdOverride` param became `profileIdOverride`, which **`apps/demo` must be
   updated for**: it passes `{ accountIdOverride: user.account.id }` today.
-- `DraftBucketTree.svelte` deletes a plant with a raw row delete, as the Triplit version
-  did, leaving its lifespans, histories and observations behind. `draftBucketDiscard` in
-  the plants controller has the same gap. Neither is new, but a plant delete command
-  that cascades is worth deciding on.
 - Run `svelte-kit sync` before `svelte-check` in `apps/web`. Without it the check
   reports ~80 phantom errors for `$app/*` and `./$types`, which looks like migration
   fallout and is not.

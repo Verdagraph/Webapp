@@ -1,10 +1,11 @@
 import {
 	type AppBinding,
 	type ControllerContext,
-	type RowPatch
+	type RowPatch,
+	type TransactionScope
 } from '../controller.js';
 import { AppError } from '../errors.js';
-import { type DraftBucket } from '../jazz.generated.js';
+import { type DraftBucket, type Plant } from '../jazz.generated.js';
 import {
 	type DraftBucketCreateCommand,
 	type LifespanUpdateCommand,
@@ -157,10 +158,139 @@ export class PlantController {
 			const draftPlants = await transaction.all(
 				this.ctx.app.plants.where({ draftBucketId: id })
 			);
-			for (const plant of draftPlants) {
-				transaction.delete(this.ctx.app.plants, plant.id);
-			}
+			await this.#deletePlantsWithin(transaction, draftPlants);
 			transaction.delete(this.ctx.app.draftBuckets, id);
+		});
+	};
+
+	/**
+	 * Deletes plants along with everything only they owned: both lifespans, the
+	 * geometry and location histories those name, the geometries, coordinates
+	 * and locations within them, and the observations recorded against them.
+	 *
+	 * History members live in array columns rather than relations, so nothing
+	 * cascades on its own: each level is read and deleted here. An observation
+	 * can name several entities, so one that also names something being kept
+	 * loses the deleted ids instead of being deleted.
+	 * @param transaction The transaction to delete within.
+	 * @param plants The plants to delete.
+	 */
+	async #deletePlantsWithin(
+		transaction: TransactionScope,
+		plants: Plant[]
+	): Promise<void> {
+		const lifespanIds = plants.flatMap((plant) => [
+			plant.expectedLifespanId,
+			plant.recordedLifespanId
+		]);
+		const lifespans = lifespanIds.length
+			? await transaction.all(this.ctx.app.lifespans.where({ id: { in: lifespanIds } }))
+			: [];
+
+		const geometryHistoryIds = lifespans
+			.map((lifespan) => lifespan.geometryHistoryId)
+			.filter((historyId): historyId is string => historyId != null);
+		const geometryHistories = geometryHistoryIds.length
+			? await transaction.all(
+					this.ctx.app.geometryHistories.where({ id: { in: geometryHistoryIds } })
+				)
+			: [];
+
+		const geometryIds = geometryHistories.flatMap((history) => [
+			...history.geometryIds
+		]);
+		const geometries = geometryIds.length
+			? await transaction.all(
+					this.ctx.app.geometries.where({ id: { in: geometryIds } })
+				)
+			: [];
+
+		const coordinateIds = geometries.flatMap((geometry) => [
+			...geometry.linesCoordinateIds
+		]);
+
+		const locationHistoryIds = lifespans
+			.map((lifespan) => lifespan.locationHistoryId)
+			.filter((historyId): historyId is string => historyId != null);
+		const locationHistories = locationHistoryIds.length
+			? await transaction.all(
+					this.ctx.app.locationHistories.where({ id: { in: locationHistoryIds } })
+				)
+			: [];
+
+		const locationIds = locationHistories.flatMap((history) => [
+			...history.locationIds
+		]);
+
+		/** Observations name their lifespan in `entityIds`, so they are found per id. */
+		const deletedLifespanIds = new Set(lifespans.map((lifespan) => lifespan.id));
+		for (const lifespanId of deletedLifespanIds) {
+			const observations = await transaction.all(
+				this.ctx.app.observations.where({ entityIds: { contains: lifespanId } })
+			);
+			for (const observation of observations) {
+				const remainingEntityIds = observation.entityIds.filter(
+					(entityId) => !deletedLifespanIds.has(entityId)
+				);
+				if (remainingEntityIds.length === 0) {
+					transaction.delete(this.ctx.app.observations, observation.id);
+				} else {
+					transaction.update(this.ctx.app.observations, observation.id, {
+						entityIds: remainingEntityIds
+					});
+				}
+			}
+		}
+
+		/** A group outlives its plants, so it only loses the deleted ids. */
+		const deletedPlantIds = new Set(plants.map((plant) => plant.id));
+		for (const plantId of deletedPlantIds) {
+			const groups = await transaction.all(
+				this.ctx.app.plantGroups.where({ plantIds: { contains: plantId } })
+			);
+			for (const group of groups) {
+				transaction.update(this.ctx.app.plantGroups, group.id, {
+					plantIds: group.plantIds.filter((memberId) => !deletedPlantIds.has(memberId))
+				});
+			}
+		}
+
+		for (const plant of plants) {
+			transaction.delete(this.ctx.app.plants, plant.id);
+		}
+		for (const lifespan of lifespans) {
+			transaction.delete(this.ctx.app.lifespans, lifespan.id);
+		}
+		for (const history of geometryHistories) {
+			transaction.delete(this.ctx.app.geometryHistories, history.id);
+		}
+		for (const geometry of geometries) {
+			transaction.delete(this.ctx.app.geometries, geometry.id);
+		}
+		for (const coordinateId of coordinateIds) {
+			transaction.delete(this.ctx.app.coordinates, coordinateId);
+		}
+		for (const history of locationHistories) {
+			transaction.delete(this.ctx.app.locationHistories, history.id);
+		}
+		for (const locationId of locationIds) {
+			transaction.delete(this.ctx.app.locations, locationId);
+		}
+	}
+
+	/** Deletes a plant and everything only it owned. */
+	delete = async (id: string): Promise<void> => {
+		const plant = await this.ctx.db.one(this.ctx.app.plants.where({ id }));
+		if (!plant) {
+			throw new AppError('Plant does not exist.', {
+				nonFormErrors: ['Failed to delete plant.']
+			});
+		}
+
+		await this.ctx.requireRoleForGardenId(plant.gardenId, 'PlantDelete');
+
+		await this.ctx.db.transaction(async (transaction) => {
+			await this.#deletePlantsWithin(transaction, [plant]);
 		});
 	};
 
