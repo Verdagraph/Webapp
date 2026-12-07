@@ -2,7 +2,9 @@ import type { Db } from 'jazz-tools/backend';
 import { startTestJazz } from 'jazz-tools/testing';
 import { existsSync, readFileSync } from 'node:fs';
 
+import { createController } from './controller.js';
 import { app } from './jazz.generated.js';
+import { ObservationController } from './observations/controller.js';
 
 /**
  * Phase 0 verification harness for the Jazz beta migration. Run manually, not
@@ -532,6 +534,81 @@ async function main() {
 				workspaceIds: [accountIds.bob]
 			})
 			.wait({ tier: 'global' })
+	);
+
+	console.log('\ncontrollers');
+
+	/**
+	 * A controller bound to one user's db, with `getClient` resolving that
+	 * user's profile and account rows the way the real wiring will.
+	 */
+	const accountRows: Record<string, { id: string }> = { alice: aliceAccount };
+	for (const userId of ['bob', 'carol'] as const) {
+		accountRows[userId] = backend.insert(app.accounts, {
+			profileId: accountIds[userId],
+			passwordHash: 'not-a-real-hash'
+		}).value;
+	}
+
+	function controllerFor(userId: 'alice' | 'bob' | 'carol') {
+		return createController({
+			db: dbs[userId],
+			app,
+			getClient: async () => {
+				const profile = await backend.one(
+					app.profiles.where({ id: accountIds[userId] })
+				);
+				const account = await backend.one(
+					app.accounts.where({ id: accountRows[userId].id })
+				);
+				return profile && account ? { profile, account } : null;
+			}
+		});
+	}
+
+	const seededObservation = backend.insert(app.observations, {
+		gardenId: hiddenGarden.id,
+		type: 'plant-seed',
+		date: new Date(),
+		entityIds: []
+	}).value;
+
+	await checkAllowed('ObservationController.update as an editor', async () =>
+		new ObservationController(controllerFor('bob')).update({
+			id: seededObservation.id,
+			date: new Date('2027-03-01')
+		})
+	);
+	check(
+		'the update reached the row',
+		(
+			await backend.one(app.observations.where({ id: seededObservation.id }))
+		)?.date.getUTCFullYear() === 2027
+	);
+	await checkDenied('ObservationController.update as a viewer', async () =>
+		new ObservationController(controllerFor('carol')).update({
+			id: seededObservation.id,
+			date: new Date('2028-03-01')
+		})
+	);
+	check(
+		'the denied update left the row alone',
+		(
+			await backend.one(app.observations.where({ id: seededObservation.id }))
+		)?.date.getUTCFullYear() === 2027
+	);
+	await checkDenied('ObservationController.update on a missing row', async () =>
+		new ObservationController(controllerFor('bob')).update({
+			id: '00000000-0000-4000-8000-000000000000',
+			date: new Date()
+		})
+	);
+	await checkAllowed('ObservationController.delete as an editor', async () =>
+		new ObservationController(controllerFor('bob')).delete(seededObservation.id)
+	);
+	check(
+		'the row is gone',
+		(await backend.one(app.observations.where({ id: seededObservation.id }))) == null
 	);
 
 	console.log('\nprofiles');
