@@ -78,6 +78,25 @@ export const plantSchema = {
 		}
 	),
 
+	plantGroups: s.table(
+		{
+			/** Garden the entity is located within - required for access control. */
+			gardenId: s.uuid(),
+
+			/** Name. */
+			name: s.string(),
+
+			/** A set of plants contained with the group. */
+			plantIds: s.array(s.uuid()).default([]),
+
+			/** Optional description. */
+			description: s.string().default('')
+		},
+		{
+			garden: s.rel('gardens', 'gardenId')
+		}
+	),
+
 	draftBuckets: s.table(
 		{
 			/** Garden the entity is located within - required for access control. */

@@ -329,13 +329,6 @@ async function main() {
 			.insert(app.locationHistories, { gardenId: hiddenGarden.id })
 			.wait({ tier: 'global' })
 	);
-	await checkDenied('bob (editor) cannot rewrite a location history', async () =>
-		dbs.bob
-			.update(app.locationHistories, locationHistory.id, {
-				workspaceIds: [accountIds.bob]
-			})
-			.wait({ tier: 'global' })
-	);
 
 	/** A non-member sees none of a HIDDEN garden's contents. */
 	check(
@@ -487,6 +480,56 @@ async function main() {
 				gardenId: hiddenGarden.id,
 				name: 'Spring plan',
 				creatorId: accountIds.bob
+			})
+			.wait({ tier: 'global' })
+	);
+
+	console.log('\ncredentials and plant groups');
+
+	const aliceAccount = backend.insert(app.accounts, {
+		profileId: accountIds.alice,
+		passwordHash: 'not-a-real-hash'
+	}).value;
+
+	check(
+		'alice reads her own account row',
+		(await dbs.alice.one(app.accounts.where({ id: aliceAccount.id }))) != null
+	);
+	check(
+		"dave cannot read alice's account row",
+		(await dbs.dave.one(app.accounts.where({ id: aliceAccount.id }))) == null
+	);
+	check(
+		'an account row is absent from another user list query',
+		(await dbs.dave.all(app.accounts)).length === 0
+	);
+	await checkDenied('alice cannot write her own account row', async () =>
+		dbs.alice
+			.update(app.accounts, aliceAccount.id, { passwordHash: 'rewritten' })
+			.wait({ tier: 'global' })
+	);
+	await checkDenied('alice cannot create an account row', async () =>
+		dbs.alice
+			.insert(app.accounts, { profileId: accountIds.alice, passwordHash: 'x' })
+			.wait({ tier: 'global' })
+	);
+
+	await checkAllowed('bob (editor) creates a plant group', async () =>
+		dbs.bob
+			.insert(app.plantGroups, { gardenId: hiddenGarden.id, name: 'Row 1' })
+			.wait({ tier: 'global' })
+	);
+	await checkDenied('carol (viewer) cannot create a plant group', async () =>
+		dbs.carol
+			.insert(app.plantGroups, { gardenId: hiddenGarden.id, name: 'Row 2' })
+			.wait({ tier: 'global' })
+	);
+
+	/** Location histories are editor-writable throughout, not admin-only on update. */
+	await checkAllowed('bob (editor) rewrites a location history', async () =>
+		dbs.bob
+			.update(app.locationHistories, locationHistory.id, {
+				workspaceIds: [accountIds.bob]
 			})
 			.wait({ tier: 'global' })
 	);

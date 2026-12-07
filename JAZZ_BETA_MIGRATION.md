@@ -462,6 +462,32 @@ declared as a relation (`s.rel`), and `jazz-tools generate` refuses it otherwise
 message naming the column. Read rules accept the same comparison without the
 declaration.
 
+### Translate from the filters, never from the comments
+
+The Triplit schema's permission comments do not reliably describe its permission
+filters, so the filters are the only trustworthy source when porting a rule.
+
+`locationHistories` is commented "Restrict location history updates to admins" and
+"Restrict location histories deletes to admins", while both filters actually grant
+`admin OR editor`, the same as its insert. An initial port followed the comments and
+made the table admin-only on update and delete, which would have silently broken an
+editor moving a plant. Enumerating every table's actual filters also turned up
+`plantGroups`, which had been missed entirely.
+
+The authoritative write roles, read from the filters: everything is `admin + editor`
+except `workspaces` and `plantingAreas`, which are `admin` only.
+
+The same caution applies to the controllers in Phase 2, which carry the same style of
+descriptive comment.
+
+### The `accounts` table is temporary
+
+`src/jazz/credentials/` exists only so PR 1 can drop Triplit while still running the
+current JWT auth, which needs the password hashes and email/reset tokens. It has a read
+rule limiting a caller to their own row and **no write rules at all**, so clients cannot
+write it under any identity; the backend writes it through `jazz.db`. PR 2 deletes the
+whole module, replaced by Better Auth's `better_auth_*` tables.
+
 ## End-state requirements
 
 Two things must be true before PR 1 is done, beyond the phases above.

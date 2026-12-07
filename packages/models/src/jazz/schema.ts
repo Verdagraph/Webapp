@@ -1,5 +1,7 @@
 import { schema as s } from 'jazz-tools';
 
+import { buildAccountsRules } from './credentials/permissions.js';
+import { credentialSchema } from './credentials/schema.js';
 import {
 	buildCultivarCollectionsRules,
 	buildCultivarsRules
@@ -17,6 +19,7 @@ import { observationSchema } from './observations/schema.js';
 import {
 	buildDraftBucketsRules,
 	buildLifespansRules,
+	buildPlantGroupsRules,
 	buildPlantsRules
 } from './plants/permissions.js';
 import { plantSchema } from './plants/schema.js';
@@ -42,6 +45,7 @@ import { workspaceSchema } from './workspaces/schema.js';
  */
 export const schema = s.defineSchema({
 	...profileSchema,
+	...credentialSchema,
 	...gardenSchema,
 	...workspaceSchema,
 	...environmentSchema,
@@ -58,6 +62,7 @@ export type AppSchema = typeof schema;
  */
 export const permissions = schema.definePermissions({
 	profiles: buildProfilesRules(schema),
+	accounts: buildAccountsRules(schema),
 
 	gardens: buildGardensRules(schema),
 	gardenMemberships: buildGardenMembershipsRules(schema),
@@ -79,5 +84,6 @@ export const permissions = schema.definePermissions({
 
 	lifespans: buildLifespansRules(schema),
 	plants: buildPlantsRules(schema),
+	plantGroups: buildPlantGroupsRules(schema),
 	draftBuckets: buildDraftBucketsRules(schema)
 });

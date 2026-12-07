@@ -2,9 +2,10 @@
 	"$schema": "https://jazz.tools/schemas/jazz.permissions.v1.json",
 	"$generated": {
 		"by": "jazz-tools generate from schema.ts — edit the TypeScript, not this file",
-		"sha256": "eef30f69e4ca651a33f481c7d29893d3715d1b87b8f7b1c912b665ee30255051"
+		"sha256": "1e926afee8252eeb994f5b9f93fbefcfb81647c3cf98242e5205cb249e94b88e"
 	},
 	"tables": {
+		"accounts": { "read": "profileId = session.user" },
 		"coordinates": {
 			"read": {
 				"anyOf": [
@@ -281,8 +282,18 @@
 					"exists gardens(id = this.gardenId, editorIds contains session.user)"
 				]
 			},
-			"update": "exists gardens(id = this.gardenId, adminIds contains session.user)",
-			"delete": "exists gardens(id = this.gardenId, adminIds contains session.user)"
+			"update": {
+				"anyOf": [
+					"exists gardens(id = this.gardenId, adminIds contains session.user)",
+					"exists gardens(id = this.gardenId, editorIds contains session.user)"
+				]
+			},
+			"delete": {
+				"anyOf": [
+					"exists gardens(id = this.gardenId, adminIds contains session.user)",
+					"exists gardens(id = this.gardenId, editorIds contains session.user)"
+				]
+			}
 		},
 		"locations": {
 			"read": {
@@ -313,6 +324,34 @@
 			}
 		},
 		"observations": {
+			"read": {
+				"anyOf": [
+					"exists gardens(id = this.gardenId, visibility != 'HIDDEN')",
+					"exists gardens(id = this.gardenId, adminIds contains session.user)",
+					"exists gardens(id = this.gardenId, editorIds contains session.user)",
+					"exists gardens(id = this.gardenId, viewerIds contains session.user)"
+				]
+			},
+			"insert": {
+				"anyOf": [
+					"exists gardens(id = this.gardenId, adminIds contains session.user)",
+					"exists gardens(id = this.gardenId, editorIds contains session.user)"
+				]
+			},
+			"update": {
+				"anyOf": [
+					"exists gardens(id = this.gardenId, adminIds contains session.user)",
+					"exists gardens(id = this.gardenId, editorIds contains session.user)"
+				]
+			},
+			"delete": {
+				"anyOf": [
+					"exists gardens(id = this.gardenId, adminIds contains session.user)",
+					"exists gardens(id = this.gardenId, editorIds contains session.user)"
+				]
+			}
+		},
+		"plantGroups": {
 			"read": {
 				"anyOf": [
 					"exists gardens(id = this.gardenId, visibility != 'HIDDEN')",

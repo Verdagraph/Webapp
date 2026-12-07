@@ -15,3 +15,8 @@ export function buildLifespansRules(tools: AppSchema) {
 export function buildDraftBucketsRules(tools: AppSchema) {
 	return gardenScopedEditableRules(tools);
 }
+
+/** Plant groups bundle plants that are managed together. */
+export function buildPlantGroupsRules(tools: AppSchema) {
+	return gardenScopedEditableRules(tools);
+}

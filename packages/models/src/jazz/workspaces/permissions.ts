@@ -1,8 +1,7 @@
 import type { AppSchema } from '../schema.js';
 import {
 	gardenScopedAdminRules,
-	gardenScopedEditableRules,
-	gardenScopedPolicies
+	gardenScopedEditableRules
 } from '../shared/gardenScopedPolicies.js';
 
 /** Coordinates are raw geometry data, edited alongside the shapes they describe. */
@@ -22,18 +21,8 @@ export function buildLocationsRules(tools: AppSchema) {
 	return gardenScopedEditableRules(tools);
 }
 
-/**
- * A location history may be extended by an editor moving a plant, but
- * rewriting or removing one is a configuration change.
- */
 export function buildLocationHistoriesRules(tools: AppSchema) {
-	const { readable, adminOrEditor, adminOnly } = gardenScopedPolicies(tools);
-	return {
-		read: readable,
-		insert: adminOrEditor,
-		update: adminOnly,
-		delete: adminOnly
-	};
+	return gardenScopedEditableRules(tools);
 }
 
 /** Planting areas define the garden's layout, so they are admin-only. */

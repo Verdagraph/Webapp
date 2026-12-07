@@ -2,9 +2,21 @@
 	"$schema": "https://jazz.tools/schemas/jazz.app.v1.json",
 	"$generated": {
 		"by": "jazz-tools generate from schema.ts — edit the TypeScript, not this file",
-		"sha256": "72ac92d00243ed9ed64a7282981bfdb2708d91d922ba688dd48e36338e868d0b"
+		"sha256": "64827d932d4b655c49b51f531b7f4106df31bde51448218282d5ada50882552d"
 	},
 	"tables": {
+		"accounts": {
+			"columns": {
+				"profileId": "uuid",
+				"passwordHash": "string",
+				"verifiedEmail": "string?",
+				"unverifiedEmailAddress": "string?",
+				"unverifiedEmailToken": "string?",
+				"passwordResetToken": "string?",
+				"isActive": { "type": "boolean", "default": true }
+			},
+			"relations": { "profile": { "rel": "profiles", "column": "profileId" } }
+		},
 		"coordinates": {
 			"columns": {
 				"gardenId": "uuid",
@@ -211,6 +223,15 @@
 				"entityIds": { "array": "uuid", "default": [] },
 				"date": "timestamp",
 				"data": { "json": true, "default": {} }
+			},
+			"relations": { "garden": { "rel": "gardens", "column": "gardenId" } }
+		},
+		"plantGroups": {
+			"columns": {
+				"gardenId": "uuid",
+				"name": "string",
+				"plantIds": { "array": "uuid", "default": [] },
+				"description": { "type": "string", "default": "" }
 			},
 			"relations": { "garden": { "rel": "gardens", "column": "gardenId" } }
 		},

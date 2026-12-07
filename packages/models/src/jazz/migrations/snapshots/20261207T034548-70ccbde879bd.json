@@ -1,4 +1,69 @@
 {
+	"accounts": {
+		"columns": [
+			{
+				"column_type": {
+					"type": "Uuid"
+				},
+				"name": "profileId",
+				"nullable": false,
+				"references": "profiles"
+			},
+			{
+				"column_type": {
+					"type": "Text"
+				},
+				"name": "passwordHash",
+				"nullable": false
+			},
+			{
+				"column_type": {
+					"type": "Text"
+				},
+				"name": "verifiedEmail",
+				"nullable": true
+			},
+			{
+				"column_type": {
+					"type": "Text"
+				},
+				"name": "unverifiedEmailAddress",
+				"nullable": true
+			},
+			{
+				"column_type": {
+					"type": "Text"
+				},
+				"name": "unverifiedEmailToken",
+				"nullable": true
+			},
+			{
+				"column_type": {
+					"type": "Text"
+				},
+				"name": "passwordResetToken",
+				"nullable": true
+			},
+			{
+				"column_type": {
+					"type": "Boolean"
+				},
+				"default": {
+					"type": "Boolean",
+					"value": true
+				},
+				"name": "isActive",
+				"nullable": false
+			}
+		],
+		"relations": {
+			"profile": {
+				"kind": "forward",
+				"table": "profiles",
+				"column": "profileId"
+			}
+		}
+	},
 	"coordinates": {
 		"columns": [
 			{
@@ -1057,6 +1122,57 @@
 					"value": "{}"
 				},
 				"name": "data",
+				"nullable": false
+			}
+		],
+		"relations": {
+			"garden": {
+				"kind": "forward",
+				"table": "gardens",
+				"column": "gardenId"
+			}
+		}
+	},
+	"plantGroups": {
+		"columns": [
+			{
+				"column_type": {
+					"type": "Uuid"
+				},
+				"name": "gardenId",
+				"nullable": false,
+				"references": "gardens"
+			},
+			{
+				"column_type": {
+					"type": "Text"
+				},
+				"name": "name",
+				"nullable": false
+			},
+			{
+				"column_type": {
+					"element": {
+						"type": "Uuid"
+					},
+					"type": "Array"
+				},
+				"default": {
+					"type": "Array",
+					"value": []
+				},
+				"name": "plantIds",
+				"nullable": false
+			},
+			{
+				"column_type": {
+					"type": "Text"
+				},
+				"default": {
+					"type": "Text",
+					"value": ""
+				},
+				"name": "description",
 				"nullable": false
 			}
 		],
