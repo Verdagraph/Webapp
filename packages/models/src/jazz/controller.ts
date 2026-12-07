@@ -2,8 +2,13 @@ import type { Db } from 'jazz-tools/backend';
 
 import { AppError } from '../errors.js';
 import { type ActionType, requiredRole } from '../permissions.js';
+import { CultivarController } from './cultivars/controller.js';
+import { GardenController } from './gardens/controller.js';
 import { isUserAuthorized } from './gardens/utils.js';
 import { type Account, type Garden, type Profile, app } from './jazz.generated.js';
+import { ObservationController } from './observations/controller.js';
+import { PlantController } from './plants/controller.js';
+import { WorkspaceController } from './workspaces/controller.js';
 
 /** Re-exported so consumers can take the database type from this package alone. */
 export type { Db };
@@ -125,5 +130,36 @@ export function createController(params: ControllerContextParams): ControllerCon
 		getClientOrError,
 		requireRole,
 		requireRoleForGardenId
+	};
+}
+
+/**
+ * The single write-side surface: one controller instance per domain, all
+ * bound to the same context, so callers never import a controller class or a
+ * backend-specific context directly. This is the only place a future backend
+ * swap has to change.
+ */
+export interface Commands extends ControllerContext {
+	gardens: GardenController;
+	cultivars: CultivarController;
+	workspaces: WorkspaceController;
+	plants: PlantController;
+	observations: ObservationController;
+}
+
+/**
+ * Builds the app-scoped Commands surface.
+ * @param params Parameters for the controller context.
+ * @returns Commands.
+ */
+export function createCommands(params: ControllerContextParams): Commands {
+	const ctx = createController(params);
+	return {
+		...ctx,
+		gardens: new GardenController(ctx),
+		cultivars: new CultivarController(ctx),
+		workspaces: new WorkspaceController(ctx),
+		plants: new PlantController(ctx),
+		observations: new ObservationController(ctx)
 	};
 }

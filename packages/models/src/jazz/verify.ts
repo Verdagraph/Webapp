@@ -3,6 +3,7 @@ import { startTestJazz } from 'jazz-tools/testing';
 import { existsSync, readFileSync } from 'node:fs';
 
 import { createController } from './controller.js';
+import { CultivarController } from './cultivars/controller.js';
 import { GardenController } from './gardens/controller.js';
 import { app } from './jazz.generated.js';
 import { ObservationController } from './observations/controller.js';
@@ -864,6 +865,133 @@ async function main() {
 	check(
 		'the revoked user no longer holds access through a role array',
 		afterRevoke?.editorIds.includes(accountIds.bob) === false
+	);
+
+	console.log('\ncultivar controller');
+
+	const aliceCultivars = new CultivarController(controllerFor('alice'));
+	const bobCultivars = new CultivarController(controllerFor('bob'));
+
+	let collectionId = '';
+	await checkAllowed('createCollection owned by a garden, as an admin', async () => {
+		const created = await aliceCultivars.createCollection({
+			name: 'Alice Collection',
+			visibility: 'HIDDEN',
+			description: '',
+			tags: [],
+			gardenId: hiddenGarden.id
+		});
+		collectionId = created.id;
+	});
+	await checkDenied('createCollection in a garden, as an editor', async () =>
+		bobCultivars.createCollection({
+			name: 'Bob Collection',
+			visibility: 'HIDDEN',
+			description: '',
+			tags: [],
+			gardenId: hiddenGarden.id
+		})
+	);
+	await checkDenied('createCollection rejects a duplicate slug per owner', async () =>
+		aliceCultivars.createCollection({
+			name: 'Alice Collection',
+			visibility: 'HIDDEN',
+			description: '',
+			tags: [],
+			gardenId: hiddenGarden.id
+		})
+	);
+
+	let parentCultivarId = '';
+	await checkAllowed('createCultivar in a garden collection', async () => {
+		const created = await aliceCultivars.createCultivar({
+			collectionId,
+			name: 'Brassica',
+			names: ['Cabbage family'],
+			tags: [],
+			abbreviation: 'BRA',
+			description: ''
+		});
+		parentCultivarId = created.id;
+	});
+	check(
+		"the cultivar carries its collection's gardenId, which its write policy needs",
+		(await backend.one(app.cultivars.where({ id: parentCultivarId })))?.gardenId ===
+			hiddenGarden.id
+	);
+	await checkDenied(
+		'createCultivar rejects a name already in the collection',
+		async () =>
+			aliceCultivars.createCultivar({
+				collectionId,
+				name: 'brassica',
+				names: [],
+				tags: [],
+				abbreviation: 'BR2',
+				description: ''
+			})
+	);
+	await checkDenied('createCultivar rejects a clash with another name', async () =>
+		aliceCultivars.createCultivar({
+			collectionId,
+			name: 'Kohlrabi',
+			names: ['cabbage family'],
+			tags: [],
+			abbreviation: 'KOH',
+			description: ''
+		})
+	);
+
+	/** A child cultivar is reparented to its grandparent when its parent goes. */
+	let childCultivarId = '';
+	await checkAllowed(
+		'createCultivar with a parent in the same collection',
+		async () => {
+			const created = await aliceCultivars.createCultivar({
+				collectionId,
+				name: 'Savoy Cabbage',
+				names: [],
+				tags: [],
+				abbreviation: 'SAV',
+				description: '',
+				parentId: parentCultivarId
+			});
+			childCultivarId = created.id;
+		}
+	);
+	await checkAllowed('deleteCultivar reparents its children', async () =>
+		aliceCultivars.deleteCultivar(parentCultivarId)
+	);
+	check(
+		'the child lost its parent rather than being deleted',
+		(await backend.one(app.cultivars.where({ id: childCultivarId })))?.parentId ==
+			null && (await backend.one(app.cultivars.where({ id: parentCultivarId }))) == null
+	);
+
+	/** Reparenting a collection rewrites the denormalized ancestor chain. */
+	let childCollectionId = '';
+	await checkAllowed('createCollection inheriting another', async () => {
+		const created = await aliceCultivars.createCollection({
+			name: 'Derived Collection',
+			visibility: 'HIDDEN',
+			description: '',
+			tags: [],
+			gardenId: hiddenGarden.id,
+			parentId: collectionId
+		});
+		childCollectionId = created.id;
+	});
+	check(
+		'the child collection records its parent as an ancestor',
+		(
+			await backend.one(app.cultivarCollections.where({ id: childCollectionId }))
+		)?.ancestorIds.includes(collectionId) === true
+	);
+	await checkDenied('a collection cannot inherit from itself', async () =>
+		aliceCultivars.updateCollection(childCollectionId, { parentId: childCollectionId })
+	);
+	await checkDenied('a collection cannot create an inheritance cycle', async () =>
+		aliceCultivars.updateCollection(collectionId, { parentId: childCollectionId })
 	);
 
 	console.log('\nprofiles');
