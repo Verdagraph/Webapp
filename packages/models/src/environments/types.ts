@@ -21,3 +21,10 @@ export type EnvironmentParent = (typeof EnvironmentParentTypeEnumOptions)[number
 export type Environment = Omit<GeneratedEnvironment, 'attributes'> & {
 	attributes: EnvironmentAttributes;
 };
+
+/**
+ * Narrows a stored row's JSON attributes column to the typed shape, as
+ * `asCultivar` does for cultivars.
+ */
+export const asEnvironment = (row: GeneratedEnvironment): Environment =>
+	row as Environment;

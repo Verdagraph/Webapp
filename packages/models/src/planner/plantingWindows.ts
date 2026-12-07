@@ -178,10 +178,11 @@ function calculatePlantingWindowFrostDates(
 	return { cultivar, environment, windows };
 }
 
+/** Not implemented: returns no windows, so the range is not read yet. */
 function calculatePlantingWindowMeanWeeklyTemp(
 	cultivar: Cultivar,
 	environment: Environment,
-	range: DateRange
+	_range: DateRange
 ): CultivarPlantingWindow {
 	return {
 		cultivar,

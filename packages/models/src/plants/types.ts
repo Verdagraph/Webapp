@@ -7,9 +7,8 @@ import type {
 } from '../jazz.generated.js';
 import type { GeometryHistory, LocationHistory } from '../workspaces/types.js';
 import type { PlantObservation } from './observations.js';
-import { OriginEnumOptions } from './origin.js';
 
-export { OriginEnumOptions } from './origin.js';
+export { OriginEnumLabels, OriginEnumOptions } from './origin.js';
 export type { Origin } from './origin.js';
 
 /**

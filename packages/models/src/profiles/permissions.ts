@@ -6,8 +6,7 @@ import type { AppSchema } from '../schema.js';
  *
  * No write rules at all: profiles are written only by the backend, through
  * `jazz.db`, which carries backend authority and does not consult these
- * policies. That is the mechanism SPIKE_NOTES.md finding #7 looked for and
- * could not reach on alpha.55.
+ * policies.
  */
 export function buildProfilesRules(_tools: AppSchema) {
 	return {

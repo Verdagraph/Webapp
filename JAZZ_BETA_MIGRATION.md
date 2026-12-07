@@ -129,6 +129,30 @@ Two consequences:
   showing success will show success for writes that are about to be refused. Decide per
   call site in Phase 2 which tier a given write should await, rather than defaulting.
 
+### Finding: a `'global'` wait with no `timeoutMs` hangs while offline
+
+The other half of the same tradeoff, and it points the opposite way. `WriteWaitOptions`
+documents `timeoutMs` as: _"Without it, a wait lasts until the write is persisted or
+rejected, through any network outage and reconnect."_
+
+So the 18 `wait({ tier: 'global' })` calls the Phase 2 controllers now carry will each
+block indefinitely when the client is offline. The write itself is fine - it is durable
+locally and syncs on reconnect - but the controller's promise never settles, so a form
+that awaits it never returns. For an app whose main goal is local-first, that is the
+wrong default on every write path.
+
+`timeoutMs` is not a fix on its own: a timeout raises `WriteWaitTimeoutError` while the
+write stays queued and may still land, so it cannot be distinguished from a refusal and
+must not be retried.
+
+The shape this wants is the local-first one: await `'local'` so the write settles offline
+at local speed, and observe refusals out of band through the mutation-error handler
+rather than at the call site - which means the handler has to exist and has to be able to
+roll the optimistic row back and tell the user. That is a real design decision about how
+refusals reach the UI, not a mechanical change, so **PR 1 keeps `'global'` everywhere**
+(correct, just blocking) and this is left as an open question rather than decided here.
+It only becomes user-visible once Phase 4 wires a real client.
+
 ### API drift to absorb (alpha.55 to beta.6)
 
 There is **no automated codemod for this jump**. `jazz-tools upgrade` was removed in
@@ -276,7 +300,82 @@ the contexts are green.
 `GardenInvite.svelte` queries pending memberships directly, and the spike left it on
 Triplit behind a standalone controller. Fold it in properly this time.
 
+**Done.** `packages/models` and `packages/ui` are Triplit-free; `apps/web` keeps only
+the three client-wiring files Phase 4 owns (`data/triplit.ts`, `data/controller.ts`,
+`routes/+layout.svelte`) plus the auth files Phase 5 replaces. `svelte-check` on
+`packages/ui` fell from 410 `src/` errors to 80, all 80 in files untouched since `main`
+(67 of them in `verdagraph/old.ts` and `TimelineSelector/SliderBar.svelte`). `apps/web`
+sits at 6, all in those Phase 4 files. The `Queries` interface was not built, per the
+recommendation above.
+
+Four things came out of it that the plan did not anticipate.
+
+#### Finding: the garden slug and the garden row id are now different values
+
+Under Triplit a garden's row id _was_ its URL slug (`.Id(params.gardenId)`), so one
+value served both. In Jazz a row id is a uuid and the slug is an ordinary column, which
+means `/gardens/[gardenId]` carries the slug while every `gardenId` column in the schema
+holds the uuid. Anything that took the route param and used it to scope a query was
+silently wrong: it would have matched nothing rather than erroring.
+
+The fix is one resolution point. `routes/gardens/[gardenId]/+layout.ts` looks the garden
+up by slug and returns its row id, the layout sets that as `ctx.garden.id`, and every
+downstream context keeps scoping by `garden.id` unchanged. Child loaders take the id
+from `await parent()` rather than re-reading the param. `gardenSlugQuery` is the only
+query that filters on the slug.
+
+#### Finding: array columns cannot be `include()`d, so histories need their own queries
+
+A geometry or location history holds its members in an array column (`geometryIds`,
+`linesCoordinateIds`, `locationIds`), not a relation, and Jazz only resolves relations.
+Triplit's nested `.Include('geometries', rel => rel('geometries').Include(...))` has no
+equivalent: each level is a separate query by id, then stitched.
+
+`packages/ui/src/state/application/historyAssembly.svelte.ts` owns that fan-out, since
+planting areas, plants and the planner all need the same shape. Each level reads the
+level above it inside a `QuerySubscription` getter, so Jazz re-runs it when those ids
+change, and one subscription per level covers every row the caller passes rather than one
+per history. The typed views in `packages/models/src/*/types.ts` are what it fills in.
+
+#### Finding: the Triplit `in`-subscription workaround can be dropped
+
+`cultivarContext` filtered with an `or` of equalities rather than an `in` list, because a
+Triplit `in` subscription went stale when it replaced an earlier subscription on the same
+table with a different list - which happened every time a collection was added. Its
+`TODO: reinvestigate with the Jazz migration` is answered: `QuerySubscription` takes a
+query _getter_ and tracks the reactive reads inside it, so a plain
+`where({ collectionId: { in: ids } })` re-runs when the ids change. The workaround and
+its chained-query caveat are gone.
+
+#### Finding: `createAppContext`'s inferred return type was silently wrong when packaged
+
+The same failure as `createController` in Phase 2, but quieter. `createAppContext`
+returned an inferred object of ten sub-contexts, and `svelte-package`'s declaration emit
+could not name their types, so rather than erroring it **substituted whichever imported
+type was in scope**: consumers saw `client.profile` as `ControllerContextParams` and
+`garden.authorize(action)` as taking one. The file already had an `AppContext` type
+commented out, which suggests this was hit before and worked around by giving up on it.
+
+`AppContext` is now written out explicitly and `createAppContext` is annotated with it.
+Worth treating as a rule for this repo: a context factory whose result crosses a package
+boundary gets an explicit return type, never an inferred one.
+
 ### Phase 4: client wiring, backend mount, and the demo
+
+Carried in from Phase 3, besides what this section already lists:
+
+- `createClientContext` no longer reads the `accounts` table. A profile's row id is the
+  Jazz account id, which is what a session reports as its user, so it fetches
+  `profiles` by that id with no join - and so survives Better Auth untouched. Its
+  `accountIdOverride` param became `profileIdOverride`, which **`apps/demo` must be
+  updated for**: it passes `{ accountIdOverride: user.account.id }` today.
+- `DraftBucketTree.svelte` deletes a plant with a raw row delete, as the Triplit version
+  did, leaving its lifespans, histories and observations behind. `draftBucketDiscard` in
+  the plants controller has the same gap. Neither is new, but a plant delete command
+  that cascades is worth deciding on.
+- Run `svelte-kit sync` before `svelte-check` in `apps/web`. Without it the check
+  reports ~80 phantom errors for `$app/*` and `./$types`, which looks like migration
+  fallout and is not.
 
 - **`apps/server`**: mount `createJazz({ app, permissions, store, authenticate })` at
   `/jazz`, where `authenticate(request)` wraps the existing access-token verification to
@@ -489,11 +588,31 @@ descriptive comment.
 
 ### The `accounts` table is temporary
 
-`src/jazz/credentials/` exists only so PR 1 can drop Triplit while still running the
-current JWT auth, which needs the password hashes and email/reset tokens. It has a read
-rule limiting a caller to their own row and **no write rules at all**, so clients cannot
-write it under any identity; the backend writes it through `jazz.db`. PR 2 deletes the
-whole module, replaced by Better Auth's `better_auth_*` tables.
+`packages/models/src/credentials/` exists only so PR 1 can drop Triplit while still
+running the current JWT auth, which needs the password hashes and email/reset tokens. It
+has a read rule limiting a caller to their own row and **no write rules at all**, so
+clients cannot write it under any identity; the backend writes it through `jazz.db`.
+
+The whole module is deleted when Better Auth lands, because Better Auth owns every
+column in it. The adapter's `createSchema` generates a `schema-better-auth/schema.ts`
+holding Better Auth's own tables (`user`, `session`, `account`, `verification`) as Jazz
+tables, plus permissions denying every client read and write on each; both get spread
+into `s.defineSchema({ ...betterAuth.tables, ... })` and
+`definePermissions({ ...betterAuth.permissions, ... })`, and `jazz-tools generate` then
+writes the app files as usual. Only the backend's adapter touches them. The mapping:
+
+| `accounts` column                                | Better Auth's                                   |
+| ------------------------------------------------ | ----------------------------------------------- |
+| `passwordHash`                                   | `account.password`                              |
+| `verifiedEmail`                                  | `user.email`, `user.emailVerified`              |
+| `unverifiedEmailAddress`, `unverifiedEmailToken` | `verification` (the change-email flow)          |
+| `passwordResetToken`                             | `verification` (the reset flow)                 |
+| `isActive`                                       | `user.banned`, or a domain column on `profiles` |
+
+`profiles` survives: it is the thin domain record (the username and anything else the
+app shows), keyed by the Jazz account id so garden membership stays a
+`contains session.user` check with no join. Better Auth's `user` is the identity record
+beside it.
 
 ## End-state requirements
 
@@ -511,6 +630,10 @@ exist only because this migration happened in stages should be gone:
 
 - `packages/models/src/jazz/` is a temporary subtree. Phase 1 promotes it over
   `src/<domain>/schema.ts` and the directory disappears.
+- `packages/models/src/verify.ts` and its `jazz:verify` script do not persist in the
+  repo. They exist to prove each phase against a real backend while the port is in
+  flight, and are deleted along with this document when the workstream concludes. Treat
+  it as scaffolding, not as the start of a test suite.
 - Comments that narrate the migration rather than the code. Anything referencing
   "Phase 0", "Phase 1", `SPIKE_NOTES.md`, finding numbers, or what an earlier draft of a
   file did belongs in this document or a commit message, not in the source. Per
@@ -542,6 +665,11 @@ and running the apps.
 6. Update `design/<area>/models.md` and their `status` frontmatter per `AGENTS.md`.
 
 ## Open questions
+
+**Which durability tier application writes should await.** The controllers await
+`'global'` on all 18 write paths, which blocks forever offline (see the finding above).
+Moving to `'local'` needs a refusal path through the mutation-error handler: optimistic
+rollback plus a way to tell the user. Needs a decision before Phase 4 makes it visible.
 
 - **Policy enforcement in device-only mode.** In testing, a workspace under a `HIDDEN`
   garden with empty `adminIds` was still readable by the device account that created it.

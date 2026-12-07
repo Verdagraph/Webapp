@@ -68,7 +68,12 @@
 		plants: () => plants,
 		workspaces: () => workspaces,
 		plantDeleteHandler: (id) => {
-			ctx.controller.triplit.delete('plants', id);
+			/**
+			 * A direct row delete rather than a controller call: there is no plant
+			 * delete command yet, and this leaves the plant's lifespans, histories
+			 * and observations behind, as the Triplit version did.
+			 */
+			ctx.controller.db.delete(ctx.controller.app.plants, id);
 		}
 	});
 </script>

@@ -8,3 +8,10 @@ export const OriginEnumOptions = [
 	'SEEDLING_TO_TRANSPLANT'
 ] as const;
 export type Origin = (typeof OriginEnumOptions)[number];
+
+/** How each origin is named in the interface. */
+export const OriginEnumLabels: Record<Origin, string> = {
+	DIRECT_SEED: 'Direct Seed',
+	SEEDLING_TO_TRANSPLANT: 'Seedling to Transplant',
+	SEED_TO_TRANSPLANT: 'Seed to Transplant'
+};

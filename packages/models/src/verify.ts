@@ -11,27 +11,23 @@ import { PlantController } from './plants/controller.js';
 import { WorkspaceController } from './workspaces/controller.js';
 
 /**
- * Phase 0 verification harness for the Jazz beta migration. Run manually, not
- * part of the build or any CI:
+ * Verification harness for the schema, its permissions and the controllers.
+ * Run manually, not part of the build or any CI:
  *
- *   pnpm --filter @vdg-webapp/models build
- *   node packages/models/dist/jazz/verify.js
+ *   pnpm --filter @vdg-webapp/models jazz:verify
  *
- * This asserts the *server's* view of the gardens policies, not the client's.
- * SPIKE_NOTES.md finding #6 was a policy that compiled client-side and was
- * then rejected by a real server, so every check here goes through
- * `jazz.forReqUser(request)` against a real backend fronting a real in-memory
- * core, exactly as an HTTP request would.
+ * This asserts the *server's* view of the policies, not the client's: a policy
+ * can compile client-side and still be rejected by a real server, so every
+ * check goes through `jazz.forReqUser(request)` against a real backend
+ * fronting a real in-memory core, exactly as an HTTP request would.
  *
  * Every write assertion waits at `tier: 'global'`, and that is load-bearing.
  * Writes are optimistic: `wait({ tier: 'local' })` resolves once the write is
  * durable on this client, which is *before* the server has authorized it, so a
- * write the server goes on to reject still looks successful. An earlier draft
- * of this file waited at `local` and reported 8 false passes, with the real
- * refusals arriving afterwards as "Unhandled Jazz mutation error" logs. Only
- * `global` waits for the core, which is where policy is enforced. UI code has
- * the same exposure: awaiting a write at `local` will show success for a write
- * that is about to be refused.
+ * write the server goes on to reject still looks successful, its refusal
+ * arriving afterwards as an "Unhandled Jazz mutation error" log. Only `global`
+ * waits for the core, which is where policy is enforced. A refusal assertion
+ * waiting at `local` therefore passes without testing anything.
  */
 
 /** The generated permissions file, read from source (tsc does not copy JSON). */
@@ -93,8 +89,7 @@ async function main() {
 	/**
 	 * Jazz assigns its own account id per user, separate from the id the app's
 	 * `authenticate` names them by. A `profiles` row is keyed by the Jazz
-	 * account id so `adminIds contains session.user` needs no join, which is
-	 * the reconciliation SPIKE_NOTES.md finding #7 left open.
+	 * account id so `adminIds contains session.user` needs no join.
 	 */
 	const userIds = ['alice', 'bob', 'carol', 'dave'] as const;
 	const accountIds: Record<string, string> = {};

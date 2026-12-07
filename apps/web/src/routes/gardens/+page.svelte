@@ -1,9 +1,9 @@
 <script lang="ts">
 	import Icon from '@iconify/svelte';
-	import { useQuery } from '@triplit/svelte';
+	import { QuerySubscription } from 'jazz-tools/svelte';
 
 	import type { Garden } from '@vdg-webapp/models';
-	import { Button, Popover, Separator, iconIds } from '@vdg-webapp/ui';
+	import { Button, Popover, Separator, getAppContext, iconIds } from '@vdg-webapp/ui';
 
 	import { goto } from '$app/navigation';
 	import {
@@ -13,7 +13,6 @@
 		favoriteMembershipsQuery,
 		viewerGardensQuery
 	} from '$data/gardens/queries';
-	import triplit from '$data/triplit';
 	import auth from '$state/auth.svelte';
 
 	import GardenInviteScrollable from './GardenInviteScrollable.svelte';
@@ -27,14 +26,26 @@
 		goto('gardens/discover');
 	}
 
-	/** Queries */
-	let favoriteMemberships = useQuery(triplit, favoriteMembershipsQuery);
-	let adminGardens = useQuery(triplit, adminGardensQuery);
-	let editorGardens = useQuery(triplit, editorGardensQuery);
-	let viewerGardens = useQuery(triplit, viewerGardensQuery);
-	let pendingAcceptanceMemberships = useQuery(
-		triplit,
-		acceptancePendingMembershipsQuery
+	const ctx = getAppContext();
+	/**
+	 * Queries. Each getter reads the signed-in profile's id, so they stay
+	 * unqueried until it resolves and re-run if it changes.
+	 */
+	const profileId = $derived(ctx.client.profile?.id);
+	const favoriteMemberships = new QuerySubscription(() =>
+		profileId ? favoriteMembershipsQuery(profileId) : undefined
+	);
+	const adminGardens = new QuerySubscription(() =>
+		profileId ? adminGardensQuery(profileId) : undefined
+	);
+	const editorGardens = new QuerySubscription(() =>
+		profileId ? editorGardensQuery(profileId) : undefined
+	);
+	const viewerGardens = new QuerySubscription(() =>
+		profileId ? viewerGardensQuery(profileId) : undefined
+	);
+	const pendingAcceptanceMemberships = new QuerySubscription(() =>
+		profileId ? acceptancePendingMembershipsQuery(profileId) : undefined
 	);
 </script>
 
@@ -62,25 +73,25 @@
 						<Icon icon={iconIds.gardensInviteIcon} width="1.5rem" class="mx-2" />
 						<span class="mx-2 hidden sm:block">Invites</span>
 						<div class="border-neutral-9 h-6 w-6 rounded-2xl border">
-							{#if pendingAcceptanceMemberships.fetching}
+							{#if pendingAcceptanceMemberships.isLoading}
 								?
 							{:else if pendingAcceptanceMemberships.error}
 								?
-							{:else if pendingAcceptanceMemberships.results}
-								{pendingAcceptanceMemberships.results.length}
+							{:else if pendingAcceptanceMemberships.current}
+								{pendingAcceptanceMemberships.current.length}
 							{/if}
 						</div>
 					</Button.Root>
 				</Popover.Trigger>
 				<Popover.Content>
-					{#if pendingAcceptanceMemberships.fetching}
+					{#if pendingAcceptanceMemberships.isLoading}
 						<Icon
 							icon={iconIds.defaultSpinnerIcon}
 							width="1.5rem"
 							class="animate-spin"
 						/>
-					{:else if pendingAcceptanceMemberships.results}
-						<GardenInviteScrollable invites={pendingAcceptanceMemberships.results} />
+					{:else if pendingAcceptanceMemberships.current}
+						<GardenInviteScrollable invites={pendingAcceptanceMemberships.current} />
 					{/if}
 				</Popover.Content>
 			</Popover.Root>
@@ -110,47 +121,47 @@
 <!-- Content -->
 <div class="bg-neutral-1 h-full w-full p-8">
 	<!-- Favorite gardens. -->
-	{#if favoriteMemberships.fetching}
+	{#if favoriteMemberships.isLoading}
 		<!-- TODO: Skeleton loading. -->
 		Loading...
 	{:else if favoriteMemberships.error}
 		Error!
-	{:else if favoriteMemberships.results}
+	{:else if favoriteMemberships.current}
 		{@render gardenCategory(
 			'Favorites',
-			favoriteMemberships.results
+			favoriteMemberships.current
 				.map((membership) => membership.garden)
 				.filter((garden) => garden != null)
 		)}
 	{/if}
 
 	<!-- Admin gardens. -->
-	{#if adminGardens.fetching}
+	{#if adminGardens.isLoading}
 		<!-- TODO: Skeleton loading. -->
 		Loading...
 	{:else if adminGardens.error}
 		Error!
-	{:else if adminGardens.results}
-		{@render gardenCategory('Admins', adminGardens.results)}
+	{:else if adminGardens.current}
+		{@render gardenCategory('Admins', adminGardens.current)}
 	{/if}
 
 	<!-- Editor gardens. -->
-	{#if editorGardens.fetching}
+	{#if editorGardens.isLoading}
 		<!-- TODO: Skeleton loading. -->
 		Loading...
 	{:else if editorGardens.error}
 		Error!
-	{:else if editorGardens.results}
-		{@render gardenCategory('Editors', editorGardens.results)}
+	{:else if editorGardens.current}
+		{@render gardenCategory('Editors', editorGardens.current)}
 	{/if}
 
 	<!-- Viewer gardens. -->
-	{#if viewerGardens.fetching}
+	{#if viewerGardens.isLoading}
 		<!-- TODO: Skeleton loading. -->
 		Loading...
 	{:else if viewerGardens.error}
 		Error!
-	{:else if viewerGardens.results}
-		{@render gardenCategory('Viewers', viewerGardens.results)}
+	{:else if viewerGardens.current}
+		{@render gardenCategory('Viewers', viewerGardens.current)}
 	{/if}
 </div>

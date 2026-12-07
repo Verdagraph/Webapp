@@ -1,3 +1,4 @@
+import type { InsertOf } from 'jazz-tools';
 import type { Db } from 'jazz-tools/backend';
 
 import { type ActionType, requiredRole } from './actionRoles.js';
@@ -18,6 +19,21 @@ export type AppBinding = typeof app;
 
 /** A signed-in caller: their public profile and their credentials row. */
 export type User = { account: Account; profile: Profile };
+
+/**
+ * The scope a transaction callback receives. Distinct from the db itself: its
+ * `insert` returns the row directly where the db's returns a write handle, and
+ * its writes settle with the transaction rather than individually. Shared so
+ * helpers which write inside a caller's transaction can state what they take.
+ */
+export type TransactionScope = Parameters<Parameters<Db['transaction']>[0]>[0];
+
+/**
+ * The patch `db.update` takes for a table: its insertable columns, each
+ * optional. Jazz has no draft-mutation form, so a partial update is built as
+ * a value of this type and handed over in one call.
+ */
+export type RowPatch<Table> = Partial<InsertOf<Table>>;
 
 export const CONTROLLER_CONTEXT_ID = 'Controller';
 

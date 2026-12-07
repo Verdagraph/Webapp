@@ -1,4 +1,8 @@
-import { type ControllerContext } from '../controller.js';
+import {
+	type AppBinding,
+	type ControllerContext,
+	type RowPatch
+} from '../controller.js';
 import { AppError } from '../errors.js';
 import { type DraftBucket } from '../jazz.generated.js';
 import {
@@ -7,7 +11,10 @@ import {
 	type PlantUpdateCommand,
 	type PlantsCreateCommand
 } from '../plants/commands.js';
-import { geometryCreate } from '../workspaces/controller.js';
+import {
+	geometryHistoryCreate,
+	locationHistoryCreate
+} from '../workspaces/controller.js';
 import { historyGetRange } from '../workspaces/utils.js';
 
 export class PlantController {
@@ -21,41 +28,18 @@ export class PlantController {
 
 		await this.ctx.db.transaction(async (transaction) => {
 			for (const plantData of data.plants) {
-				/** Persist the expected geometry history. */
-				const geometryIds: string[] = [];
-				for (const geometryData of plantData.geometryHistory.geometries) {
-					const geometry = await geometryCreate(
-						garden.id,
-						geometryData,
-						this.ctx.app,
-						transaction
-					);
-					geometryIds.push(geometry.id);
-				}
-				const geometryHistory = await transaction.insert(
-					this.ctx.app.geometryHistories,
-					{ gardenId: garden.id, geometryIds }
+				/** Persist the expected geometry and location histories. */
+				const geometryHistory = await geometryHistoryCreate(
+					garden.id,
+					plantData.geometryHistory.geometries,
+					this.ctx.app,
+					transaction
 				);
-
-				/** Persist the expected location history. */
-				const locationIds: string[] = [];
-				const workspaceIds: string[] = [];
-				for (const locationData of plantData.locationHistory.locations) {
-					const location = await transaction.insert(this.ctx.app.locations, {
-						gardenId: garden.id,
-						workspaceId: locationData.workspaceId,
-						x: locationData.coordinate.x,
-						y: locationData.coordinate.y,
-						date: locationData.date
-					});
-					locationIds.push(location.id);
-					if (!workspaceIds.includes(locationData.workspaceId)) {
-						workspaceIds.push(locationData.workspaceId);
-					}
-				}
-				const locationHistory = await transaction.insert(
-					this.ctx.app.locationHistories,
-					{ gardenId: garden.id, locationIds, workspaceIds }
+				const locationHistory = await locationHistoryCreate(
+					garden.id,
+					plantData.locationHistory.locations,
+					this.ctx.app,
+					transaction
 				);
 
 				/** Bound the plant's dates by every expected geometry, location, and observation supplied. */
@@ -191,12 +175,11 @@ export class PlantController {
 
 		await this.ctx.requireRoleForGardenId(plant.gardenId, 'PlantUpdate');
 
-		await this.ctx.db
-			.update(this.ctx.app.plants, id, {
-				...(data.cultivarName !== undefined ? { cultivarName: data.cultivarName } : {}),
-				...(data.quantity !== undefined ? { quantity: data.quantity } : {})
-			})
-			.wait({ tier: 'global' });
+		const patch: RowPatch<AppBinding['plants']> = {};
+		if (data.cultivarName !== undefined) patch.cultivarName = data.cultivarName;
+		if (data.quantity !== undefined) patch.quantity = data.quantity;
+
+		await this.ctx.db.update(this.ctx.app.plants, id, patch).wait({ tier: 'global' });
 	};
 
 	/** Updates a lifespan. */
@@ -210,10 +193,11 @@ export class PlantController {
 
 		await this.ctx.requireRoleForGardenId(lifespan.gardenId, 'PlantUpdate');
 
+		const patch: RowPatch<AppBinding['lifespans']> = {};
+		if (data.origin !== undefined) patch.origin = data.origin;
+
 		await this.ctx.db
-			.update(this.ctx.app.lifespans, id, {
-				...(data.origin !== undefined ? { origin: data.origin } : {})
-			})
+			.update(this.ctx.app.lifespans, id, patch)
 			.wait({ tier: 'global' });
 	};
 }

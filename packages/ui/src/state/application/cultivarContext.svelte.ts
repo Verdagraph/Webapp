@@ -1,9 +1,10 @@
-import { or } from '@triplit/client';
-import { useQuery } from '@triplit/svelte';
+import { QuerySubscription } from 'jazz-tools/svelte';
 
 import {
 	type ControllerContext,
 	type Cultivar,
+	type CultivarCollection,
+	asCultivar,
 	createCultivarIndex
 } from '@vdg-webapp/models';
 
@@ -17,86 +18,55 @@ export function createCultivarContext(
 	garden: GardenContext
 ) {
 	/** Queries all collections in the garden. */
-	const gardenCollectionsQuery = $derived(
-		useQuery(
-			controller.triplit,
-			controller.triplit.query('cultivarCollections').Where('gardenId', '=', garden.id)
-		)
+	const gardenCollectionsQuery = new QuerySubscription(() =>
+		garden.id
+			? controller.app.cultivarCollections.where({ gardenId: garden.id })
+			: undefined
 	);
-	const gardenCollections = $derived(gardenCollectionsQuery.results ?? []);
-	const gardenCollectionsIds = $derived(
-		gardenCollections.map((collection) => collection.id)
+	const gardenCollections: CultivarCollection[] = $derived(
+		gardenCollectionsQuery.current ?? []
 	);
-	/** Collects IDs of all the ancestors of collections in the garden. */
-	const ancestorCollectionsIds = $derived.by(() => {
-		const uniqueAncestorIds = new Set<string>([]);
-
+	/** Every ancestor of a collection in the garden, each listed once. */
+	const ancestorCollectionIds = $derived.by(() => {
+		const uniqueAncestorIds = new Set<string>();
 		for (const collection of gardenCollections) {
-			if (!collection.ancestorIds) {
-				continue;
-			}
-
-			for (const id of collection.ancestorIds) {
-				uniqueAncestorIds.add(id);
+			for (const ancestorId of collection.ancestorIds) {
+				uniqueAncestorIds.add(ancestorId);
 			}
 		}
-
-		return uniqueAncestorIds;
+		return [...uniqueAncestorIds];
 	});
+	/**
+	 * The collections the garden's own collections inherit from, such as the
+	 * default collection. They are read only to the garden.
+	 */
+	const inheritedCollectionsQuery = new QuerySubscription(() =>
+		ancestorCollectionIds.length
+			? controller.app.cultivarCollections.where({
+					id: { in: ancestorCollectionIds }
+				})
+			: undefined
+	);
+	const inheritedCollections: CultivarCollection[] = $derived(
+		inheritedCollectionsQuery.current ?? []
+	);
 	const allCollectionIds = $derived([
-		...gardenCollectionsIds,
-		...ancestorCollectionsIds
+		...gardenCollections.map((collection) => collection.id),
+		...ancestorCollectionIds
 	]);
 	/**
-	 * The collections the garden's own collections inherit from, such as the default collection.
-	 * They are read only to the garden. An `or` of equalities rather than `in`, for the reason
-	 * given on the cultivars query below.
+	 * Chained off the collections query, since the collection ids only settle
+	 * once it resolves. The getter is what makes that work: Jazz re-runs the
+	 * query whenever the ids it read change, so a collection added later is
+	 * picked up rather than leaving the subscription stale.
 	 */
-	const inheritedCollectionsQuery = $derived(
-		useQuery(
-			controller.triplit,
-			controller.triplit
-				.query('cultivarCollections')
-				.Where([
-					or(
-						ancestorCollectionsIds.size > 0
-							? [...ancestorCollectionsIds].map((id) => ['id', '=', id] as const)
-							: [['id', '=', ''] as const]
-					)
-				])
-		)
+	const allCultivarsQuery = new QuerySubscription(() =>
+		allCollectionIds.length
+			? controller.app.cultivars.where({ collectionId: { in: allCollectionIds } })
+			: undefined
 	);
-	const inheritedCollections = $derived(
-		ancestorCollectionsIds.size === 0 ? [] : (inheritedCollectionsQuery.results ?? [])
-	);
-	/**
-	 * A second live query chained off the first (collectionIds only settle
-	 * once gardenCollectionsQuery resolves). This assumes collections are
-	 * already committed by the time it queries them, same as a real garden -
-	 * see apps/demo's [demoId]/+page.svelte, which seeds the demo the same
-	 * way for exactly this reason.
-	 * TODO: reinvestigate with the Jazz migration.
-	 */
-	const allCultivarsQuery = $derived(
-		useQuery(
-			controller.triplit,
-			controller.triplit.query('cultivars').Where([
-				/**
-				 * An `or` of equalities rather than an `in` list: a Triplit `in`
-				 * subscription goes stale (misses later inserts) when it replaces an
-				 * earlier subscription on the same table with a different list, which
-				 * is what happens each time a collection is added.
-				 */
-				or(
-					allCollectionIds.length > 0
-						? allCollectionIds.map((id) => ['collectionId', '=', id] as const)
-						: [['collectionId', '=', ''] as const]
-				)
-			])
-		)
-	);
-	const allCultivars = $derived(
-		allCollectionIds.length === 0 ? [] : (allCultivarsQuery.results ?? [])
+	const allCultivars: Cultivar[] = $derived(
+		(allCultivarsQuery.current ?? []).map(asCultivar)
 	);
 	const cultivarNames = $derived(
 		new Set(allCultivars.map((cultivar) => cultivar.name))

@@ -1,4 +1,9 @@
-import { type AppBinding, type ControllerContext } from '../controller.js';
+import {
+	type AppBinding,
+	type ControllerContext,
+	type RowPatch,
+	type TransactionScope
+} from '../controller.js';
 import { AppError } from '../errors.js';
 import {
 	type Geometry,
@@ -23,32 +28,23 @@ import {
 import { historySelectDay } from '../workspaces/utils.js';
 
 /**
- * The scope a transaction callback receives. Distinct from the db itself: its
- * `insert` returns the row directly where the db's returns a write handle, and
- * its writes settle with the transaction rather than individually.
- */
-type TransactionScope = Parameters<
-	Parameters<ControllerContext['db']['transaction']>[0]
->[0];
-
-/**
  * Inserts a geometry, along with the coordinates a LINES geometry needs.
  * @param gardenId The garden the geometry belongs to.
  * @param data The geometry create command.
  * @param app The table bindings.
- * @param writer The db or transaction to write through.
+ * @param transaction The transaction to write in.
  * @returns The geometry after insertion.
  */
 export async function geometryCreate(
 	gardenId: string,
 	data: GeometryCreateCommand,
 	app: AppBinding,
-	writer: TransactionScope
+	transaction: TransactionScope
 ): Promise<Geometry> {
 	const linesCoordinateIds: string[] = [];
 	if (data.linesCoordinates && data.type === 'LINES') {
 		for (const point of data.linesCoordinates) {
-			const coordinate = await writer.insert(app.coordinates, {
+			const coordinate = await transaction.insert(app.coordinates, {
 				gardenId,
 				x: point.x,
 				y: point.y
@@ -57,7 +53,7 @@ export async function geometryCreate(
 		}
 	}
 
-	return await writer.insert(app.geometries, {
+	return await transaction.insert(app.geometries, {
 		gardenId,
 		name: data.name,
 		type: data.type,
@@ -76,28 +72,65 @@ export async function geometryCreate(
 }
 
 /**
- * Inserts a location history seeded with one location.
- * @param data The location create command.
+ * Inserts a geometry history, along with the geometries it holds.
+ * @param gardenId The garden the history belongs to.
+ * @param geometries The geometries to seed it with, in the order given.
  * @param app The table bindings.
- * @param writer The db or transaction to write through.
+ * @param transaction The transaction to write in.
+ * @returns The geometry history after insertion.
+ */
+export async function geometryHistoryCreate(
+	gardenId: string,
+	geometries: GeometryCreateCommand[],
+	app: AppBinding,
+	transaction: TransactionScope
+): Promise<GeometryHistory> {
+	const geometryIds: string[] = [];
+	for (const geometryData of geometries) {
+		const geometry = await geometryCreate(gardenId, geometryData, app, transaction);
+		geometryIds.push(geometry.id);
+	}
+
+	return await transaction.insert(app.geometryHistories, { gardenId, geometryIds });
+}
+
+/**
+ * Inserts a location history, along with the locations it holds. The garden is
+ * the caller's authorized one rather than each command's, which is only what a
+ * client asked for.
+ * @param gardenId The garden the history belongs to.
+ * @param locations The locations to seed it with, in the order given.
+ * @param app The table bindings.
+ * @param transaction The transaction to write in.
  * @returns The location history after insertion.
  */
 export async function locationHistoryCreate(
-	data: LocationCreateCommand,
+	gardenId: string,
+	locations: LocationCreateCommand[],
 	app: AppBinding,
-	writer: TransactionScope
+	transaction: TransactionScope
 ): Promise<LocationHistory> {
-	const location = await writer.insert(app.locations, {
-		gardenId: data.gardenId,
-		workspaceId: data.workspaceId,
-		x: data.coordinate.x,
-		y: data.coordinate.y,
-		date: data.date
-	});
-	return await writer.insert(app.locationHistories, {
-		gardenId: data.gardenId,
-		locationIds: [location.id],
-		workspaceIds: [data.workspaceId]
+	const locationIds: string[] = [];
+	/** The workspaces the history passes through, each listed once. */
+	const workspaceIds: string[] = [];
+	for (const locationData of locations) {
+		const location = await transaction.insert(app.locations, {
+			gardenId,
+			workspaceId: locationData.workspaceId,
+			x: locationData.coordinate.x,
+			y: locationData.coordinate.y,
+			date: locationData.date
+		});
+		locationIds.push(location.id);
+		if (!workspaceIds.includes(locationData.workspaceId)) {
+			workspaceIds.push(locationData.workspaceId);
+		}
+	}
+
+	return await transaction.insert(app.locationHistories, {
+		gardenId,
+		locationIds,
+		workspaceIds
 	});
 }
 
@@ -183,33 +216,24 @@ export class WorkspaceController {
 				}
 			}
 
-			transaction.update(this.ctx.app.geometries, geometry.id, {
-				...(data.name !== undefined ? { name: data.name } : {}),
-				...(data.type !== undefined ? { type: data.type } : {}),
-				...(data.date !== undefined ? { date: data.date } : {}),
-				...(data.scaleFactor !== undefined ? { scaleFactor: data.scaleFactor } : {}),
-				...(data.rotation !== undefined ? { rotation: data.rotation } : {}),
-				...(data.rectangleLength !== undefined
-					? { rectangleLength: data.rectangleLength }
-					: {}),
-				...(data.rectangleWidth !== undefined
-					? { rectangleWidth: data.rectangleWidth }
-					: {}),
-				...(data.polygonNumSides !== undefined
-					? { polygonNumSides: data.polygonNumSides }
-					: {}),
-				...(data.polygonRadius !== undefined
-					? { polygonRadius: data.polygonRadius }
-					: {}),
-				...(data.ellipseLength !== undefined
-					? { ellipseLength: data.ellipseLength }
-					: {}),
-				...(data.ellipseWidth !== undefined ? { ellipseWidth: data.ellipseWidth } : {}),
-				...(data.linesCoordinates !== undefined
-					? { linesCoordinateIds: coordinateIds }
-					: {}),
-				...(data.linesClosed !== undefined ? { linesClosed: data.linesClosed } : {})
-			});
+			const patch: RowPatch<AppBinding['geometries']> = {};
+			if (data.name !== undefined) patch.name = data.name;
+			if (data.type !== undefined) patch.type = data.type;
+			if (data.date !== undefined) patch.date = data.date;
+			if (data.scaleFactor !== undefined) patch.scaleFactor = data.scaleFactor;
+			if (data.rotation !== undefined) patch.rotation = data.rotation;
+			if (data.rectangleLength !== undefined)
+				patch.rectangleLength = data.rectangleLength;
+			if (data.rectangleWidth !== undefined) patch.rectangleWidth = data.rectangleWidth;
+			if (data.polygonNumSides !== undefined)
+				patch.polygonNumSides = data.polygonNumSides;
+			if (data.polygonRadius !== undefined) patch.polygonRadius = data.polygonRadius;
+			if (data.ellipseLength !== undefined) patch.ellipseLength = data.ellipseLength;
+			if (data.ellipseWidth !== undefined) patch.ellipseWidth = data.ellipseWidth;
+			if (data.linesCoordinates !== undefined) patch.linesCoordinateIds = coordinateIds;
+			if (data.linesClosed !== undefined) patch.linesClosed = data.linesClosed;
+
+			transaction.update(this.ctx.app.geometries, geometry.id, patch);
 		});
 	};
 
@@ -311,14 +335,16 @@ export class WorkspaceController {
 			return;
 		}
 
+		const patch: RowPatch<AppBinding['locations']> = {};
+		if (data.coordinate !== undefined) {
+			patch.x = data.coordinate.x;
+			patch.y = data.coordinate.y;
+		}
+		if (data.date !== undefined) patch.date = data.date;
+		if (data.workspaceId !== undefined) patch.workspaceId = data.workspaceId;
+
 		await this.ctx.db
-			.update(this.ctx.app.locations, id, {
-				...(data.coordinate !== undefined
-					? { x: data.coordinate.x, y: data.coordinate.y }
-					: {}),
-				...(data.date !== undefined ? { date: data.date } : {}),
-				...(data.workspaceId !== undefined ? { workspaceId: data.workspaceId } : {})
-			})
+			.update(this.ctx.app.locations, id, patch)
 			.wait({ tier: 'global' });
 	};
 
@@ -457,11 +483,15 @@ export class WorkspaceController {
 			}
 		}
 
+		const patch: RowPatch<AppBinding['workspaces']> = {};
+		if (data.name && newSlug) {
+			patch.name = data.name;
+			patch.slug = newSlug;
+		}
+		if (data.description !== undefined) patch.description = data.description;
+
 		await this.ctx.db
-			.update(this.ctx.app.workspaces, id, {
-				...(data.name && newSlug ? { name: data.name, slug: newSlug } : {}),
-				...(data.description !== undefined ? { description: data.description } : {})
-			})
+			.update(this.ctx.app.workspaces, id, patch)
 			.wait({ tier: 'global' });
 	};
 
@@ -489,7 +519,8 @@ export class WorkspaceController {
 				transaction
 			);
 			const locationHistory = await locationHistoryCreate(
-				data.location,
+				garden.id,
+				[data.location],
 				this.ctx.app,
 				transaction
 			);
@@ -518,12 +549,13 @@ export class WorkspaceController {
 			});
 		}
 
+		const patch: RowPatch<AppBinding['plantingAreas']> = {};
+		if (data.name !== undefined) patch.name = data.name;
+		if (data.description !== undefined) patch.description = data.description;
+		if (data.depth !== undefined) patch.depth = data.depth;
+
 		await this.ctx.db
-			.update(this.ctx.app.plantingAreas, id, {
-				...(data.name !== undefined ? { name: data.name } : {}),
-				...(data.description !== undefined ? { description: data.description } : {}),
-				...(data.depth !== undefined ? { depth: data.depth } : {})
-			})
+			.update(this.ctx.app.plantingAreas, id, patch)
 			.wait({ tier: 'global' });
 	};
 }

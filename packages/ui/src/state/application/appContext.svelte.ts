@@ -1,32 +1,56 @@
 import { getContext, setContext } from 'svelte';
 
-import { type ControllerContextParams, createCommands } from '@vdg-webapp/models';
+import {
+	type Commands,
+	type ControllerContextParams,
+	createCommands
+} from '@vdg-webapp/models';
 
-import { type ClientContextParams, createClientContext } from './client.svelte';
-import { createCultivarContext } from './cultivarContext.svelte';
-import { createEnvironmentContext } from './environmentContext.svelte';
-import { createGardenContext } from './gardenContext.svelte';
-import { createPlantingWindowsContext } from './plantingWindows.svelte';
-import { createPlantsContext } from './plantsContext.svelte';
-import { createTimelineContext } from './timelineContext.svelte';
-import { createSettingsContext } from './userSettings.svelte';
-import { createWorkspacesContext } from './workspacesContext.svelte';
+import {
+	type ClientContext,
+	type ClientContextParams,
+	createClientContext
+} from './client.svelte';
+import { type CultivarContext, createCultivarContext } from './cultivarContext.svelte';
+import {
+	type EnvironmentContext,
+	createEnvironmentContext
+} from './environmentContext.svelte';
+import { type GardenContext, createGardenContext } from './gardenContext.svelte';
+import {
+	type PlantingWindowsContext,
+	createPlantingWindowsContext
+} from './plantingWindows.svelte';
+import { type PlantsContext, createPlantsContext } from './plantsContext.svelte';
+import { type TimelineContext, createTimelineContext } from './timelineContext.svelte';
+import { type SettingsContext, createSettingsContext } from './userSettings.svelte';
+import {
+	type WorkspacesContext,
+	createWorkspacesContext
+} from './workspacesContext.svelte';
 
 const appContextKey = 'appContext';
 
 /**
  * Holds all relevant sub-context objects.
+ *
+ * Written out rather than inferred from `createAppContext`: the sub-contexts'
+ * inferred types reach into types the package does not re-export, and
+ * declaration emit silently substitutes whichever imported type is in scope
+ * for them, so consumers see the wrong types rather than an error.
  */
-/* 
 export type AppContext = {
-	controller: ControllerContext;
-	settings: SettingsContext
+	controller: Commands;
+	client: ClientContext;
+	settings: SettingsContext;
+	timeline: TimelineContext;
 	garden: GardenContext;
 	cultivars: CultivarContext;
+	environments: EnvironmentContext;
 	workspaces: WorkspacesContext;
 	plants: PlantsContext;
+	plantingWindows: PlantingWindowsContext;
 };
-*/
 
 /**
  * Controller class: singleton interface to the data layer.
@@ -37,7 +61,7 @@ export type AppContext = {
 export function createAppContext(
 	controllerParams: ControllerContextParams,
 	clientParams?: ClientContextParams
-) {
+): AppContext {
 	const controller = setContext('controller', createCommands(controllerParams));
 	const client = setContext('client', createClientContext(controller, clientParams));
 	const settings = setContext('settings', createSettingsContext());
@@ -81,8 +105,6 @@ export function createAppContext(
 		plantingWindows
 	};
 }
-export type AppContext = ReturnType<typeof createAppContext>;
-
 export function setAppContext(
 	controllerParams: ControllerContextParams,
 	clientParams?: ClientContextParams

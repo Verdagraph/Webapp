@@ -77,9 +77,8 @@
 		"zod": "^3.25.62"
 	},
 	"dependencies": {
-		"@triplit/client": "^1.0.43",
-		"@triplit/svelte": "^1.0.43",
 		"@vdg-webapp/models": "workspace:*",
+		"jazz-tools": "2.0.0-beta.6",
 		"melt": "^0.44.0"
 	}
 }

@@ -61,6 +61,9 @@ export const cultivarSchema = {
 			 * maintained alongside it: a policy cannot test array membership
 			 * (`adminIds contains session.user`) across a relation hop, so garden
 			 * membership has to be checkable from the cultivar row directly.
+			 *
+			 * TODO: drop this column and hop to the collection's garden once Jazz
+			 * supports `contains` inside an `exists` chain with `.hop()`.
 			 */
 			gardenId: s.uuid().optional(),
 

@@ -13,8 +13,5 @@ export type EnvironmentAttributesUpdateCommand = z.infer<
 	typeof EnvironmentAttributesUpdateCommandSchema
 >;
 
-/**
- * The attributes as stored. Attributes live in a JSON column, so the stored
- * shape is exactly the shape a command carries.
- */
+/** The attributes as stored, which is the shape a command carries. */
 export type EnvironmentAttributes = EnvironmentAttributesUpdateCommand;

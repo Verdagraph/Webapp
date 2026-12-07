@@ -463,12 +463,6 @@ importers:
 
   apps/web:
     dependencies:
-      '@triplit/client':
-        specifier: ^1.0.33
-        version: 1.0.50(typescript@5.9.3)(uuidv7@1.1.0)
-      '@triplit/svelte':
-        specifier: ^1.0.33
-        version: 1.0.50(svelte@5.34.0)(typescript@5.9.3)(uuidv7@1.1.0)
       '@vdg-webapp/models':
         specifier: workspace:*
         version: link:../../packages/models
@@ -478,6 +472,9 @@ importers:
       axios:
         specifier: ^1.8.2
         version: 1.13.2
+      jazz-tools:
+        specifier: 2.0.0-beta.6
+        version: 2.0.0-beta.6(svelte@5.34.0)(ws@8.18.0)
       melt:
         specifier: ^0.14.1
         version: 0.14.1(@floating-ui/dom@1.7.1)(svelte@5.34.0)
@@ -717,15 +714,12 @@ importers:
 
   packages/ui:
     dependencies:
-      '@triplit/client':
-        specifier: ^1.0.43
-        version: 1.0.50(typescript@5.9.3)(uuidv7@1.1.0)
-      '@triplit/svelte':
-        specifier: ^1.0.43
-        version: 1.0.50(svelte@5.34.0)(typescript@5.9.3)(uuidv7@1.1.0)
       '@vdg-webapp/models':
         specifier: workspace:*
         version: link:../models
+      jazz-tools:
+        specifier: 2.0.0-beta.6
+        version: 2.0.0-beta.6(svelte@5.34.0)(ws@8.18.0)
       melt:
         specifier: ^0.44.0
         version: 0.44.0(@floating-ui/dom@1.7.1)(svelte@5.34.0)

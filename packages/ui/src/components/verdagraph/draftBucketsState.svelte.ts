@@ -1,4 +1,4 @@
-import { useQuery } from '@triplit/svelte';
+import { QuerySubscription } from 'jazz-tools/svelte';
 
 import { type DraftBucket } from '@vdg-webapp/models';
 
@@ -24,17 +24,14 @@ export function createDraftBucketsState(
 	 * both the Add Plants tool's bucket switcher and the Layout/Calendar
 	 * ghost-visibility toggle.
 	 */
-	const openDraftBucketsQuery = $derived(
-		useQuery(
-			ctx.controller.triplit,
-			ctx.controller.triplit
-				.query('draftBuckets')
-				.Where('gardenId', '=', gardenId)
-				.Where('committed', '=', false)
-				.Include('creator')
-		)
+	const openDraftBucketsQuery = new QuerySubscription(() =>
+		gardenId
+			? ctx.controller.app.draftBuckets
+					.where({ gardenId, committed: false })
+					.include({ creator: true })
+			: undefined
 	);
-	const draftBucketsList = $derived(openDraftBucketsQuery.results ?? []);
+	const draftBucketsList = $derived(openDraftBucketsQuery.current ?? []);
 
 	/** The bucket the Add Plants tool is currently staging new stamps into. */
 	let activeDraftBucketId: string | null = $state(null);

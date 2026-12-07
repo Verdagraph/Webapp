@@ -1,55 +1,36 @@
-import { useQuery } from '@triplit/svelte';
+import { QuerySubscriptionOne, getJazzContext } from 'jazz-tools/svelte';
 
-import { type ControllerContext } from '@vdg-webapp/models';
+import { type ControllerContext, type Profile } from '@vdg-webapp/models';
 
 export type ClientContextParams = {
-	accountIdOverride?: string;
+	/**
+	 * Uses this profile instead of the session's own. The demo app runs on a
+	 * device account with no sign-in, so it names its seeded profile directly.
+	 */
+	profileIdOverride?: string;
 };
 
 /**
- * Holds context for the user client.
- * By default, uses the session ID set by Triplit's auth process.
- * Allows a static ID override for testing and demo app.
+ * Holds context for the signed-in user.
+ *
+ * A profile's row id is the caller's Jazz account id, which is the value a
+ * session reports as its user, so the profile is fetched by that id with no
+ * join. The credentials row is deliberately not read here: no client may read
+ * it, and nothing in the UI needs it.
  */
 export function createClientContext(
 	controller: ControllerContext,
 	params?: ClientContextParams
 ) {
-	const clientQuery = $derived(
-		useQuery(
-			controller.triplit,
-			controller.triplit.query('accounts').Id('$session.accountId').Include('profile')
-		)
-	);
-	const clientOverrideQuery = $derived(
-		params?.accountIdOverride
-			? useQuery(
-					controller.triplit,
-					controller.triplit
-						.query('accounts')
-						.Id(params.accountIdOverride)
-						.Include('profile')
-				)
-			: null
-	);
-	const account = $derived.by(() => {
-		if (clientOverrideQuery && clientOverrideQuery.results) {
-			return clientOverrideQuery.results[0];
-		}
-
-		if (clientQuery.results) {
-			return clientQuery.results[0];
-		}
-
-		return null;
+	const jazz = getJazzContext();
+	const profileQuery = new QuerySubscriptionOne(() => {
+		const profileId = params?.profileIdOverride ?? jazz.session?.user;
+		return profileId ? controller.app.profiles.where({ id: profileId }) : undefined;
 	});
 
 	return {
-		get account() {
-			return account;
-		},
-		get profile() {
-			return account?.profile;
+		get profile(): Profile | null {
+			return profileQuery.current ?? null;
 		}
 	};
 }

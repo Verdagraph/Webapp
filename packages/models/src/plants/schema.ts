@@ -1,7 +1,5 @@
 import { schema as s } from 'jazz-tools';
 
-import type { CultivarAttributes } from '../cultivars/attributes/index.js';
-import type { PlantObservation } from './observations.js';
 import { OriginEnumOptions } from './origin.js';
 
 export const plantSchema = {

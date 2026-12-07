@@ -13,5 +13,3 @@ import type { Profile as GeneratedProfile } from '../jazz.generated.js';
  */
 
 export type Profile = GeneratedProfile;
-/** Kept under its former name for consumers that import it. */
-export type UserProfile = GeneratedProfile;

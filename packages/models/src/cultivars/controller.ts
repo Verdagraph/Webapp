@@ -1,6 +1,11 @@
 import type { JsonValue } from 'jazz-tools';
 
-import { type ControllerContext } from '../controller.js';
+import {
+	type AppBinding,
+	type ControllerContext,
+	type RowPatch,
+	type TransactionScope
+} from '../controller.js';
 import { attributesToStored } from '../cultivars/attributes/index.js';
 import {
 	type CultivarCollectionCreateCommand,
@@ -19,11 +24,6 @@ const MAX_INHERITANCE_DEPTH = 16;
 
 /** The ownership a collection and its cultivars are scoped by. */
 type Ownership = { gardenId: string | null; userId: string | null };
-
-/** The scope a transaction callback receives. */
-type TransactionScope = Parameters<
-	Parameters<ControllerContext['db']['transaction']>[0]
->[0];
 
 export class CultivarController {
 	constructor(private ctx: ControllerContext) {}
@@ -323,16 +323,21 @@ export class CultivarController {
 			? await this.#resolveAncestorIds(data.parentId, id)
 			: [...collection.ancestorIds];
 
+		const patch: RowPatch<AppBinding['cultivarCollections']> = {};
+		if (data.name && newSlug) {
+			patch.name = data.name;
+			patch.slug = newSlug;
+		}
+		if (data.visibility !== undefined) patch.visibility = data.visibility;
+		if (data.description !== undefined) patch.description = data.description;
+		if (data.tags !== undefined) patch.tags = data.tags;
+		if (reparent) {
+			patch.parentId = data.parentId ?? null;
+			patch.ancestorIds = newAncestorIds;
+		}
+
 		await this.ctx.db.transaction(async (transaction) => {
-			transaction.update(this.ctx.app.cultivarCollections, id, {
-				...(data.name && newSlug ? { name: data.name, slug: newSlug } : {}),
-				...(data.visibility !== undefined ? { visibility: data.visibility } : {}),
-				...(data.description !== undefined ? { description: data.description } : {}),
-				...(data.tags !== undefined ? { tags: data.tags } : {}),
-				...(reparent
-					? { parentId: data.parentId ?? null, ancestorIds: newAncestorIds }
-					: {})
-			});
+			transaction.update(this.ctx.app.cultivarCollections, id, patch);
 
 			if (reparent) {
 				await this.#rewriteDescendantAncestors(transaction, id, newAncestorIds);
@@ -547,25 +552,21 @@ export class CultivarController {
 			await this.#requireValidCultivarParent(collection, data.parentId, id);
 		}
 
+		const patch: RowPatch<AppBinding['cultivars']> = {};
+		if (data.name !== undefined) patch.name = data.name;
+		if (data.names !== undefined) patch.names = data.names;
+		if (data.abbreviation !== undefined) patch.abbreviation = data.abbreviation;
+		if (data.scientificName !== undefined) patch.scientificName = data.scientificName;
+		if (data.description !== undefined) patch.description = data.description;
+		if (data.parentId !== undefined) patch.parentId = data.parentId;
+		if (data.category !== undefined) patch.category = data.category;
+		if (data.tags !== undefined) patch.tags = data.tags;
+		if (data.attributes) {
+			patch.attributes = attributesToStored(data.attributes) as JsonValue;
+		}
+
 		await this.ctx.db
-			.update(this.ctx.app.cultivars, id, {
-				...(data.name !== undefined ? { name: data.name } : {}),
-				...(data.names !== undefined ? { names: data.names } : {}),
-				...(data.abbreviation !== undefined ? { abbreviation: data.abbreviation } : {}),
-				...(data.scientificName !== undefined
-					? { scientificName: data.scientificName }
-					: {}),
-				...(data.description !== undefined ? { description: data.description } : {}),
-				...(data.parentId !== undefined ? { parentId: data.parentId } : {}),
-				...(data.category !== undefined ? { category: data.category } : {}),
-				...(data.tags !== undefined ? { tags: data.tags } : {}),
-				...(data.attributes
-					? {
-							attributes: attributesToStored(data.attributes) as JsonValue,
-							createdAt: new Date()
-						}
-					: {})
-			})
+			.update(this.ctx.app.cultivars, id, patch)
 			.wait({ tier: 'global' });
 	};
 

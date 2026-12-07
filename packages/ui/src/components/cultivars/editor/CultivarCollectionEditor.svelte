@@ -55,7 +55,7 @@
 		collections.filter(
 			(collection) =>
 				collection.id !== selectedCollection?.id &&
-				!collection.ancestorIds.has(selectedCollection?.id ?? '')
+				!collection.ancestorIds.includes(selectedCollection?.id ?? '')
 		)
 	);
 

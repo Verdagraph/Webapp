@@ -1,3 +1,5 @@
+import type { JsonValue } from 'jazz-tools';
+
 import type {
 	Cultivar as GeneratedCultivar,
 	CultivarCollection as GeneratedCultivarCollection
@@ -51,3 +53,10 @@ export type CultivarCollection = GeneratedCultivarCollection;
  * whatever the zod command schema validated on the way in.
  */
 export const asCultivar = (row: GeneratedCultivar): Cultivar => row as Cultivar;
+
+/**
+ * The same, for an attributes value on its own: a plant's cultivar overrides
+ * are a JSON column of the same shape, held outside a cultivar row.
+ */
+export const asCultivarAttributes = (stored: JsonValue): CultivarAttributes =>
+	stored as CultivarAttributes;

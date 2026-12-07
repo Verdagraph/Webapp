@@ -142,7 +142,7 @@ async function resolveCultivarId(
 	if (cultivar.parentId == null) return asCultivar(cultivar);
 
 	/** Gather cultivar and all parents in a list. */
-	let cultivars = [asCultivar(cultivar)];
+	const cultivars = [asCultivar(cultivar)];
 	let parentCultivarId: string | null = cultivar.parentId;
 	let parentCultivar: GeneratedCultivar | null = null;
 	for (let i = 0; i < MAX_CULTIVAR_INHERITANCE_DEPTH; i++) {

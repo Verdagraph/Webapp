@@ -1,7 +1,7 @@
 import { HttpClient as TriplitHttpClient, or } from '@triplit/client';
 import { InternalFailureException } from 'common/errors.js';
 
-import { type User, type UserAccount, type UserProfile } from '@vdg-webapp/models';
+import { type User, type Account, type Profile } from '@vdg-webapp/models';
 
 /** Database interface for the user objects. */
 export class UserRepository {
@@ -17,9 +17,9 @@ export class UserRepository {
 	 * @param id The ID of the account.
 	 * @returns The retrieved account, or null if none exists.
 	 */
-	getAccountById = async (id: string): Promise<UserAccount | null> => {
+	getAccountById = async (id: string): Promise<Account | null> => {
 		const user = await this.triplit.fetchById('accounts', id);
-		return (user as UserAccount) || null;
+		return (user as Account) || null;
 	};
 
 	/**
@@ -27,9 +27,9 @@ export class UserRepository {
 	 * @param id The ID of the profile.
 	 * @returns The retrieved profile, or null if none exists.
 	 */
-	getProfileByid = async (id: string): Promise<UserProfile | null> => {
+	getProfileByid = async (id: string): Promise<Profile | null> => {
 		const user = await this.triplit.fetchById('profiles', id);
-		return (user as UserProfile) || null;
+		return (user as Profile) || null;
 	};
 
 	/**
@@ -37,12 +37,12 @@ export class UserRepository {
 	 * @param email The email address.y
 	 * @returns The retrieved account, or null if none exists. The profile is included.
 	 */
-	getAccountByVerifiedEmail = async (email: string): Promise<UserAccount | null> => {
+	getAccountByVerifiedEmail = async (email: string): Promise<Account | null> => {
 		const user = await this.triplit.fetchOne({
 			collectionName: 'accounts',
 			where: [['verifiedEmail', '=', email]]
 		});
-		return (user as UserAccount) || null;
+		return (user as Account) || null;
 	};
 
 	/**
@@ -50,12 +50,12 @@ export class UserRepository {
 	 * @param email The email address.
 	 * @returns The retrieved account, or null if none exists.
 	 */
-	getAccountByUnverifiedEmail = async (email: string): Promise<UserAccount | null> => {
+	getAccountByUnverifiedEmail = async (email: string): Promise<Account | null> => {
 		const user = await this.triplit.fetchOne({
 			collectionName: 'accounts',
 			where: [['unverifiedEmail.address', '=', email]]
 		});
-		return (user as UserAccount) || null;
+		return (user as Account) || null;
 	};
 
 	/**
@@ -107,7 +107,7 @@ export class UserRepository {
 		verificationRequired: boolean
 	): Promise<User> => {
 		const profile = await this.triplit.insert('profiles', { username });
-		const partialAccount: Partial<UserAccount> = {
+		const partialAccount: Partial<Account> = {
 			profileId: profile.id,
 			passwordHash: passwordHash
 		};

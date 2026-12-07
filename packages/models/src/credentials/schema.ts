@@ -1,5 +1,12 @@
 import { schema as s } from 'jazz-tools';
 
+/**
+ * Hand-written credentials, kept only while the Fastify server still runs its
+ * own JWT auth. Better Auth owns every column here once it lands: its adapter
+ * generates its own Jazz tables (`user`, `session`, `account`, `verification`)
+ * with all client access denied, and this module is deleted rather than
+ * mapped onto them. Nothing new should be added here.
+ */
 export const credentialSchema = {
 	accounts: s.table(
 		{

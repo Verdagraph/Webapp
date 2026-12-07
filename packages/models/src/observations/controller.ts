@@ -1,4 +1,8 @@
-import { type ControllerContext } from '../controller.js';
+import {
+	type AppBinding,
+	type ControllerContext,
+	type RowPatch
+} from '../controller.js';
 import { AppError } from '../errors.js';
 import { type ObservationUpdateCommand } from '../observations/commands.js';
 
@@ -25,12 +29,13 @@ export class ObservationController {
 		 * Only the keys present are written: an absent key means no change. The
 		 * command carries `entityIds` as a set, which the column stores ordered.
 		 */
+		const patch: RowPatch<AppBinding['observations']> = {};
+		if (data.entityIds !== undefined) patch.entityIds = [...data.entityIds];
+		if (data.date !== undefined) patch.date = data.date;
+		if (data.data !== undefined) patch.data = data.data;
+
 		await this.ctx.db
-			.update(this.ctx.app.observations, data.id, {
-				...(data.entityIds !== undefined ? { entityIds: [...data.entityIds] } : {}),
-				...(data.date !== undefined ? { date: data.date } : {}),
-				...(data.data !== undefined ? { data: data.data } : {})
-			})
+			.update(this.ctx.app.observations, data.id, patch)
 			.wait({ tier: 'global' });
 	};
 
