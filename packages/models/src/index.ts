@@ -1,10 +1,7 @@
-import type { DBTransaction } from '@triplit/client';
-
-import { plantSchema } from './plants/index.js';
-import { roles } from './users/schema.js';
-
 /** Export common modules. */
 export * from './users/index.js';
+export * from './profiles/types.js';
+export * from './credentials/types.js';
 export * from './gardens/index.js';
 export * from './workspaces/index.js';
 export * from './observations/index.js';
@@ -17,19 +14,12 @@ export * from './time/index.js';
 export * from './utils.js';
 export * from './errors.js';
 export * from './controller.js';
-export * from './permissions.js';
+export * from './actionRoles.js';
 export * from './utils/index.js';
 
 /**
- * Export Triplit schemas.
- * Note that only plantSchema is exported because currently
- * schemas are included into eachother sequentially,
- * ie., workspaceSchema includes gardenSchema which includes userSchema.
- * This is required to maintain typing across the S.Collections()
+ * Export the generated row types and table bindings. The schema and its
+ * permissions are not exported: they are input to `jazz-tools generate`, and
+ * runtime code uses `app` and the generated permissions JSON instead.
  */
-export const schema = plantSchema;
-
-/** Export Triplit roles. */
-export { roles };
-
-export type TriplitTransaction = DBTransaction<typeof schema>;
+export { app } from './jazz.generated.js';

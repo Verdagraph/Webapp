@@ -12,7 +12,7 @@
 		"declaration": false,
 		"declarationMap": false
 	},
-	"include": ["src/jazz/**/*"],
+	"include": ["src/**/*"],
 	/** Clears the base config's exclude, which lists exactly these files. */
 	"exclude": []
 }

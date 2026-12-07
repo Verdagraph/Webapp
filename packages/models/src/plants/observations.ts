@@ -1,4 +1,4 @@
-import type { Observation } from '../observations/schema.js';
+import type { Observation } from '../observations/types.js';
 
 /**
  * Used to record the date at which a seed was planted.

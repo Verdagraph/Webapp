@@ -8,15 +8,17 @@
 	},
 	"include": ["src/**/*"],
 	/**
-	 * The Jazz schema-authoring modules are built by tsconfig.jazz.json instead,
-	 * without declarations. jazz.generated.ts stays in this build: its types are
-	 * the ones consumers import.
+	 * The schema-authoring modules are built by tsconfig.jazz.json instead,
+	 * without declarations: their inferred types reach into jazz-tools
+	 * submodules that declaration emit cannot name. They are input to
+	 * `jazz-tools generate`, and consumers take their types from the generated
+	 * bindings and each domain's types.ts instead.
 	 */
 	"exclude": [
-		"src/jazz/schema.ts",
-		"src/jazz/verify.ts",
-		"src/jazz/shared/**/*",
-		"src/jazz/*/schema.ts",
-		"src/jazz/*/permissions.ts"
+		"src/schema.ts",
+		"src/verify.ts",
+		"src/shared/**/*",
+		"src/*/schema.ts",
+		"src/*/permissions.ts"
 	]
 }

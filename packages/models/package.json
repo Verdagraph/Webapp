@@ -7,16 +7,13 @@
 		"./defaults": "./dist/cultivars/defaults/index.js"
 	},
 	"scripts": {
-		"dev": "TRIPLIT_JWT_SECRET=secret npx triplit dev --seed=triplit/seeds/seed.ts",
 		"build": "tsc",
-		"seed": "triplit seed",
-		"jazz:generate": "jazz-tools generate --schema-dir src/jazz",
-		"jazz:verify": "tsc -p tsconfig.jazz.json && node dist/jazz/verify.js",
+		"jazz:generate": "jazz-tools generate --schema-dir src",
+		"jazz:verify": "tsc -p tsconfig.jazz.json && node dist/verify.js",
 		"lint": "eslint . --fix"
 	},
 	"devDependencies": {
 		"@internationalized/date": "^3.7.0",
-		"@triplit/cli": "^1.0.42",
 		"@types/eslint": "^8.56.12",
 		"@types/node": "^20.17.24",
 		"@vdg-webapp/eslint-config": "workspace:*",
@@ -32,7 +29,6 @@
 		"zod": "^3.24.2"
 	},
 	"dependencies": {
-		"@triplit/client": "^1.0.33",
 		"jazz-tools": "2.0.0-beta.6"
 	}
 }

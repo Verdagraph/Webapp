@@ -37,7 +37,7 @@ import { WorkspaceController } from './workspaces/controller.js';
 /** The generated permissions file, read from source (tsc does not copy JSON). */
 function loadPermissions(): Record<string, unknown> {
 	const candidates = [
-		new URL('../../src/jazz/jazz.permissions.json', import.meta.url),
+		new URL('../src/jazz.permissions.json', import.meta.url),
 		new URL('./jazz.permissions.json', import.meta.url)
 	];
 	for (const candidate of candidates) {
@@ -372,7 +372,8 @@ async function main() {
 		collectionId: gardenCollection.id,
 		gardenId: hiddenGarden.id,
 		name: 'Tomato',
-		abbreviation: 'TOM'
+		abbreviation: 'TOM',
+		createdAt: new Date()
 	}).value;
 
 	/** Reads resolve cultivar to collection to garden. */
@@ -404,7 +405,8 @@ async function main() {
 					collectionId: gardenCollection.id,
 					gardenId: hiddenGarden.id,
 					name: 'Carrot',
-					abbreviation: 'CAR'
+					abbreviation: 'CAR',
+					createdAt: new Date()
 				})
 				.wait({ tier: 'global' })
 	);
@@ -416,7 +418,8 @@ async function main() {
 					collectionId: gardenCollection.id,
 					gardenId: hiddenGarden.id,
 					name: 'Sneaky',
-					abbreviation: 'SNK'
+					abbreviation: 'SNK',
+					createdAt: new Date()
 				})
 				.wait({ tier: 'global' })
 	);
@@ -425,7 +428,8 @@ async function main() {
 			.insert(app.cultivars, {
 				collectionId: daveCollection.id,
 				name: 'Basil',
-				abbreviation: 'BAS'
+				abbreviation: 'BAS',
+				createdAt: new Date()
 			})
 			.wait({ tier: 'global' })
 	);
@@ -435,7 +439,8 @@ async function main() {
 				collectionId: gardenCollection.id,
 				gardenId: hiddenGarden.id,
 				name: 'Forged',
-				abbreviation: 'FRG'
+				abbreviation: 'FRG',
+				createdAt: new Date()
 			})
 			.wait({ tier: 'global' })
 	);

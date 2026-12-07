@@ -12,8 +12,8 @@ type MembershipRow = s.Row<AppSchema, 'gardenMemberships'>;
  * would be a cycle, since the root schema composes these builders).
  *
  * A missing operation is denied, so an omitted rule is deliberate. Gardens
- * have no `delete` rule because the Triplit schema had none either: gardens
- * are deactivated through `isActive`, not deleted by a client.
+ * have no `delete` rule: they are deactivated through `isActive`, never
+ * deleted by a client.
  */
 
 /** Garden policies. */

@@ -1,4 +1,4 @@
-import type { Geometry } from './schema.js';
+import type { Geometry } from './types.js';
 
 /**
  * Checks whether two dates are on the same day or not.

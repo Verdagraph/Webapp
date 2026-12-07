@@ -1,4 +1,4 @@
-export * from './schema.js';
+export * from './types.js';
 export * from './commands.js';
 export * from './controller.js';
 export * from './generation/index.js';

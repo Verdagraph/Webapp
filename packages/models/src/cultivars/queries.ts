@@ -1,8 +1,9 @@
 import { type ControllerContext } from '../controller.js';
 import { AppError } from '../errors.js';
-import { type Cultivar, type CultivarCollection } from '../index.js';
+import type { Cultivar as GeneratedCultivar } from '../jazz.generated.js';
 import { cultivarMatchesName } from './names.js';
 import { mergeCultivarChain } from './resolve.js';
+import { type Cultivar, type CultivarCollection, asCultivar } from './types.js';
 
 const MAX_CULTIVAR_COLLECTION_INHERITANCE_DEPTH = 16;
 const MAX_CULTIVAR_INHERITANCE_DEPTH = 16;
@@ -26,8 +27,8 @@ export async function resolveCultivarCollections(
 	ctx: ControllerContext
 ): Promise<CultivarCollectionInheritanceStructure[]> {
 	/** Get all cultivar collections in the garden. */
-	const gardenCollections = await ctx.triplit.fetch(
-		ctx.triplit.query('cultivarCollections').Where(['gardenId', '=', gardenId])
+	const gardenCollections = await ctx.db.all(
+		ctx.app.cultivarCollections.where({ gardenId: gardenId })
 	);
 	if (gardenCollections.length == 0) {
 		return [];
@@ -43,9 +44,8 @@ export async function resolveCultivarCollections(
 			if (!currentBranch.collection.parentId) {
 				break;
 			}
-			const parentCollection = await ctx.triplit.fetchById(
-				'cultivarCollections',
-				currentBranch.collection.parentId
+			const parentCollection = await ctx.db.one(
+				ctx.app.cultivarCollections.where({ id: currentBranch.collection.parentId })
 			);
 			if (!parentCollection) {
 				break;
@@ -94,11 +94,8 @@ export async function resolveCultivarName(
 
 		while (currentBranch) {
 			/** Names match loosely, and other names are a set, so compare in code. */
-			const collectionCultivars = await ctx.triplit.fetch(
-				ctx.triplit
-					.query('cultivars')
-					.Where('collectionId', '=', currentBranch.collection.id)
-					.Select(['id', 'name', 'names', 'createdAt'])
+			const collectionCultivars = await ctx.db.all(
+				ctx.app.cultivars.where({ collectionId: currentBranch.collection.id })
 			);
 			const matchedCultivars = collectionCultivars.filter((cultivar) =>
 				cultivarMatchesName(cultivar, cultivarName)
@@ -135,23 +132,25 @@ async function resolveCultivarId(
 	ctx: ControllerContext
 ): Promise<Cultivar | null> {
 	/** Retrieve base cultivar. */
-	const cultivar = await ctx.triplit.fetchById('cultivars', cultivarId);
+	const cultivar = await ctx.db.one(ctx.app.cultivars.where({ id: cultivarId }));
 	if (cultivar == null) {
 		throw new AppError('Failed to fetch cultivar - invalid ID.', {
 			nonFormErrors: ['Failed to fetch cultivar.']
 		});
 	}
 
-	if (cultivar.parentId == null) return cultivar;
+	if (cultivar.parentId == null) return asCultivar(cultivar);
 
 	/** Gather cultivar and all parents in a list. */
-	let cultivars = [cultivar];
+	let cultivars = [asCultivar(cultivar)];
 	let parentCultivarId: string | null = cultivar.parentId;
-	let parentCultivar: Cultivar | null = null;
+	let parentCultivar: GeneratedCultivar | null = null;
 	for (let i = 0; i < MAX_CULTIVAR_INHERITANCE_DEPTH; i++) {
-		parentCultivar = await ctx.triplit.fetchById('cultivars', parentCultivarId);
+		parentCultivar = await ctx.db.one(
+			ctx.app.cultivars.where({ id: parentCultivarId })
+		);
 		if (parentCultivar) {
-			cultivars.push(parentCultivar);
+			cultivars.push(asCultivar(parentCultivar));
 
 			if (parentCultivar.parentId) {
 				parentCultivarId = parentCultivar.parentId;
@@ -217,11 +216,8 @@ export async function getAllCultivarNames(
 	}
 
 	/** Collect all names. */
-	const cultivars = await ctx.triplit.fetch(
-		ctx.triplit
-			.query('cultivars')
-			.Where('collectionId', 'in', collectionIds)
-			.Select(['name'])
+	const cultivars = await ctx.db.all(
+		ctx.app.cultivars.where({ collectionId: { in: [...collectionIds] } })
 	);
 	const names = new Set<string>(cultivars.map((cultivar) => cultivar.name));
 

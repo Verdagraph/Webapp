@@ -1,6 +1,6 @@
-import type { Geometry, Location } from '../workspaces/schema.js';
+import type { Geometry, Location } from '../workspaces/types.js';
 import { historySelect } from '../workspaces/utils.js';
-import type { Lifespan, Plant } from './schema.js';
+import type { Lifespan, Plant } from './types.js';
 
 export type LifespanSource = 'recorded' | 'expected';
 

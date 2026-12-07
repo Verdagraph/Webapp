@@ -1,4 +1,4 @@
-import { schema as s } from 'jazz-tools';
+import type { Profile as GeneratedProfile } from '../jazz.generated.js';
 
 /**
  * Public profile data, world-readable, written only by the backend.
@@ -9,12 +9,9 @@ import { schema as s } from 'jazz-tools';
  * check is `adminIds contains session.user` with no join. Any other keying
  * would make every garden policy a two-hop lookup.
  *
- * Credentials live nowhere near here: once Better Auth owns them they are in
- * its own `better_auth_*` tables, which no client may read.
+ * Credentials live nowhere near here, in a table no client may read.
  */
-export const profileSchema = {
-	profiles: s.table({
-		/** Unique, searchable handle, used when inviting someone to a garden. */
-		username: s.string()
-	})
-};
+
+export type Profile = GeneratedProfile;
+/** Kept under its former name for consumers that import it. */
+export type UserProfile = GeneratedProfile;

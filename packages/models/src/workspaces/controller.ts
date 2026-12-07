@@ -1,50 +1,64 @@
-import { type ControllerContext } from '../controller.js';
+import { type AppBinding, type ControllerContext } from '../controller.js';
 import { AppError } from '../errors.js';
 import {
 	type Geometry,
+	type GeometryHistory,
+	type Location,
+	type LocationHistory,
+	type Workspace
+} from '../jazz.generated.js';
+import { slugify } from '../utils/index.js';
+import {
 	type GeometryCreateCommand,
 	type GeometryHistoryUpdateCommand,
 	type GeometryUpdateCommand,
 	type LocationCreateCommand,
-	type LocationHistory,
 	type LocationHistoryUpdateCommand,
 	type LocationUpdateCommand,
 	type PlantingAreaCreateCommand,
 	type PlantingAreaUpdateCommand,
-	type TriplitTransaction,
-	type Workspace,
 	type WorkspaceCreateCommand,
-	type WorkspaceUpdateCommand,
-	historySelectDay
-} from '../index.js';
-import { slugify } from '../utils/index.js';
+	type WorkspaceUpdateCommand
+} from '../workspaces/commands.js';
+import { historySelectDay } from '../workspaces/utils.js';
 
 /**
- * Insert a geometry into the database.
- * @param gardenId The ID of the garden.
+ * The scope a transaction callback receives. Distinct from the db itself: its
+ * `insert` returns the row directly where the db's returns a write handle, and
+ * its writes settle with the transaction rather than individually.
+ */
+type TransactionScope = Parameters<
+	Parameters<ControllerContext['db']['transaction']>[0]
+>[0];
+
+/**
+ * Inserts a geometry, along with the coordinates a LINES geometry needs.
+ * @param gardenId The garden the geometry belongs to.
  * @param data The geometry create command.
- * @param transaction The database transaction.
+ * @param app The table bindings.
+ * @param writer The db or transaction to write through.
  * @returns The geometry after insertion.
  */
 export async function geometryCreate(
 	gardenId: string,
 	data: GeometryCreateCommand,
-	transaction: TriplitTransaction
-): Promise<Omit<Geometry, 'linesCoordinates'>> {
-	const coordinateIds: string[] = [];
+	app: AppBinding,
+	writer: TransactionScope
+): Promise<Geometry> {
+	const linesCoordinateIds: string[] = [];
 	if (data.linesCoordinates && data.type === 'LINES') {
 		for (const point of data.linesCoordinates) {
-			const coordinate = await transaction.insert('coordinates', {
-				gardenId: gardenId,
+			const coordinate = await writer.insert(app.coordinates, {
+				gardenId,
 				x: point.x,
 				y: point.y
 			});
-			coordinateIds.push(coordinate.id);
+			linesCoordinateIds.push(coordinate.id);
 		}
 	}
 
-	const geometry: Omit<Geometry, 'id' | 'linesCoordinates'> = {
-		gardenId: gardenId,
+	return await writer.insert(app.geometries, {
+		gardenId,
 		name: data.name,
 		type: data.type,
 		date: data.date,
@@ -56,34 +70,34 @@ export async function geometryCreate(
 		polygonRadius: data.polygonRadius,
 		ellipseLength: data.ellipseLength,
 		ellipseWidth: data.ellipseWidth,
-		linesCoordinateIds: new Set(coordinateIds),
+		linesCoordinateIds,
 		linesClosed: data.linesClosed
-	};
-
-	return await transaction.insert('geometries', geometry);
+	});
 }
 
 /**
- * Insert a new location history into the database.
+ * Inserts a location history seeded with one location.
  * @param data The location create command.
- * @param transaction The database transaction.
+ * @param app The table bindings.
+ * @param writer The db or transaction to write through.
  * @returns The location history after insertion.
  */
 export async function locationHistoryCreate(
 	data: LocationCreateCommand,
-	transaction: TriplitTransaction
-): Promise<Omit<LocationHistory, 'locations'>> {
-	const location = await transaction.insert('locations', {
+	app: AppBinding,
+	writer: TransactionScope
+): Promise<LocationHistory> {
+	const location = await writer.insert(app.locations, {
 		gardenId: data.gardenId,
 		workspaceId: data.workspaceId,
 		x: data.coordinate.x,
 		y: data.coordinate.y,
 		date: data.date
 	});
-	return await transaction.insert('locationHistories', {
+	return await writer.insert(app.locationHistories, {
 		gardenId: data.gardenId,
-		locationIds: new Set([location.id]),
-		workspaceIds: new Set([data.workspaceId])
+		locationIds: [location.id],
+		workspaceIds: [data.workspaceId]
 	});
 }
 
@@ -91,16 +105,37 @@ export class WorkspaceController {
 	constructor(private ctx: ControllerContext) {}
 
 	/**
-	 * Given a geometry partial object, which is a geometry object
-	 * where all values (including those of the nested attribute objects)
-	 * are optional, add these updated to Triplit.
+	 * Resolves a geometry history's geometries in date order. The ids are held
+	 * in an array column rather than a relation, so they are fetched by id
+	 * rather than included.
+	 */
+	#geometriesOf = async (history: GeometryHistory): Promise<Geometry[]> => {
+		if (history.geometryIds.length === 0) return [];
+		return await this.ctx.db.all(
+			this.ctx.app.geometries
+				.where({ id: { in: [...history.geometryIds] } })
+				.orderBy('date')
+		);
+	};
+
+	/** The same for a location history's locations. */
+	#locationsOf = async (history: LocationHistory): Promise<Location[]> => {
+		if (history.locationIds.length === 0) return [];
+		return await this.ctx.db.all(
+			this.ctx.app.locations
+				.where({ id: { in: [...history.locationIds] } })
+				.orderBy('date')
+		);
+	};
+
+	/**
+	 * Applies a partial geometry update, where every value including those of
+	 * the nested attribute objects is optional.
 	 * @param id The ID of the geometry to update.
 	 * @param data The attributes to update.
 	 */
-	geometryUpdate = async (id: string, data: GeometryUpdateCommand) => {
-		const geometry = await this.ctx.triplit.fetchOne(
-			this.ctx.triplit.query('geometries').Id(id)
-		);
+	geometryUpdate = async (id: string, data: GeometryUpdateCommand): Promise<void> => {
+		const geometry = await this.ctx.db.one(this.ctx.app.geometries.where({ id }));
 		if (!geometry) {
 			throw new AppError('Geometry does not exist.', {
 				nonFormErrors: ['Failed to update object geometry.']
@@ -108,110 +143,80 @@ export class WorkspaceController {
 		}
 
 		if (data.delete) {
-			await this.ctx.triplit.delete('geometries', id);
+			await this.ctx.db.delete(this.ctx.app.geometries, id).wait({ tier: 'global' });
 			return;
 		}
 
-		await this.ctx.triplit.transact(async (transaction) => {
+		await this.ctx.db.transaction(async (transaction) => {
 			/**
-			 * The lines geometry update is a little trickier to handle
-			 * because the points are connected via a relation.
-			 * The new geometry may have the same number of points,
-			 * or it may have more or less.
-			 * The approach taken is to calculate the difference in the number
-			 * of coordinates between the new list and the old, delete any
-			 * coordinates that are unused, modify the rest, then add any
-			 * new coordinates that need to be added.
+			 * A LINES geometry's points are separate rows, and the new list may be
+			 * shorter or longer than the old. Existing rows are updated in place,
+			 * surplus ones deleted and missing ones added, so coordinate rows are
+			 * reused rather than churned on every edit.
 			 */
-			let existingCoordinateIds = [...geometry.linesCoordinateIds];
+			let coordinateIds = [...geometry.linesCoordinateIds];
 			if (data.linesCoordinates) {
-				const newCoordinatesCount = data.linesCoordinates.length;
+				const newCount = data.linesCoordinates.length;
 
-				/** Update existing coordinates. */
-				const minLength = Math.min(existingCoordinateIds.length, newCoordinatesCount);
-				for (let i = 0; i < minLength; i++) {
-					const coordinateId = existingCoordinateIds[i];
-					await transaction.update('coordinates', coordinateId, (coordinate) => {
-						if (data.linesCoordinates) {
-							coordinate.x = data.linesCoordinates[i].x;
-							coordinate.y = data.linesCoordinates[i].y;
-						}
+				const reusedCount = Math.min(coordinateIds.length, newCount);
+				for (let index = 0; index < reusedCount; index++) {
+					transaction.update(this.ctx.app.coordinates, coordinateIds[index], {
+						x: data.linesCoordinates[index].x,
+						y: data.linesCoordinates[index].y
 					});
 				}
 
-				/** Delete excess coordinates if new list is shorter. */
-				if (existingCoordinateIds.length > newCoordinatesCount) {
-					const coordinatesToDelete = existingCoordinateIds.slice(newCoordinatesCount);
-					for (const coordinateId of coordinatesToDelete) {
-						await transaction.delete('coordinates', coordinateId);
+				if (coordinateIds.length > newCount) {
+					for (const surplusId of coordinateIds.slice(newCount)) {
+						transaction.delete(this.ctx.app.coordinates, surplusId);
 					}
-					existingCoordinateIds = existingCoordinateIds.slice(0, newCoordinatesCount);
+					coordinateIds = coordinateIds.slice(0, newCount);
 				}
 
-				/** Add new coordinates if new list is longer. */
-				if (newCoordinatesCount > existingCoordinateIds.length) {
-					const newPoints = data.linesCoordinates.slice(existingCoordinateIds.length);
-					for (const point of newPoints) {
-						const coordinate = await transaction.insert('coordinates', {
-							gardenId: geometry.gardenId,
-							x: point.x,
-							y: point.y
-						});
-						existingCoordinateIds.push(coordinate.id);
-					}
+				for (const point of data.linesCoordinates.slice(coordinateIds.length)) {
+					const coordinate = await transaction.insert(this.ctx.app.coordinates, {
+						gardenId: geometry.gardenId,
+						x: point.x,
+						y: point.y
+					});
+					coordinateIds.push(coordinate.id);
 				}
 			}
 
-			await transaction.update('geometries', geometry.id, (geometry) => {
-				if (data.name) {
-					geometry.name = data.name;
-				}
-				if (data.type) {
-					geometry.type = data.type;
-				}
-				if (data.date) {
-					geometry.date = data.date;
-				}
-				if (data.scaleFactor) {
-					geometry.scaleFactor = data.scaleFactor;
-				}
-				if (data.rotation) {
-					geometry.rotation = data.rotation;
-				}
-				if (data.rectangleLength) {
-					geometry.rectangleLength = data.rectangleLength;
-				}
-				if (data.rectangleWidth) {
-					geometry.rectangleWidth = data.rectangleWidth;
-				}
-				if (data.polygonNumSides) {
-					geometry.polygonNumSides = data.polygonNumSides;
-				}
-				if (data.polygonRadius) {
-					geometry.polygonRadius = data.polygonRadius;
-				}
-				if (data.ellipseLength) {
-					geometry.ellipseLength = data.ellipseLength;
-				}
-				if (data.ellipseWidth) {
-					geometry.ellipseWidth = data.ellipseWidth;
-				}
-				if (data.linesCoordinates) {
-					geometry.linesCoordinateIds = new Set(existingCoordinateIds);
-				}
-				if (data.linesClosed) {
-					geometry.linesClosed = data.linesClosed;
-				}
+			transaction.update(this.ctx.app.geometries, geometry.id, {
+				...(data.name !== undefined ? { name: data.name } : {}),
+				...(data.type !== undefined ? { type: data.type } : {}),
+				...(data.date !== undefined ? { date: data.date } : {}),
+				...(data.scaleFactor !== undefined ? { scaleFactor: data.scaleFactor } : {}),
+				...(data.rotation !== undefined ? { rotation: data.rotation } : {}),
+				...(data.rectangleLength !== undefined
+					? { rectangleLength: data.rectangleLength }
+					: {}),
+				...(data.rectangleWidth !== undefined
+					? { rectangleWidth: data.rectangleWidth }
+					: {}),
+				...(data.polygonNumSides !== undefined
+					? { polygonNumSides: data.polygonNumSides }
+					: {}),
+				...(data.polygonRadius !== undefined
+					? { polygonRadius: data.polygonRadius }
+					: {}),
+				...(data.ellipseLength !== undefined
+					? { ellipseLength: data.ellipseLength }
+					: {}),
+				...(data.ellipseWidth !== undefined ? { ellipseWidth: data.ellipseWidth } : {}),
+				...(data.linesCoordinates !== undefined
+					? { linesCoordinateIds: coordinateIds }
+					: {}),
+				...(data.linesClosed !== undefined ? { linesClosed: data.linesClosed } : {})
 			});
 		});
 	};
 
-	geometryHistoryExtend = async (id: string, date: Date) => {
-		const geometryHistory = await this.ctx.triplit.fetchOne(
-			this.ctx.triplit
-				.query('geometryHistories')
-				.Id(id)
-				.Include('geometries', (rel) => rel('geometries').Include('linesCoordinates'))
+	/** Appends a copy of the latest geometry at a later date. */
+	geometryHistoryExtend = async (id: string, date: Date): Promise<void> => {
+		const geometryHistory = await this.ctx.db.one(
+			this.ctx.app.geometryHistories.where({ id })
 		);
 		if (!geometryHistory) {
 			throw new AppError('Geometry history does not exist.', {
@@ -219,24 +224,46 @@ export class WorkspaceController {
 			});
 		}
 
-		const latestGeometry =
-			geometryHistory.geometries[geometryHistory.geometries.length - 1];
-		const nextGeometry: GeometryCreateCommand = { ...latestGeometry, date };
-		await this.ctx.triplit.transact(async (transaction) => {
-			await geometryCreate(geometryHistory.gardenId, nextGeometry, transaction);
+		const geometries = await this.#geometriesOf(geometryHistory);
+		const latestGeometry = geometries[geometries.length - 1];
+		if (!latestGeometry) {
+			throw new AppError('Geometry history is empty.', {
+				nonFormErrors: ['Failed to update object geometry.']
+			});
+		}
+
+		const linesCoordinates = await this.ctx.db.all(
+			this.ctx.app.coordinates.where({
+				id: { in: [...latestGeometry.linesCoordinateIds] }
+			})
+		);
+		const nextGeometry: GeometryCreateCommand = {
+			...latestGeometry,
+			linesCoordinates,
+			date
+		};
+
+		await this.ctx.db.transaction(async (transaction) => {
+			const geometry = await geometryCreate(
+				geometryHistory.gardenId,
+				nextGeometry,
+				this.ctx.app,
+				transaction
+			);
+			transaction.update(this.ctx.app.geometryHistories, geometryHistory.id, {
+				geometryIds: [...geometryHistory.geometryIds, geometry.id]
+			});
 		});
 	};
 
 	/**
-	 * Updates a geometry history with a new geometry.
-	 * If a geometry already exists in this location history
-	 * at the same day at the given date, that geometry is updated.
-	 * If not, a new geometry is created.
+	 * Updates a geometry history with a new geometry. A geometry already present
+	 * on the same day as the given date is updated; otherwise one is created.
 	 * @param data The history update command.
 	 */
-	geometryHistoryUpdate = async (data: GeometryHistoryUpdateCommand) => {
-		const geometryHistory = await this.ctx.triplit.fetchOne(
-			this.ctx.triplit.query('geometryHistories').Id(data.id).Include('geometries')
+	geometryHistoryUpdate = async (data: GeometryHistoryUpdateCommand): Promise<void> => {
+		const geometryHistory = await this.ctx.db.one(
+			this.ctx.app.geometryHistories.where({ id: data.id })
 		);
 		if (!geometryHistory) {
 			throw new AppError('Geometry history does not exist.', {
@@ -244,28 +271,26 @@ export class WorkspaceController {
 			});
 		}
 
-		/** If a geometry already exists at the given day, update it. */
-		const existingGeometry = historySelectDay(geometryHistory.geometries, data.date);
+		const existingGeometry = historySelectDay(
+			await this.#geometriesOf(geometryHistory),
+			data.date
+		);
 		if (existingGeometry) {
 			await this.geometryUpdate(existingGeometry.id, data.geometry);
-
-			/** If no geometry exists, create a new one. */
-		} else {
-			await this.ctx.triplit.transact(async (transaction) => {
-				const geometry = await geometryCreate(
-					geometryHistory.gardenId,
-					data.geometry,
-					transaction
-				);
-				await transaction.update(
-					'geometryHistories',
-					geometryHistory.id,
-					(geometryHistory) => {
-						geometryHistory.geometryIds.add(geometry.id);
-					}
-				);
-			});
+			return;
 		}
+
+		await this.ctx.db.transaction(async (transaction) => {
+			const geometry = await geometryCreate(
+				geometryHistory.gardenId,
+				data.geometry,
+				this.ctx.app,
+				transaction
+			);
+			transaction.update(this.ctx.app.geometryHistories, geometryHistory.id, {
+				geometryIds: [...geometryHistory.geometryIds, geometry.id]
+			});
+		});
 	};
 
 	/**
@@ -273,10 +298,8 @@ export class WorkspaceController {
 	 * @param id The ID of the location.
 	 * @param data The location update command.
 	 */
-	locationUpdate = async (id: string, data: LocationUpdateCommand) => {
-		const location = await this.ctx.triplit.fetchOne(
-			this.ctx.triplit.query('locations').Id(id)
-		);
+	locationUpdate = async (id: string, data: LocationUpdateCommand): Promise<void> => {
+		const location = await this.ctx.db.one(this.ctx.app.locations.where({ id }));
 		if (!location) {
 			throw new AppError('Location does not exist.', {
 				nonFormErrors: ['Failed to update object location.']
@@ -284,33 +307,29 @@ export class WorkspaceController {
 		}
 
 		if (data.delete) {
-			await this.ctx.triplit.delete('locations', id);
+			await this.ctx.db.delete(this.ctx.app.locations, id).wait({ tier: 'global' });
 			return;
 		}
-		await this.ctx.triplit.update('locations', id, (location) => {
-			if (data.coordinate) {
-				location.x = data.coordinate.x;
-				location.y = data.coordinate.y;
-			}
-			if (data.date) {
-				location.date = data.date;
-			}
-			if (data.workspaceId) {
-				location.workspaceId = data.workspaceId;
-			}
-		});
+
+		await this.ctx.db
+			.update(this.ctx.app.locations, id, {
+				...(data.coordinate !== undefined
+					? { x: data.coordinate.x, y: data.coordinate.y }
+					: {}),
+				...(data.date !== undefined ? { date: data.date } : {}),
+				...(data.workspaceId !== undefined ? { workspaceId: data.workspaceId } : {})
+			})
+			.wait({ tier: 'global' });
 	};
 
 	/**
-	 * Updates a location history with a new position.
-	 * If a position already exists in this location history
-	 * at the same day at the given date, that location is updated.
-	 * If not, a new location is created.
+	 * Updates a location history with a new position. A location already present
+	 * on the same day as the given date is moved; otherwise one is created.
 	 * @param data The history update command.
 	 */
-	locationHistoryUpdate = async (data: LocationHistoryUpdateCommand) => {
-		const locationHistory = await this.ctx.triplit.fetchOne(
-			this.ctx.triplit.query('locationHistories').Id(data.id).Include('locations')
+	locationHistoryUpdate = async (data: LocationHistoryUpdateCommand): Promise<void> => {
+		const locationHistory = await this.ctx.db.one(
+			this.ctx.app.locationHistories.where({ id: data.id })
 		);
 		if (!locationHistory) {
 			throw new AppError('Location history does not exist.', {
@@ -318,46 +337,41 @@ export class WorkspaceController {
 			});
 		}
 
-		/** If a location already exists at the given day, update it. */
-		const existingLocation = historySelectDay(locationHistory.locations, data.date);
+		const existingLocation = historySelectDay(
+			await this.#locationsOf(locationHistory),
+			data.date
+		);
 		if (existingLocation) {
-			await this.ctx.triplit.update('locations', existingLocation.id, (location) => {
-				location.x = data.coordinate.x;
-				location.y = data.coordinate.y;
-			});
-
-			/** If no location exists, create a new one. */
-		} else {
-			await this.ctx.triplit.transact(async (transaction) => {
-				const location = await transaction.insert('locations', {
-					gardenId: locationHistory.gardenId,
-					workspaceId: data.workspaceId,
+			await this.ctx.db
+				.update(this.ctx.app.locations, existingLocation.id, {
 					x: data.coordinate.x,
-					y: data.coordinate.y,
-					date: data.date
-				});
-				await transaction.update(
-					'locationHistories',
-					locationHistory.id,
-					(locationHistory) => {
-						locationHistory.locationIds.add(location.id);
-						if (!locationHistory.workspaceIds.has(data.workspaceId)) {
-							locationHistory.workspaceIds.add(data.workspaceId);
-						}
-					}
-				);
-			});
+					y: data.coordinate.y
+				})
+				.wait({ tier: 'global' });
+			return;
 		}
+
+		await this.ctx.db.transaction(async (transaction) => {
+			const location = await transaction.insert(this.ctx.app.locations, {
+				gardenId: locationHistory.gardenId,
+				workspaceId: data.workspaceId,
+				x: data.coordinate.x,
+				y: data.coordinate.y,
+				date: data.date
+			});
+			transaction.update(this.ctx.app.locationHistories, locationHistory.id, {
+				locationIds: [...locationHistory.locationIds, location.id],
+				workspaceIds: locationHistory.workspaceIds.includes(data.workspaceId)
+					? [...locationHistory.workspaceIds]
+					: [...locationHistory.workspaceIds, data.workspaceId]
+			});
+		});
 	};
 
-	locationHistoryExtend = async (
-		id: string,
-		data: {
-			date: Date;
-		}
-	) => {
-		const locationHistory = await this.ctx.triplit.fetchOne(
-			this.ctx.triplit.query('locationHistories').Id(id).Include('locations')
+	/** Appends a location at a later date, holding the nearest known position. */
+	locationHistoryExtend = async (id: string, data: { date: Date }): Promise<void> => {
+		const locationHistory = await this.ctx.db.one(
+			this.ctx.app.locationHistories.where({ id })
 		);
 		if (!locationHistory) {
 			throw new AppError('Location history does not exist.', {
@@ -365,36 +379,39 @@ export class WorkspaceController {
 			});
 		}
 
-		const nearestLocation = historySelectDay(locationHistory.locations, data.date) ||
-			locationHistory.locations[locationHistory.locations.length - 1] || { x: 0, y: 0 };
-		await this.ctx.triplit.transact(async (transaction) => {
-			const location = await transaction.insert('locations', {
+		const locations = await this.#locationsOf(locationHistory);
+		const nearestLocation =
+			historySelectDay(locations, data.date) ?? locations[locations.length - 1];
+		if (!nearestLocation) {
+			throw new AppError('Location history is empty.', {
+				nonFormErrors: ['Failed to update object location.']
+			});
+		}
+
+		await this.ctx.db.transaction(async (transaction) => {
+			const location = await transaction.insert(this.ctx.app.locations, {
 				gardenId: locationHistory.gardenId,
 				workspaceId: nearestLocation.workspaceId,
 				x: nearestLocation.x,
 				y: nearestLocation.y,
 				date: data.date
 			});
-			await transaction.update('locationHistories', id, (locationHistory) => {
-				locationHistory.locationIds.add(location.id);
+			transaction.update(this.ctx.app.locationHistories, id, {
+				locationIds: [...locationHistory.locationIds, location.id]
 			});
 		});
 	};
 
 	/** Creates a new workspace in a garden. */
 	create = async (data: WorkspaceCreateCommand): Promise<Workspace> => {
-		/** Retrieve client and authorize. */
-		await this.ctx.requireRole(data.gardenId, 'WorkspaceCreate');
+		const { garden } = await this.ctx.requireRoleForGardenId(
+			data.gardenId,
+			'WorkspaceCreate'
+		);
 
-		/** Generate workspace slug from name. */
-		const workspaceSlug = slugify(data.name);
-
-		/** Validate garden-scoped unique workspace slug requirement. */
-		const existingWorkspace = await this.ctx.triplit.fetchOne(
-			this.ctx.triplit.query('workspaces').Where([
-				['gardenId', '=', data.gardenId],
-				['slug', '=', workspaceSlug]
-			])
+		const slug = slugify(data.name);
+		const existingWorkspace = await this.ctx.db.one(
+			this.ctx.app.workspaces.where({ gardenId: garden.id, slug })
 		);
 		if (existingWorkspace) {
 			throw new AppError('Workspace slug already exists.', {
@@ -402,57 +419,61 @@ export class WorkspaceController {
 			});
 		}
 
-		/** Add the workspace */
-		return await this.ctx.triplit.insert('workspaces', {
-			gardenId: data.gardenId,
+		const workspace = this.ctx.db.insert(this.ctx.app.workspaces, {
+			gardenId: garden.id,
 			name: data.name,
-			slug: workspaceSlug,
+			slug,
 			description: data.description
 		});
+		await workspace.wait({ tier: 'global' });
+		return workspace.value;
 	};
 
-	/** Updates a new workspace in a garden. */
-	update = async (gardenId: string, id: string, data: WorkspaceUpdateCommand) => {
-		/** Retrieve client and authorize. */
-		await this.ctx.requireRole(gardenId, 'WorkspaceUpdate');
+	/** Updates a workspace in a garden. */
+	update = async (
+		gardenId: string,
+		id: string,
+		data: WorkspaceUpdateCommand
+	): Promise<void> => {
+		const { garden } = await this.ctx.requireRoleForGardenId(
+			gardenId,
+			'WorkspaceUpdate'
+		);
 
-		/** Generate workspace slug from name. */
 		let newSlug: string | undefined;
 		if (data.name) {
-			/** Validate garden-scoped unique workspace slug requirement. */
 			newSlug = slugify(data.name);
-			const existingWorkspace = await this.ctx.triplit.fetchOne(
-				this.ctx.triplit.query('workspaces').Where([
-					['gardenId', '=', id],
-					['slug', '=', newSlug]
-				])
+			/**
+			 * Scoped by garden, not by the workspace's own id: the slug only has to
+			 * be unique among its siblings.
+			 */
+			const existingWorkspace = await this.ctx.db.one(
+				this.ctx.app.workspaces.where({ gardenId: garden.id, slug: newSlug })
 			);
-			if (existingWorkspace) {
+			if (existingWorkspace && existingWorkspace.id !== id) {
 				throw new AppError('Workspace slug already exists.', {
 					fieldErrors: { name: ['This workspace name already exists in this garden.'] }
 				});
 			}
 		}
 
-		/** Update the workspace */
-		await this.ctx.triplit.update('workspaces', id, (workspace) => {
-			if (data.name && newSlug) {
-				workspace.name = data.name;
-				workspace.slug = newSlug;
-			}
-			if (data.description) {
-				workspace.description = data.description;
-			}
-		});
+		await this.ctx.db
+			.update(this.ctx.app.workspaces, id, {
+				...(data.name && newSlug ? { name: data.name, slug: newSlug } : {}),
+				...(data.description !== undefined ? { description: data.description } : {})
+			})
+			.wait({ tier: 'global' });
 	};
 
 	/** Creates a new planting area in a workspace. */
-	plantingAreaCreate = async (data: PlantingAreaCreateCommand) => {
-		const { garden } = await this.ctx.requireRole(data.gardenId, 'PlantingAreaCreate');
+	plantingAreaCreate = async (data: PlantingAreaCreateCommand): Promise<void> => {
+		const { garden } = await this.ctx.requireRoleForGardenId(
+			data.gardenId,
+			'PlantingAreaCreate'
+		);
 
-		/** Retrieve workspace. */
-		const workspace = await this.ctx.triplit.fetchOne(
-			this.ctx.triplit.query('workspaces').Id(data.workspaceId)
+		const workspace = await this.ctx.db.one(
+			this.ctx.app.workspaces.where({ id: data.workspaceId })
 		);
 		if (workspace == null) {
 			throw new AppError(`Failed to retrieve workspace ${data.workspaceId}`, {
@@ -460,15 +481,20 @@ export class WorkspaceController {
 			});
 		}
 
-		await this.ctx.triplit.transact(async (transaction) => {
-			/** Persist geometry. */
-			const geometry = await geometryCreate(data.gardenId, data.geometry, transaction);
+		await this.ctx.db.transaction(async (transaction) => {
+			const geometry = await geometryCreate(
+				garden.id,
+				data.geometry,
+				this.ctx.app,
+				transaction
+			);
+			const locationHistory = await locationHistoryCreate(
+				data.location,
+				this.ctx.app,
+				transaction
+			);
 
-			/** Persist locations. */
-			const locationHistory = await locationHistoryCreate(data.location, transaction);
-
-			/** Persist planting area. */
-			await transaction.insert('plantingAreas', {
+			await transaction.insert(this.ctx.app.plantingAreas, {
 				gardenId: garden.id,
 				name: data.name,
 				description: data.description || '',
@@ -479,10 +505,12 @@ export class WorkspaceController {
 		});
 	};
 
-	plantingAreaUpdate = async (id: string, data: PlantingAreaUpdateCommand) => {
-		/** Retrieve planting area. */
-		const plantingArea = await this.ctx.triplit.fetchOne(
-			this.ctx.triplit.query('plantingAreas').Id(id)
+	plantingAreaUpdate = async (
+		id: string,
+		data: PlantingAreaUpdateCommand
+	): Promise<void> => {
+		const plantingArea = await this.ctx.db.one(
+			this.ctx.app.plantingAreas.where({ id })
 		);
 		if (plantingArea == null) {
 			throw new AppError(`Failed to retrieve planting area ${id}`, {
@@ -490,16 +518,12 @@ export class WorkspaceController {
 			});
 		}
 
-		await this.ctx.triplit.update('plantingAreas', id, (plantingArea) => {
-			if (data.name) {
-				plantingArea.name = data.name;
-			}
-			if (data.description) {
-				plantingArea.description = data.description;
-			}
-			if (data.depth) {
-				plantingArea.depth = data.depth;
-			}
-		});
+		await this.ctx.db
+			.update(this.ctx.app.plantingAreas, id, {
+				...(data.name !== undefined ? { name: data.name } : {}),
+				...(data.description !== undefined ? { description: data.description } : {}),
+				...(data.depth !== undefined ? { depth: data.depth } : {})
+			})
+			.wait({ tier: 'global' });
 	};
 }
