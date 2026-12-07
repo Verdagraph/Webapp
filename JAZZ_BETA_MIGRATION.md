@@ -165,34 +165,41 @@ garden-scoped policy compiled on the first run to exactly the intended semantics
   "exists gardens(id = this.gardenId, adminIds contains session.user)" ] } }
 ```
 
-## PR structure: three, split by concern
+## PR structure: two, split by concern
 
-Three PRs, each a different concern with a different risk profile, each reviewable and
-shippable on its own schedule:
+Revised from three. The data layer and the auth provider are now one PR, because the
+bridge between them is expensive: keeping them separate means writing
+`apps/server`'s user repository and its ~657 lines of user commands onto `jazz.db`,
+then deleting them for Better Auth; porting the whole `apps/web` token-auth surface,
+then replacing it with `better-auth/svelte`; and carrying a Jazz `accounts` table that
+Better Auth makes redundant. All of that is work done twice.
 
-| PR  | Branch                  | Concern                                     | Phases |
-| --- | ----------------------- | ------------------------------------------- | ------ |
-| 1   | `jazz-beta/data-layer`  | data layer: Triplit to Jazz                 | 0 to 4 |
-| 2   | `jazz-beta/better-auth` | auth provider: hand-rolled to Better Auth   | 5      |
-| 3   | `jazz-beta/cloudflare`  | runtime: Fastify on Node to Hono on Workers | 6, 7   |
+The runtime PR stays separate. Hono is a framework swap on top of whatever auth exists
+and does not care which, so that bridge costs nothing, and it is the part Jazz flags
+`@experimental` and therefore the one most worth being able to abandon independently.
 
-Each targets the one below it, not `main`. This document rides in PR 1 and is deleted
-by PR 3.
+| PR  | Branch                 | Concern                                                               | Phases |
+| --- | ---------------------- | --------------------------------------------------------------------- | ------ |
+| 1   | `jazz-beta/data-layer` | data layer and auth: Triplit to Jazz, hand-rolled auth to Better Auth | 0 to 5 |
+| 2   | `jazz-beta/cloudflare` | runtime: Fastify on Node to Hono on Workers                           | 6, 7   |
 
-PRs 2 and 3 are the genuinely detachable parts. PR 2 needs PR 1 only because
-`jazzAdapter` keeps Better Auth's tables in Jazz, and PR 3 wants PR 2 first because
-Better Auth deletes the eight `/users/*` routes Hono would otherwise port and then throw
-away. Beyond that ordering, either can sit unmerged for weeks without blocking the
-others.
+**Sequencing inside PR 1**: Phases 2 and 3 (controllers, read side) are independent of
+auth, so they come first. Phase 4 then goes straight to Better Auth rather than wiring
+the existing JWT and redoing it. `src/jazz/credentials/` stays in place until that
+point as the fallback: if the Better Auth adapter turns out not to work, the JWT bridge
+is still available on top of it, and the module is only ~60 lines.
+
+This document rides in PR 1 and is deleted by PR 2.
 
 **PR 1 is a clean cutover, not a gradual one.** An earlier draft of this plan split the
 data layer by domain so that each step compiled, which required
 `ControllerContextParams` to carry both `triplit` and `db` with both clients live. That
-scaffolding existed _only_ to keep intermediate PRs green. With the data layer as one
-PR, it is not needed: Triplit comes out and Jazz goes in, once.
+scaffolding existed _only_ to keep intermediate PRs green, and is not needed when the
+data layer lands as one PR: Triplit comes out and Jazz goes in, once.
 
 The tradeoff is that PR 1 is large. The spike's equivalent diff was 189 files and ~6,000
-insertions, and this one will be comparable. Two things keep it reviewable:
+insertions, and this one will exceed it, since it carries the auth swap too. Two things
+keep it reviewable:
 
 - **Stage it as commits in the phase order below**, so the PR reads as a sequence
   (verify harness, schema and permissions, controllers, reads, wiring) rather than one
