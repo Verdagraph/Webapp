@@ -124,7 +124,7 @@ unhandled-error logs, since the rejection was then observed.
 
 Two consequences:
 
-- Any test or verification that asserts a write was *refused* must wait at `'global'`.
+- Any test or verification that asserts a write was _refused_ must wait at `'global'`.
 - Application code has the same exposure. UI that awaits a write at `'local'` before
   showing success will show success for writes that are about to be refused. Decide per
   call site in Phase 2 which tier a given write should await, rather than defaulting.
@@ -420,6 +420,30 @@ Specifics gathered so far:
 - Jazz flags both the Cloudflare Worker backend and `durableObjects()` `@experimental`.
   Confirm SQLite-backed Durable Objects are available on the account's plan before
   committing to this phase.
+
+## End-state requirements
+
+Two things must be true before PR 1 is done, beyond the phases above.
+
+**No references to Triplit anywhere.** Not just the client calls and schemas, but
+everything around them: `@triplit/*` dependencies in every `package.json`, the `dev` and
+`seed` scripts in `packages/models`, `packages/models/triplit/`, `TRIPLIT_URL` and
+`TRIPLIT_SERVER_TOKEN` in `apps/server/src/env.ts`, `apps/web/src/lib/data/triplit.ts`,
+and the prose in `AGENTS.md`, `design/<area>/*.md` and `apps/docs`. 105 files currently
+mention it; the end state is zero.
+
+**No session-specific context left in the source.** The scaffolding and commentary that
+exist only because this migration happened in stages should be gone:
+
+- `packages/models/src/jazz/` is a temporary subtree. Phase 1 promotes it over
+  `src/<domain>/schema.ts` and the directory disappears.
+- Comments that narrate the migration rather than the code. Anything referencing
+  "Phase 0", "Phase 1", `SPIKE_NOTES.md`, finding numbers, or what an earlier draft of a
+  file did belongs in this document or a commit message, not in the source. Per
+  `AGENTS.md`: avoid comments that read like a changelog polluted by session context.
+  The surviving comment should state the constraint itself (for example that row ids must
+  be UUIDs, so the slug needs its own column) without citing where it was discovered.
+- `JAZZ_BETA_MIGRATION.md` itself, deleted by PR 3.
 
 ## Verification
 

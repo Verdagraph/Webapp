@@ -251,6 +251,103 @@ async function main() {
 		dbs.carol.delete(app.gardenMemberships, carolMembership.id).wait({ tier: 'global' })
 	);
 
+	console.log('\ngarden-scoped tables: editor-writable vs admin-only');
+
+	/** Seed the geometry and location history a planting area needs. */
+	const geometry = backend.insert(app.geometries, {
+		gardenId: hiddenGarden.id,
+		type: 'RECTANGLE',
+		date: new Date()
+	}).value;
+	const locationHistory = backend.insert(app.locationHistories, {
+		gardenId: hiddenGarden.id
+	}).value;
+
+	/** Observations and the raw geometry tables are routine editor work. */
+	await checkAllowed('bob (editor) records an observation', async () =>
+		dbs.bob
+			.insert(app.observations, {
+				gardenId: hiddenGarden.id,
+				type: 'plant-seed',
+				date: new Date()
+			})
+			.wait({ tier: 'global' })
+	);
+	await checkDenied('carol (viewer) cannot record an observation', async () =>
+		dbs.carol
+			.insert(app.observations, {
+				gardenId: hiddenGarden.id,
+				type: 'plant-seed',
+				date: new Date()
+			})
+			.wait({ tier: 'global' })
+	);
+	await checkAllowed('bob (editor) adds a coordinate', async () =>
+		dbs.bob
+			.insert(app.coordinates, { gardenId: hiddenGarden.id, x: 1, y: 2 })
+			.wait({ tier: 'global' })
+	);
+	await checkAllowed('bob (editor) adds an environment', async () =>
+		dbs.bob
+			.insert(app.environments, { gardenId: hiddenGarden.id, name: 'Bed climate' })
+			.wait({ tier: 'global' })
+	);
+
+	/** Layout is configuration, so editors are refused. */
+	await checkAllowed('alice (admin) creates a workspace', async () =>
+		dbs.alice
+			.insert(app.workspaces, {
+				gardenId: hiddenGarden.id,
+				name: 'Main Plot',
+				slug: 'main-plot'
+			})
+			.wait({ tier: 'global' })
+	);
+	await checkDenied('bob (editor) cannot create a workspace', async () =>
+		dbs.bob
+			.insert(app.workspaces, {
+				gardenId: hiddenGarden.id,
+				name: 'Sneaky Plot',
+				slug: 'sneaky-plot'
+			})
+			.wait({ tier: 'global' })
+	);
+	await checkDenied('bob (editor) cannot create a planting area', async () =>
+		dbs.bob
+			.insert(app.plantingAreas, {
+				gardenId: hiddenGarden.id,
+				name: 'Bed 1',
+				geometryId: geometry.id,
+				locationHistoryId: locationHistory.id
+			})
+			.wait({ tier: 'global' })
+	);
+
+	/** A location history may be extended by an editor but only rewritten by an admin. */
+	await checkAllowed('bob (editor) extends a location history', async () =>
+		dbs.bob
+			.insert(app.locationHistories, { gardenId: hiddenGarden.id })
+			.wait({ tier: 'global' })
+	);
+	await checkDenied('bob (editor) cannot rewrite a location history', async () =>
+		dbs.bob
+			.update(app.locationHistories, locationHistory.id, {
+				workspaceIds: [accountIds.bob]
+			})
+			.wait({ tier: 'global' })
+	);
+
+	/** A non-member sees none of a HIDDEN garden's contents. */
+	check(
+		"dave (non-member) cannot read the garden's geometries",
+		(await dbs.dave.one(app.geometries.where({ id: geometry.id }))) == null
+	);
+	check(
+		"dave (non-member) cannot read the garden's observations",
+		(await dbs.dave.all(app.observations.where({ gardenId: hiddenGarden.id })))
+			.length === 0
+	);
+
 	console.log('\nprofiles');
 	check(
 		'dave reads a profile he has no relationship to',

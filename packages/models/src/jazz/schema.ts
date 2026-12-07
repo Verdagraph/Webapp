@@ -1,33 +1,63 @@
 import { schema as s } from 'jazz-tools';
 
+import { buildEnvironmentsRules } from './environments/permissions.js';
+import { environmentSchema } from './environments/schema.js';
 import {
 	buildGardenMembershipsRules,
 	buildGardensRules
 } from './gardens/permissions.js';
 import { gardenSchema } from './gardens/schema.js';
+import { buildObservationsRules } from './observations/permissions.js';
+import { observationSchema } from './observations/schema.js';
 import { buildProfilesRules } from './profiles/permissions.js';
 import { profileSchema } from './profiles/schema.js';
+import {
+	buildCoordinatesRules,
+	buildGeometriesRules,
+	buildGeometryHistoriesRules,
+	buildLocationHistoriesRules,
+	buildLocationsRules,
+	buildPlantingAreasRules,
+	buildWorkspacesRules
+} from './workspaces/permissions.js';
+import { workspaceSchema } from './workspaces/schema.js';
 
 /**
- * Phase 0 of the Jazz beta migration: the gardens domain only, with a thin
- * `profiles` table for membership lookups. Nothing in the app reads this yet;
- * `jazz-verify.ts` at the package root exercises it against an in-process
- * store. Phase 1 promotes this subtree over the Triplit schemas in
- * `src/<domain>/schema.ts` and deletes this directory.
+ * The application's Jazz schema, assembled from one module per domain.
  *
  * `createdAt` columns are deliberately absent: Jazz supplies `$createdAt`,
- * `$createdBy`, `$updatedAt` and `$updatedBy`, and `jazz-tools generate`
- * refuses columns that duplicate them.
+ * `$createdBy`, `$updatedAt` and `$updatedBy`, and a column duplicating one of
+ * those is redundant.
  */
 export const schema = s.defineSchema({
 	...profileSchema,
-	...gardenSchema
+	...gardenSchema,
+	...workspaceSchema,
+	...environmentSchema,
+	...observationSchema
 });
 
 export type AppSchema = typeof schema;
 
+/**
+ * Every table must appear here: an operation with no rule is denied, and a
+ * table with no rules at all is closed to clients entirely.
+ */
 export const permissions = schema.definePermissions({
 	profiles: buildProfilesRules(schema),
+
 	gardens: buildGardensRules(schema),
-	gardenMemberships: buildGardenMembershipsRules(schema)
+	gardenMemberships: buildGardenMembershipsRules(schema),
+
+	coordinates: buildCoordinatesRules(schema),
+	geometries: buildGeometriesRules(schema),
+	geometryHistories: buildGeometryHistoriesRules(schema),
+	locations: buildLocationsRules(schema),
+	locationHistories: buildLocationHistoriesRules(schema),
+	plantingAreas: buildPlantingAreasRules(schema),
+	workspaces: buildWorkspacesRules(schema),
+
+	environments: buildEnvironmentsRules(schema),
+
+	observations: buildObservationsRules(schema)
 });

@@ -2,9 +2,40 @@
   "$schema": "https://jazz.tools/schemas/jazz.app.v1.json",
   "$generated": {
     "by": "jazz-tools generate from schema.ts — edit the TypeScript, not this file",
-    "sha256": "11bdc292acd124e00ffb7b26d4f8989a00bf2696b4e8164d7f437dbf84d2951c"
+    "sha256": "757eb1390ba00a0d1f81d700c54baaa5c5bfb1367b8c62c36afa38939a0d2b66"
   },
   "tables": {
+    "coordinates": {
+      "columns": {
+        "gardenId": "uuid",
+        "x": "float",
+        "y": "float",
+        "z": { "type": "float", "default": 0.0 }
+      },
+      "relations": { "garden": { "rel": "gardens", "column": "gardenId" } }
+    },
+    "environments": {
+      "columns": {
+        "name": "string",
+        "description": { "type": "string", "default": "" },
+        "parentType": {
+          "enum": ["GARDEN", "WORKSPACE", "PLANTING_AREA", "INDEPENDENT"],
+          "default": "GARDEN"
+        },
+        "gardenId": "uuid",
+        "workspaceIds": { "array": "uuid", "default": [] },
+        "plantingAreaIds": { "array": "uuid", "default": [] },
+        "geometryHistoryId": "uuid?",
+        "locationHistoryId": "uuid?",
+        "inherit": { "type": "boolean", "default": true },
+        "attributes": { "json": true, "default": {} }
+      },
+      "relations": {
+        "garden": { "rel": "gardens", "column": "gardenId" },
+        "geometryHistory": { "rel": "geometryHistories", "column": "geometryHistoryId" },
+        "locationHistory": { "rel": "locationHistories", "column": "locationHistoryId" }
+      }
+    },
     "gardenMemberships": {
       "columns": {
         "gardenId": "uuid",
@@ -38,6 +69,98 @@
         "memberships": { "reverse": "gardenMemberships", "relation": "garden" }
       }
     },
-    "profiles": { "columns": { "username": "string" } }
+    "geometries": {
+      "columns": {
+        "gardenId": "uuid",
+        "name": "string?",
+        "type": { "enum": ["RECTANGLE", "POLYGON", "ELLIPSE", "LINES"] },
+        "date": "timestamp",
+        "scaleFactor": { "type": "float", "default": 1.0 },
+        "rotation": { "type": "float", "default": 0.0 },
+        "rectangleLength": { "type": "float", "default": 1.0 },
+        "rectangleWidth": { "type": "float", "default": 1.0 },
+        "polygonNumSides": { "type": "int", "default": 3 },
+        "polygonRadius": { "type": "float", "default": 1.0 },
+        "ellipseLength": { "type": "float", "default": 1.0 },
+        "ellipseWidth": { "type": "float", "default": 1.0 },
+        "linesCoordinateIds": { "array": "uuid", "default": [] },
+        "linesClosed": { "type": "boolean", "default": true }
+      },
+      "relations": { "garden": { "rel": "gardens", "column": "gardenId" } }
+    },
+    "geometryHistories": {
+      "columns": { "gardenId": "uuid", "geometryIds": { "array": "uuid", "default": [] } },
+      "relations": { "garden": { "rel": "gardens", "column": "gardenId" } }
+    },
+    "locationHistories": {
+      "columns": {
+        "gardenId": "uuid",
+        "locationIds": { "array": "uuid", "default": [] },
+        "workspaceIds": { "array": "uuid", "default": [] }
+      },
+      "relations": { "garden": { "rel": "gardens", "column": "gardenId" } }
+    },
+    "locations": {
+      "columns": {
+        "gardenId": "uuid",
+        "workspaceId": "uuid",
+        "x": "float",
+        "y": "float",
+        "z": { "type": "float", "default": 0.0 },
+        "date": "timestamp"
+      },
+      "relations": {
+        "garden": { "rel": "gardens", "column": "gardenId" },
+        "workspace": { "rel": "workspaces", "column": "workspaceId" }
+      }
+    },
+    "observations": {
+      "columns": {
+        "gardenId": "uuid",
+        "type": {
+          "enum": [
+            "plant-seed",
+            "plant-germ",
+            "plant-harvest",
+            "plant-expiry",
+            "plant-dormancy-enter",
+            "plant-growth-enter",
+            "plant-flower"
+          ]
+        },
+        "entityIds": { "array": "uuid", "default": [] },
+        "date": "timestamp",
+        "data": { "json": true, "default": {} }
+      },
+      "relations": { "garden": { "rel": "gardens", "column": "gardenId" } }
+    },
+    "plantingAreas": {
+      "columns": {
+        "gardenId": "uuid",
+        "name": "string",
+        "geometryId": "uuid",
+        "locationHistoryId": "uuid",
+        "depth": { "type": "float", "default": 0.0 },
+        "description": { "type": "string", "default": "" }
+      },
+      "relations": {
+        "garden": { "rel": "gardens", "column": "gardenId" },
+        "geometry": { "rel": "geometries", "column": "geometryId" },
+        "locationHistory": { "rel": "locationHistories", "column": "locationHistoryId" }
+      }
+    },
+    "profiles": { "columns": { "username": "string" } },
+    "workspaces": {
+      "columns": {
+        "gardenId": "uuid",
+        "name": "string",
+        "slug": "string",
+        "description": { "type": "string", "default": "" }
+      },
+      "relations": {
+        "garden": { "rel": "gardens", "column": "gardenId" },
+        "locations": { "reverse": "locations", "relation": "workspace" }
+      }
+    }
   }
 }

@@ -11,7 +11,7 @@
 		"build": "tsc",
 		"seed": "triplit seed",
 		"jazz:generate": "jazz-tools generate --schema-dir src/jazz",
-		"jazz:verify": "tsc && node dist/jazz/verify.js",
+		"jazz:verify": "tsc -p tsconfig.jazz.json && node dist/jazz/verify.js",
 		"lint": "eslint . --fix"
 	},
 	"devDependencies": {

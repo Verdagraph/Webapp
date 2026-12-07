@@ -2,9 +2,65 @@
   "$schema": "https://jazz.tools/schemas/jazz.permissions.v1.json",
   "$generated": {
     "by": "jazz-tools generate from schema.ts — edit the TypeScript, not this file",
-    "sha256": "540b8d0249ee8d3b383164388d196878bbeb2d826f8cdb5f4afac55fa2ba82ed"
+    "sha256": "8d4e1faeafccbdf2e1a9576312b104470d1ba25c13332b452336871409d29669"
   },
   "tables": {
+    "coordinates": {
+      "read": {
+        "anyOf": [
+          "exists gardens(id = this.gardenId, visibility != 'HIDDEN')",
+          "exists gardens(id = this.gardenId, adminIds contains session.user)",
+          "exists gardens(id = this.gardenId, editorIds contains session.user)",
+          "exists gardens(id = this.gardenId, viewerIds contains session.user)"
+        ]
+      },
+      "insert": {
+        "anyOf": [
+          "exists gardens(id = this.gardenId, adminIds contains session.user)",
+          "exists gardens(id = this.gardenId, editorIds contains session.user)"
+        ]
+      },
+      "update": {
+        "anyOf": [
+          "exists gardens(id = this.gardenId, adminIds contains session.user)",
+          "exists gardens(id = this.gardenId, editorIds contains session.user)"
+        ]
+      },
+      "delete": {
+        "anyOf": [
+          "exists gardens(id = this.gardenId, adminIds contains session.user)",
+          "exists gardens(id = this.gardenId, editorIds contains session.user)"
+        ]
+      }
+    },
+    "environments": {
+      "read": {
+        "anyOf": [
+          "exists gardens(id = this.gardenId, visibility != 'HIDDEN')",
+          "exists gardens(id = this.gardenId, adminIds contains session.user)",
+          "exists gardens(id = this.gardenId, editorIds contains session.user)",
+          "exists gardens(id = this.gardenId, viewerIds contains session.user)"
+        ]
+      },
+      "insert": {
+        "anyOf": [
+          "exists gardens(id = this.gardenId, adminIds contains session.user)",
+          "exists gardens(id = this.gardenId, editorIds contains session.user)"
+        ]
+      },
+      "update": {
+        "anyOf": [
+          "exists gardens(id = this.gardenId, adminIds contains session.user)",
+          "exists gardens(id = this.gardenId, editorIds contains session.user)"
+        ]
+      },
+      "delete": {
+        "anyOf": [
+          "exists gardens(id = this.gardenId, adminIds contains session.user)",
+          "exists gardens(id = this.gardenId, editorIds contains session.user)"
+        ]
+      }
+    },
     "gardenMemberships": {
       "read": {
         "anyOf": [
@@ -40,6 +96,162 @@
       "insert": "creatorId = session.user",
       "update": "adminIds contains session.user"
     },
-    "profiles": { "read": "true" }
+    "geometries": {
+      "read": {
+        "anyOf": [
+          "exists gardens(id = this.gardenId, visibility != 'HIDDEN')",
+          "exists gardens(id = this.gardenId, adminIds contains session.user)",
+          "exists gardens(id = this.gardenId, editorIds contains session.user)",
+          "exists gardens(id = this.gardenId, viewerIds contains session.user)"
+        ]
+      },
+      "insert": {
+        "anyOf": [
+          "exists gardens(id = this.gardenId, adminIds contains session.user)",
+          "exists gardens(id = this.gardenId, editorIds contains session.user)"
+        ]
+      },
+      "update": {
+        "anyOf": [
+          "exists gardens(id = this.gardenId, adminIds contains session.user)",
+          "exists gardens(id = this.gardenId, editorIds contains session.user)"
+        ]
+      },
+      "delete": {
+        "anyOf": [
+          "exists gardens(id = this.gardenId, adminIds contains session.user)",
+          "exists gardens(id = this.gardenId, editorIds contains session.user)"
+        ]
+      }
+    },
+    "geometryHistories": {
+      "read": {
+        "anyOf": [
+          "exists gardens(id = this.gardenId, visibility != 'HIDDEN')",
+          "exists gardens(id = this.gardenId, adminIds contains session.user)",
+          "exists gardens(id = this.gardenId, editorIds contains session.user)",
+          "exists gardens(id = this.gardenId, viewerIds contains session.user)"
+        ]
+      },
+      "insert": {
+        "anyOf": [
+          "exists gardens(id = this.gardenId, adminIds contains session.user)",
+          "exists gardens(id = this.gardenId, editorIds contains session.user)"
+        ]
+      },
+      "update": {
+        "anyOf": [
+          "exists gardens(id = this.gardenId, adminIds contains session.user)",
+          "exists gardens(id = this.gardenId, editorIds contains session.user)"
+        ]
+      },
+      "delete": {
+        "anyOf": [
+          "exists gardens(id = this.gardenId, adminIds contains session.user)",
+          "exists gardens(id = this.gardenId, editorIds contains session.user)"
+        ]
+      }
+    },
+    "locationHistories": {
+      "read": {
+        "anyOf": [
+          "exists gardens(id = this.gardenId, visibility != 'HIDDEN')",
+          "exists gardens(id = this.gardenId, adminIds contains session.user)",
+          "exists gardens(id = this.gardenId, editorIds contains session.user)",
+          "exists gardens(id = this.gardenId, viewerIds contains session.user)"
+        ]
+      },
+      "insert": {
+        "anyOf": [
+          "exists gardens(id = this.gardenId, adminIds contains session.user)",
+          "exists gardens(id = this.gardenId, editorIds contains session.user)"
+        ]
+      },
+      "update": "exists gardens(id = this.gardenId, adminIds contains session.user)",
+      "delete": "exists gardens(id = this.gardenId, adminIds contains session.user)"
+    },
+    "locations": {
+      "read": {
+        "anyOf": [
+          "exists gardens(id = this.gardenId, visibility != 'HIDDEN')",
+          "exists gardens(id = this.gardenId, adminIds contains session.user)",
+          "exists gardens(id = this.gardenId, editorIds contains session.user)",
+          "exists gardens(id = this.gardenId, viewerIds contains session.user)"
+        ]
+      },
+      "insert": {
+        "anyOf": [
+          "exists gardens(id = this.gardenId, adminIds contains session.user)",
+          "exists gardens(id = this.gardenId, editorIds contains session.user)"
+        ]
+      },
+      "update": {
+        "anyOf": [
+          "exists gardens(id = this.gardenId, adminIds contains session.user)",
+          "exists gardens(id = this.gardenId, editorIds contains session.user)"
+        ]
+      },
+      "delete": {
+        "anyOf": [
+          "exists gardens(id = this.gardenId, adminIds contains session.user)",
+          "exists gardens(id = this.gardenId, editorIds contains session.user)"
+        ]
+      }
+    },
+    "observations": {
+      "read": {
+        "anyOf": [
+          "exists gardens(id = this.gardenId, visibility != 'HIDDEN')",
+          "exists gardens(id = this.gardenId, adminIds contains session.user)",
+          "exists gardens(id = this.gardenId, editorIds contains session.user)",
+          "exists gardens(id = this.gardenId, viewerIds contains session.user)"
+        ]
+      },
+      "insert": {
+        "anyOf": [
+          "exists gardens(id = this.gardenId, adminIds contains session.user)",
+          "exists gardens(id = this.gardenId, editorIds contains session.user)"
+        ]
+      },
+      "update": {
+        "anyOf": [
+          "exists gardens(id = this.gardenId, adminIds contains session.user)",
+          "exists gardens(id = this.gardenId, editorIds contains session.user)"
+        ]
+      },
+      "delete": {
+        "anyOf": [
+          "exists gardens(id = this.gardenId, adminIds contains session.user)",
+          "exists gardens(id = this.gardenId, editorIds contains session.user)"
+        ]
+      }
+    },
+    "plantingAreas": {
+      "read": {
+        "anyOf": [
+          "exists gardens(id = this.gardenId, visibility != 'HIDDEN')",
+          "exists gardens(id = this.gardenId, adminIds contains session.user)",
+          "exists gardens(id = this.gardenId, editorIds contains session.user)",
+          "exists gardens(id = this.gardenId, viewerIds contains session.user)"
+        ]
+      },
+      "insert": "exists gardens(id = this.gardenId, adminIds contains session.user)",
+      "update": "exists gardens(id = this.gardenId, adminIds contains session.user)",
+      "delete": "exists gardens(id = this.gardenId, adminIds contains session.user)"
+    },
+    "profiles": { "read": "true" },
+    "workspaces": {
+      "read": {
+        "anyOf": [
+          "exists gardens(id = this.gardenId, visibility != 'HIDDEN')",
+          "exists gardens(id = this.gardenId, adminIds contains session.user)",
+          "exists gardens(id = this.gardenId, editorIds contains session.user)",
+          "exists gardens(id = this.gardenId, viewerIds contains session.user)"
+        ]
+      },
+      "insert": "exists gardens(id = this.gardenId, adminIds contains session.user)",
+      "update": "exists gardens(id = this.gardenId, adminIds contains session.user)",
+      "delete": "exists gardens(id = this.gardenId, adminIds contains session.user)"
+    }
   }
 }
