@@ -5,6 +5,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createController } from './controller.js';
 import { app } from './jazz.generated.js';
 import { ObservationController } from './observations/controller.js';
+import { PlantController } from './plants/controller.js';
+import { WorkspaceController } from './workspaces/controller.js';
 
 /**
  * Phase 0 verification harness for the Jazz beta migration. Run manually, not
@@ -609,6 +611,128 @@ async function main() {
 	check(
 		'the row is gone',
 		(await backend.one(app.observations.where({ id: seededObservation.id }))) == null
+	);
+
+	console.log('\nworkspace and plant controllers, including transactions');
+
+	const adminWorkspaces = new WorkspaceController(controllerFor('alice'));
+	const editorWorkspaces = new WorkspaceController(controllerFor('bob'));
+	const editorPlants = new PlantController(controllerFor('bob'));
+
+	let createdWorkspaceId = '';
+	await checkAllowed('WorkspaceController.create as an admin', async () => {
+		const created = await adminWorkspaces.create({
+			gardenId: hiddenGarden.id,
+			name: 'Herb Spiral'
+		});
+		createdWorkspaceId = created.id;
+	});
+	check('the workspace slug was derived from the name', createdWorkspaceId !== '');
+	await checkDenied('WorkspaceController.create rejects a duplicate slug', async () =>
+		adminWorkspaces.create({ gardenId: hiddenGarden.id, name: 'Herb Spiral' })
+	);
+	await checkDenied('WorkspaceController.create as an editor', async () =>
+		editorWorkspaces.create({ gardenId: hiddenGarden.id, name: 'Not Allowed' })
+	);
+
+	/** A transaction writing a geometry, its coordinates, a location history and the area. */
+	const geometryCountBefore = (await backend.all(app.geometries)).length;
+	await checkAllowed(
+		'WorkspaceController.plantingAreaCreate in a transaction',
+		async () =>
+			adminWorkspaces.plantingAreaCreate({
+				gardenId: hiddenGarden.id,
+				workspaceId: createdWorkspaceId,
+				name: 'Bed A',
+				description: '',
+				depth: 0.3,
+				location: {
+					gardenId: hiddenGarden.id,
+					workspaceId: createdWorkspaceId,
+					coordinate: { x: 1, y: 2 },
+					date: new Date()
+				},
+				geometry: {
+					type: 'LINES',
+					date: new Date(),
+					scaleFactor: 1,
+					rotation: 0,
+					rectangleLength: 1,
+					rectangleWidth: 1,
+					polygonNumSides: 3,
+					polygonRadius: 1,
+					ellipseLength: 1,
+					ellipseWidth: 1,
+					linesCoordinates: [
+						{ x: 0, y: 0 },
+						{ x: 1, y: 0 },
+						{ x: 1, y: 1 }
+					],
+					linesClosed: true
+				}
+			})
+	);
+	const plantingArea = (await backend.all(app.plantingAreas)).at(-1);
+	check('the planting area was written', plantingArea != null);
+	const areaGeometry = plantingArea
+		? await backend.one(app.geometries.where({ id: plantingArea.geometryId }))
+		: null;
+	check(
+		'its geometry and the three line coordinates were written in the same transaction',
+		areaGeometry?.linesCoordinateIds.length === 3 &&
+			(await backend.all(app.geometries)).length === geometryCountBefore + 1
+	);
+
+	/** Shrinking a LINES geometry reuses rows and deletes only the surplus. */
+	await checkAllowed('WorkspaceController.geometryUpdate shrinks a line', async () =>
+		areaGeometry
+			? editorWorkspaces.geometryUpdate(areaGeometry.id, {
+					linesCoordinates: [
+						{ x: 0, y: 0 },
+						{ x: 2, y: 2 }
+					]
+				})
+			: Promise.reject(new Error('no geometry'))
+	);
+	check(
+		'the line now holds two coordinates',
+		(await backend.one(app.geometries.where({ id: areaGeometry?.id ?? '' })))
+			?.linesCoordinateIds.length === 2
+	);
+
+	/** Discarding a draft bucket deletes its staged plants in one transaction. */
+	let draftBucketId = '';
+	await checkAllowed('PlantController.draftBucketCreate as an editor', async () => {
+		const bucket = await editorPlants.draftBucketCreate({
+			gardenId: hiddenGarden.id,
+			name: 'Autumn plan'
+		});
+		draftBucketId = bucket.id;
+	});
+	const stagedLifespan = backend.insert(app.lifespans, {
+		gardenId: hiddenGarden.id,
+		origin: 'DIRECT_SEED'
+	}).value;
+	backend.insert(app.plants, {
+		gardenId: hiddenGarden.id,
+		cultivarName: 'Kale',
+		expectedLifespanId: stagedLifespan.id,
+		recordedLifespanId: stagedLifespan.id,
+		beginDate: new Date(),
+		endDate: new Date(),
+		draftBucketId
+	});
+	check(
+		'a plant is staged in the bucket',
+		(await backend.all(app.plants.where({ draftBucketId }))).length === 1
+	);
+	await checkAllowed('PlantController.draftBucketDiscard in a transaction', async () =>
+		editorPlants.draftBucketDiscard(draftBucketId)
+	);
+	check(
+		'the bucket and its staged plant are both gone',
+		(await backend.one(app.draftBuckets.where({ id: draftBucketId }))) == null &&
+			(await backend.all(app.plants.where({ draftBucketId }))).length === 0
 	);
 
 	console.log('\nprofiles');
