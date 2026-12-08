@@ -50,7 +50,7 @@ export function createDraftBucketsState(
 	let visibleDraftBucketIds = $state(new Set<string>());
 	const autoVisibilitySeenBucketIds = new Set<string>();
 	$effect(() => {
-		const myProfileId = ctx.client.profile?.id;
+		const myProfileId = ctx.client.profileId;
 		if (!myProfileId) {
 			return;
 		}

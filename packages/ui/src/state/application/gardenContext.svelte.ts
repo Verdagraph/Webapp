@@ -29,7 +29,7 @@ export function createGardenContext(
 	);
 	const garden: Garden | null = $derived(gardenQuery.current ?? null);
 	const role: GardenRole | null = $derived.by(() => {
-		const profileId = client.profile?.id;
+		const profileId = client.profileId;
 		if (!profileId || !garden) {
 			return null;
 		}

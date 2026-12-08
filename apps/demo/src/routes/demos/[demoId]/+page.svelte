@@ -31,7 +31,7 @@
 	/** Set app context. */
 	const ctx = setAppContext(
 		{ triplit, getClient },
-		{ accountIdOverride: user.account.id }
+		{ profileIdOverride: user.profile.id }
 	);
 	ctx.garden.id = garden.id;
 

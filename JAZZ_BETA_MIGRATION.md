@@ -432,10 +432,13 @@ boundary gets an explicit return type, never an inferred one.
 Carried in from Phase 3, besides what this section already lists:
 
 - `createClientContext` no longer reads the `accounts` table. A profile's row id is the
-  Jazz account id, which is what a session reports as its user, so it fetches
-  `profiles` by that id with no join - and so survives Better Auth untouched. Its
-  `accountIdOverride` param became `profileIdOverride`, which **`apps/demo` must be
-  updated for**: it passes `{ accountIdOverride: user.account.id }` today.
+  Jazz account id, which is what a session reports as its user, so `client.profileId`
+  comes straight off the session and every caller uses it - nothing in the UI reads any
+  other profile field yet. The row is still subscribed for when something does. Its
+  `accountIdOverride` param became `profileIdOverride`, and the demo's call site was
+  passing the account id where a profile id is now wanted (`defaultUserAccount` vs
+  `defaultUser`, which would have left the client unauthorized everywhere); that one line
+  is corrected, but the rest of `apps/demo` is still Phase 4's.
 - Run `svelte-kit sync` before `svelte-check` in `apps/web`. Without it the check
   reports ~80 phantom errors for `$app/*` and `./$types`, which looks like migration
   fallout and is not.

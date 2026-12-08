@@ -31,7 +31,7 @@
 	 * Queries. Each getter reads the signed-in profile's id, so they stay
 	 * unqueried until it resolves and re-run if it changes.
 	 */
-	const profileId = $derived(ctx.client.profile?.id);
+	const profileId = $derived(ctx.client.profileId);
 	const favoriteMemberships = new QuerySubscription(() =>
 		profileId ? favoriteMembershipsQuery(profileId) : undefined
 	);
