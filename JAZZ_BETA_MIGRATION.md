@@ -39,6 +39,33 @@ removed; new `attributes/convert.ts`, `attributes/fields.ts`, `cultivars/queries
 So this is not "unpause the spike". It is "port `main` forward onto a beta SDK, using
 the spike as a worked reference".
 
+## Schema changes while there is no data to migrate
+
+`jazz-tools generate` keeps a snapshot of the deployed schema under
+`src/migrations/snapshots/` and refuses to run once the schema has moved past it, asking
+for `jazz-tools migrations create`. That is the right behaviour for an app with data, and
+the wrong one here: nothing is deployed, so a migration from a schema that never existed
+anywhere is noise, and each one is embedded into `jazz.app.json` and `jazz.generated.ts`
+(the two migrations written during this workstream carried ~2,600 lines of prior schema
+versions between them).
+
+Until there is data to preserve, a schema change is:
+
+```bash
+rm packages/models/src/migrations/snapshots/*.json
+pnpm --filter @vdg-webapp/models jazz:generate
+```
+
+`generate` then writes a single fresh baseline matching the new schema. No migration
+module is created, and none is kept in the repo.
+
+**This stops the moment anything is deployed.** Once a real database exists, its schema is
+the baseline, and every change from then on needs a real migration - including an explicit
+default for any required column added, which `migrations create` leaves as a TODO rather
+than guessing. `tsconfig.json` already excludes `src/migrations/*.ts` from the declaration
+build, since a migration module's inferred type cannot be named (the same TS2742 the
+schema modules hit), so the first real migration will not break the build.
+
 ## Decisions
 
 - **Fresh branch off `main`**, with `jazz-spike-gardens` kept intact as a read-only
@@ -505,7 +532,7 @@ Versions: `better-auth` is at **1.7.29** (2026-11-28); the Jazz adapter declares
 `~1.7.22`, which that satisfies. A `1.8.0-beta` line is already publishing, so expect
 the adapter to lag. Do not enable `experimental.joins` (unsupported by the adapter).
 Adding any Better Auth plugin that introduces tables means regenerating both schemas and
-possibly `jazz-tools migrations create`.
+reseting the schema snapshot (see below).
 
 ### Phase 6: Fastify to Hono
 
