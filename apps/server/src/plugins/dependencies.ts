@@ -7,7 +7,7 @@ import env from 'env.js';
 import { FastifyInstance } from 'fastify';
 import { UserRepository } from 'users/repository.js';
 
-import { UserAccount } from '@vdg-webapp/models';
+import { Account } from '@vdg-webapp/models';
 
 /** Declares the types of dependencies available. */
 declare module '@fastify/awilix' {
@@ -17,7 +17,7 @@ declare module '@fastify/awilix' {
 		emailSender: EmailSender;
 	}
 	interface RequestCradle {
-		client: UserAccount | null;
+		client: Account | null;
 	}
 }
 

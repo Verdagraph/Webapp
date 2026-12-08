@@ -1,6 +1,4 @@
-import z, { string } from 'zod';
-
-import { commonFields } from '../commands.js';
+import z from 'zod';
 
 /** Field specifications. */
 

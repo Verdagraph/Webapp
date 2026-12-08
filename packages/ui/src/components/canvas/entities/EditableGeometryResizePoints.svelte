@@ -12,7 +12,7 @@
 		/** The ID of the canvas. */
 		canvasId: string;
 		/* The geometry to add points for. */
-		geometry: Omit<Geometry, 'id' | 'gardenId' | 'linesCoordinateIds' | 'date'>;
+		geometry: Omit<Geometry, 'id' | 'gardenId' | 'date'>;
 		/** The parent shape's current position, in local (pre-pan-zoom) canvas pixels. */
 		shapePosition: Position;
 		/** The parent shape's current rotation, in degrees. */

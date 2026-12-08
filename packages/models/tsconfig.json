@@ -6,5 +6,20 @@
 		"declaration": true,
 		"declarationMap": true
 	},
-	"include": ["src/**/*"]
+	"include": ["src/**/*"],
+	/**
+	 * The schema-authoring modules and the migrations are built by
+	 * tsconfig.jazz.json instead, without declarations: their inferred types
+	 * reach into jazz-tools submodules that declaration emit cannot name. They
+	 * are input to `jazz-tools generate`, and consumers take their types from
+	 * the generated bindings and each domain's types.ts instead.
+	 */
+	"exclude": [
+		"src/schema.ts",
+		"src/verify.ts",
+		"src/shared/**/*",
+		"src/*/schema.ts",
+		"src/*/permissions.ts",
+		"src/migrations/*.ts"
+	]
 }

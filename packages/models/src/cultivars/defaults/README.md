@@ -13,7 +13,7 @@ Not included: sprouting seeds, microgreens, and non-plant products.
 
 `index.ts` is a separate entry point, `@vdg-webapp/models/defaults`, so the data is only bundled where it is used.
 
-- `defaultCultivarRows()` gives the collection row and its cultivar rows, with stable ids, owned by nobody (a system collection). Insert them with a service token: the development seed and the demo do, and `triplit seed run defaults` loads only these.
+- `defaultCultivarRows()` gives the collection row and its cultivar rows, with stable ids, owned by nobody (a system collection). Insert them with a service token: the development seed and the demo do.
 - A garden inherits the collection through its own collection: see `gardenCultivarCollectionRow`, which `GardenController.create` uses for every new garden.
 - The JSON is also a cultivar collection export, so it can be loaded as a user's own collection with the editor's "Import JSON".
 

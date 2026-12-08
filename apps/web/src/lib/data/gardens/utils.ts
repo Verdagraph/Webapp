@@ -1,4 +1,5 @@
-import triplit from '$data/triplit';
+import controller from '$data/controller';
+import { gardenSlugQuery } from '$data/gardens/queries';
 /**
  * Names are assumed to be less than the
  * maximum ID length minus (GENERATED_KEY_RANDOM_SECTION_LENGTH + 1)
@@ -73,7 +74,7 @@ export async function generateGardenId(): Promise<string> {
 	for (let i = 0; i < MAX_PLANT_NAME_TRIES; i++) {
 		const id = generateGardenIdFromPlantName();
 
-		const existingGarden = await triplit.fetchOne(triplit.query('gardens').Id(id));
+		const existingGarden = await controller.db.one(gardenSlugQuery(id));
 		if (existingGarden == null) {
 			return id;
 		}
@@ -83,7 +84,7 @@ export async function generateGardenId(): Promise<string> {
 	for (let i = 0; i < MAX_PLANT_NAME_TRIES; i++) {
 		const id = generateGardenIdFromRandomString();
 
-		const existingGarden = await triplit.fetchOne(triplit.query('gardens').Id(id));
+		const existingGarden = await controller.db.one(gardenSlugQuery(id));
 		if (existingGarden == null) {
 			return id;
 		}

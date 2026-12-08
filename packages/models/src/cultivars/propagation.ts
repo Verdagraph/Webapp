@@ -1,6 +1,6 @@
 import { OriginEnumOptions } from '../plants/origin.js';
 import type { Origin } from '../plants/origin.js';
-import type { Cultivar } from './schema.js';
+import type { Cultivar } from './types.js';
 
 type OriginProfile = Cultivar['attributes']['origin'];
 

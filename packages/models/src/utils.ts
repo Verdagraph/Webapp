@@ -6,7 +6,7 @@ import { ZodType } from 'zod';
  * @param schema The schema to validate it against.
  * @returns A list of errors, or undefined if validation was successful.
  */
-export function validateField(value: any, schema: ZodType): string[] | undefined {
+export function validateField(value: unknown, schema: ZodType): string[] | undefined {
 	const parseResult = schema.safeParse(value);
 	if (parseResult.success) {
 		return;

@@ -6,7 +6,7 @@ import {
 	type Position
 } from '../../workspaces/index.js';
 import { type PlantExpectedObservationCommand } from '../commands.js';
-import { type Origin } from '../schema.js';
+import { type Origin } from '../types.js';
 import { addDays, deriveGeometry, dimensionOverridesForSize } from './common.js';
 
 /**

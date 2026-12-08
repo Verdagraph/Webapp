@@ -22,7 +22,7 @@
 		verdagraphContext.draftBuckets.list.map((bucket) => ({
 			value: bucket.id,
 			label:
-				bucket.creatorId === ctx.client.profile?.id
+				bucket.creatorId === ctx.client.profileId
 					? bucket.name
 					: `${bucket.name} (${bucket.creator?.username ?? 'unknown'})`
 		}))
@@ -68,7 +68,7 @@
 		plants: () => plants,
 		workspaces: () => workspaces,
 		plantDeleteHandler: (id) => {
-			ctx.controller.triplit.delete('plants', id);
+			ctx.controller.plants.delete(id);
 		}
 	});
 </script>
@@ -114,7 +114,7 @@
 							verdagraphContext.draftBuckets.toggleVisible(bucket.id)}
 					/>
 					<span
-						>{bucket.creatorId === ctx.client.profile?.id
+						>{bucket.creatorId === ctx.client.profileId
 							? bucket.name
 							: `${bucket.name} (${bucket.creator?.username ?? 'unknown'})`}</span
 					>

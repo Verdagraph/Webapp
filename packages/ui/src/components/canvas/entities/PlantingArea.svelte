@@ -21,7 +21,7 @@
 		/** The current position of the planting area in the workspace, in model quantity (meters). */
 		position: Position | null;
 		/** The geometry of the planting area. */
-		geometry: Omit<Geometry, 'id' | 'gardenId' | 'linesCoordinateIds' | 'date'>;
+		geometry: Omit<Geometry, 'id' | 'gardenId' | 'date'>;
 		/** If true, the planting area may be moved and resized. */
 		editable: boolean;
 		/** If true, the planting area is selected. */

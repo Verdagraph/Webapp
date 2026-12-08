@@ -1,6 +1,6 @@
 import { mergeAttributes } from '../utils/index.js';
 import { allCultivarNames, normalizeCultivarName } from './names.js';
-import type { Cultivar, CultivarCollection } from './schema.js';
+import type { Cultivar, CultivarCollection } from './types.js';
 
 const MAX_INHERITANCE_DEPTH = 16;
 
@@ -16,7 +16,7 @@ export function mergeCultivarChain(chain: Cultivar[]): Cultivar {
 		result = mergeAttributes(result, chain[i]);
 	}
 	if (chain.length > 1) {
-		result.tags = new Set(chain.flatMap((entry) => [...entry.tags]));
+		result.tags = [...new Set(chain.flatMap((entry) => entry.tags))];
 	}
 	return result;
 }

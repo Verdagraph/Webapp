@@ -1,195 +1,81 @@
-import { type Entity, Schema as S, or } from '@triplit/client';
+import { schema as s } from 'jazz-tools';
 
-import { userSchema } from '../users/schema.js';
+import {
+	GardenMembershipRoleEnumOptions,
+	GardenMembershipStatusEnumOptions,
+	GardenVisibilityEnumOptions
+} from './types.js';
 
-/**
- * Controls the visibility of the garden.
- * HIDDEN: the garden is visible only to those who are members.
- * UNLISTED: the garden is visibile to anyone but is not listed
- *     on any public page - a link is required.
- * PUBLIC: the garden is visible to anyone and may be searchable.
- */
-export const GardenVisibilityEnumOptions = ['HIDDEN', 'UNLISTED', 'PUBLIC'] as const;
-
-/**
- * Controls the level of access of a garden membership.
- * ADMIN: all actions are supported.
- * EDITOR: routine changes in model state are supported, such as adding plant models,
- *     while configuration changes such as garden attributes are not.
- * VIEWER: Read-only access.
- */
-export const GardenMembershipRoleEnumOptions = ['ADMIN', 'EDITOR', 'VIEWER'] as const;
-
-/**
- * Indicates the acceptance status of a garden membership.
- * CREATED: the invite has been created but no notification has been sent.
- * PENDING: a notification has been sent and is pending acceptance.
- * ACCEPTED: the membership has been accepted.
- */
-export const GardenMembershipStatusEnumOptions = [
-	'CREATED',
-	'PENDING',
-	'ACCEPTED'
-] as const;
-
-export const gardenSchema = S.Collections({
-	...userSchema,
-	/** Garden schema. */
-	gardens: {
-		schema: S.Schema({
-			/** URL-friendly shorthand - unique. */
-			id: S.Id(),
+export const gardenSchema = {
+	gardens: s.table(
+		{
+			/**
+			 * URL-friendly, human-readable identifier chosen by the user, which is
+			 * what the app routes on. It needs its own column because row ids are
+			 * UUIDs, and uniqueness is enforced by the controller, since there is
+			 * no unique constraint.
+			 */
+			slug: s.string(),
 
 			/** Non-unique name of the garden. */
-			name: S.String(),
+			name: s.string(),
 
 			/** Controls which non-users may view the garden. */
-			visibility: S.String({ enum: [...GardenVisibilityEnumOptions] }),
+			visibility: s.enum(...GardenVisibilityEnumOptions),
 
 			/** Optional description. */
-			description: S.String({ nullable: true, default: null }),
+			description: s.string().optional(),
 
 			/** Set to false for inactive gardens. */
-			isActive: S.Boolean({ default: true }),
+			isActive: s.boolean().default(true),
 
 			/**
 			 * User who created the garden.
 			 * Note that the creator has access through an admin membership.
 			 * If undefined, the original creator has left the garden.
 			 */
-			creatorId: S.String({ nullable: true }),
+			creatorId: s.uuid().optional(),
 
 			/** Set of users which have admin access. */
-			adminIds: S.Set(S.String()),
+			adminIds: s.array(s.uuid()),
 
 			/** Set of users which have editing access. */
-			editorIds: S.Set(S.String(), { default: S.Default.Set.empty() }),
+			editorIds: s.array(s.uuid()).default([]),
 
 			/** Set of users which have viewing access. */
-			viewerIds: S.Set(S.String(), { default: S.Default.Set.empty() }),
-
-			/** Date of garden creation. */
-			createdAt: S.Date({ default: S.Default.now() })
-		}),
-		relationships: {
-			creator: S.RelationById('profiles', '$creatorId'),
-			adminMemberships: S.RelationMany('gardenMemberships', {
-				where: [['userId', 'in', '$adminIds']]
-			}),
-			editorMemberships: S.RelationMany('gardenMemberships', {
-				where: [['userId', 'in', '$adminIds']]
-			}),
-			viewerMemberships: S.RelationMany('gardenMemberships', {
-				where: [['userId', 'in', '$adminIds']]
-			})
+			viewerIds: s.array(s.uuid()).default([])
 		},
-		permissions: {
-			anon: {
-				read: {
-					/** Allow anonymous reads if the garden is not hidden. */
-					filter: [['visibility', '!=', 'HIDDEN']]
-				}
-			},
-			user: {
-				read: {
-					/** Allow reads if the garden is not hidden or the user is a member. */
-					filter: [
-						or([
-							['visibility', '!=', 'HIDDEN'],
-							['adminIds', 'has', '$role.profileId'],
-							['editorIds', 'has', '$role.profileId'],
-							['viewerIds', 'has', '$role.profileId']
-						])
-					]
-				},
-				insert: {
-					/** Allow new gardens to be created by creators. */
-					filter: [['creatorId', '=', '$role.profileId']]
-				},
-				update: {
-					/** Restrict edit access to admins. */
-					filter: [['adminIds', 'has', '$role.profileId']]
-				}
-			}
+		{
+			creator: s.rel('profiles', 'creatorId'),
+			memberships: s.reverse('gardenMemberships', 'garden')
 		}
-	},
+	),
 
-	/** Garden membership schema. */
-	gardenMemberships: {
-		schema: S.Schema({
-			id: S.Id(),
-
+	gardenMemberships: s.table(
+		{
 			/** Garden the membership is in. */
-			gardenId: S.String(),
+			gardenId: s.uuid(),
 
 			/** User who is the subject of the membership. */
-			userId: S.String(),
+			userId: s.uuid(),
 
 			/** Role of the membership. */
-			role: S.String({ enum: [...GardenMembershipRoleEnumOptions] }),
+			role: s.enum(...GardenMembershipRoleEnumOptions),
 
 			/** User who created the membership. */
-			inviterId: S.String({ nullable: true }),
+			inviterId: s.uuid().optional(),
 
 			/** The acceptance status and acceptance date of the membership. */
-			status: S.String({ enum: [...GardenMembershipStatusEnumOptions] }),
-			acceptedAt: S.Date({ nullable: true, default: null }),
+			status: s.enum(...GardenMembershipStatusEnumOptions),
+			acceptedAt: s.timestamp().optional(),
 
 			/** Allows marking gardens as favorites in the menu. */
-			favorite: S.Boolean({ default: false })
-		}),
-		relationships: {
-			garden: S.RelationById('gardens', '$gardenId'),
-			user: S.RelationById('profiles', '$userId'),
-			inviter: S.RelationById('profiles', '$inviterId')
+			favorite: s.boolean().default(false)
 		},
-		permissions: {
-			anon: {
-				read: {
-					/** Allow anonymous reads if the garden is not hidden. */
-					filter: [['garden.visibility', '!=', 'HIDDEN']]
-				}
-			},
-			user: {
-				read: {
-					/** Allow reads if the garden is not hidden or the user is a member. */
-					filter: [
-						or([
-							['garden.visibility', '!=', 'HIDDEN'],
-							['garden.adminIds', 'has', '$role.profileId'],
-							['garden.editorIds', 'has', '$role.profileId'],
-							['garden.viewerIds', 'has', '$role.profileId']
-						])
-					]
-				},
-				insert: {
-					/** Allow new memberships to be created by admins. */
-					filter: [['garden.adminIds', 'has', '$role.profileId']]
-				},
-				update: {
-					/** Restrict membership updates to admins and subjects. */
-					filter: [
-						or([
-							['garden.adminIds', 'has', '$role.profileId'],
-							['userId', '=', '$role.profileId']
-						])
-					]
-				},
-				delete: {
-					/** Allow the membership to be revoked by an admin or deleted by the subject. */
-					filter: [
-						or([
-							['garden.adminIds', 'has', '$role.profileId'],
-							['userId', '=', '$role.accountId']
-						])
-					]
-				}
-			}
+		{
+			garden: s.rel('gardens', 'gardenId'),
+			user: s.rel('profiles', 'userId'),
+			inviter: s.rel('profiles', 'inviterId')
 		}
-	}
-});
-export type Garden = Entity<typeof gardenSchema, 'gardens'>;
-export type GardenMembership = Entity<typeof gardenSchema, 'gardenMemberships'>;
-export type GardenVisibility = (typeof GardenVisibilityEnumOptions)[number];
-export type GardenRole = (typeof GardenMembershipRoleEnumOptions)[number];
-export type GardenMembershipStatus = (typeof GardenMembershipStatusEnumOptions)[number];
+	)
+};

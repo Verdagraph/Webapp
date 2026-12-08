@@ -1,50 +1,82 @@
-import { TriplitClient as TriplitClientBase } from '@triplit/client';
+import type { InsertOf } from 'jazz-tools';
+import type { Db } from 'jazz-tools/backend';
 
+import { type ActionType, requiredRole } from './actionRoles.js';
 import { CultivarController } from './cultivars/controller.js';
+import { AppError } from './errors.js';
 import { GardenController } from './gardens/controller.js';
-import {
-	type ActionType,
-	AppError,
-	type Garden,
-	type User,
-	isUserAuthorized,
-	requiredRole,
-	schema
-} from './index.js';
+import { isUserAuthorized } from './gardens/utils.js';
+import { type Account, type Garden, type Profile, app } from './jazz.generated.js';
 import { ObservationController } from './observations/controller.js';
 import { PlantController } from './plants/controller.js';
 import { WorkspaceController } from './workspaces/controller.js';
 
-type TriplitClient = TriplitClientBase<typeof schema>;
+/** Re-exported so consumers can take the database type from this package alone. */
+export type { Db };
 
-export const CONTROLLER_CONTEXT_ID = 'TriplitController';
+/** The application's table bindings, as the generated module exports them. */
+export type AppBinding = typeof app;
+
+/** A signed-in caller: their public profile and their credentials row. */
+export type User = { account: Account; profile: Profile };
+
+/**
+ * The scope a transaction callback receives. Distinct from the db itself: its
+ * `insert` returns the row directly where the db's returns a write handle, and
+ * its writes settle with the transaction rather than individually. Shared so
+ * helpers which write inside a caller's transaction can state what they take.
+ */
+export type TransactionScope = Parameters<Parameters<Db['transaction']>[0]>[0];
+
+/**
+ * The patch `db.update` takes for a table: its insertable columns, each
+ * optional. Jazz has no draft-mutation form, so a partial update is built as
+ * a value of this type and handed over in one call.
+ */
+export type RowPatch<Table> = Partial<InsertOf<Table>>;
+
+export const CONTROLLER_CONTEXT_ID = 'Controller';
 
 export type ControllerContextParams = {
-	triplit: TriplitClient;
-	getClient: (triplit: TriplitClient) => Promise<User | null>;
+	db: Db;
+	app: AppBinding;
+	/** Returns the currently authenticated user, or null if unauthenticated. */
+	getClient: (db: Db) => Promise<User | null>;
 };
 
 /**
- * Controller class: singleton interface to the data layer.
- * Passed to controller functions to provide configurable behaviour.
- * @param triplit The Triplit client to perform operations on.
- * @param getClient A function for returning an authenticated user.
+ * Written out rather than inferred from `createController`: the inferred type
+ * names the generated module's internal `Types`, which it does not export, so
+ * declaration emit cannot reference it.
+ */
+export interface ControllerContext extends ControllerContextParams {
+	getClientOrError(): Promise<User>;
+	requireRole(
+		gardenSlug: string,
+		action: ActionType
+	): Promise<{ client: User; garden: Garden }>;
+	requireRoleForGardenId(
+		gardenId: string,
+		action: ActionType
+	): Promise<{ client: User; garden: Garden }>;
+}
+
+/**
+ * Singleton interface to the data layer, passed to every controller to provide
+ * configurable behaviour.
+ * @param params.db The database to read and write through.
+ * @param params.app The table bindings queries are built from.
+ * @param params.getClient A function returning the authenticated user.
  * @returns ControllerContext.
  */
-export function createController(params: ControllerContextParams) {
-	const gardenQuery = params.triplit.query('gardens').Id('$query.id');
+export function createController(params: ControllerContextParams): ControllerContext {
 	/**
-	 * Fetches the client's Account and Profile objects.
-	 * If the client fails to authenticate, an access refresh is attempted.
-	 * If this fails, an AppError is raised.
-	 * @returns The client.
+	 * Fetches the client's account and profile.
+	 * @returns The authenticated user.
 	 */
 	async function getClientOrError(): Promise<User> {
-		/** Return the client if authenticated. */
-		const client = await params.getClient(params.triplit);
-		if (client) {
-			return client;
-		}
+		const client = await params.getClient(params.db);
+		if (client) return client;
 
 		throw new AppError('Authentication failed.', {
 			nonFormErrors: ['Authentication failed. A login is required.']
@@ -52,32 +84,24 @@ export function createController(params: ControllerContextParams) {
 	}
 
 	/**
-	 * Given a garden and an action, retrieve the client
-	 * and throw an error if the client does not have at least
-	 * that role.
-	 * @param gardenId The garden to retrieve.
-	 * @param action The action to authorize for.
-	 * @returns The client and garden objects.
+	 * Retrieves a garden and throws unless the client holds at least the role
+	 * the action requires.
+	 * @param garden The garden to authorize against.
+	 * @param action The action to authorize.
+	 * @returns The client and garden.
 	 */
-	async function requireRole(
-		gardenId: string,
+	async function authorize(
+		garden: Garden | null,
 		action: ActionType
-	): Promise<{
-		client: User;
-		garden: Garden;
-	}> {
-		/** Retrieve client. */
+	): Promise<{ client: User; garden: Garden }> {
 		const client = await getClientOrError();
 
-		/** Retrieve garden. */
-		const garden = await params.triplit.fetchOne(gardenQuery.Vars({ id: gardenId }));
 		if (garden == null) {
 			throw new AppError('Garden key does not exist.', {
 				nonFormErrors: ['Garden key does not exist.']
 			});
 		}
 
-		/** Ensure client is of the specified role. */
 		const role = requiredRole(action);
 		if (!isUserAuthorized(garden, client.profile.id, role)) {
 			throw new AppError(`Requires ${role} access.`, {
@@ -88,21 +112,48 @@ export function createController(params: ControllerContextParams) {
 		return { client, garden };
 	}
 
+	/**
+	 * Authorizes an action against the garden a route addresses by slug.
+	 * @param gardenSlug The garden's user-facing slug, not its row id.
+	 * @param action The action to authorize.
+	 * @returns The client and garden.
+	 */
+	async function requireRole(gardenSlug: string, action: ActionType) {
+		return authorize(
+			await params.db.one(params.app.gardens.where({ slug: gardenSlug })),
+			action
+		);
+	}
+
+	/**
+	 * Authorizes an action against a garden already known by row id, which is
+	 * the case when it came from a fetched row's `gardenId` rather than a route.
+	 * @param gardenId The garden's row id.
+	 * @param action The action to authorize.
+	 * @returns The client and garden.
+	 */
+	async function requireRoleForGardenId(gardenId: string, action: ActionType) {
+		return authorize(
+			await params.db.one(params.app.gardens.where({ id: gardenId })),
+			action
+		);
+	}
+
 	return {
-		triplit: params.triplit,
+		db: params.db,
+		app: params.app,
 		getClient: params.getClient,
 		getClientOrError,
-		requireRole
+		requireRole,
+		requireRoleForGardenId
 	};
 }
-export type ControllerContext = ReturnType<typeof createController>;
 
 /**
- * The single write-side surface: one controller class instance per domain,
- * each bound to the same ControllerContext, so callers never import a
- * command function or a domain controller class directly. This is the only
- * place a future backend swap would need to change - every caller goes
- * through this interface instead.
+ * The single write-side surface: one controller instance per domain, all
+ * bound to the same context, so callers never import a controller class or a
+ * backend-specific context directly. This is the only place a future backend
+ * swap has to change.
  */
 export interface Commands extends ControllerContext {
 	gardens: GardenController;
@@ -113,8 +164,7 @@ export interface Commands extends ControllerContext {
 }
 
 /**
- * Builds the app-scoped Commands surface: one shared ControllerContext,
- * and one domain controller instance per domain bound to it.
+ * Builds the app-scoped Commands surface.
  * @param params Parameters for the controller context.
  * @returns Commands.
  */

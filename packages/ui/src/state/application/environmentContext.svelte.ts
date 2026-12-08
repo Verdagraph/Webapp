@@ -1,6 +1,10 @@
-import { useQuery } from '@triplit/svelte';
+import { QuerySubscription } from 'jazz-tools/svelte';
 
-import { type ControllerContext } from '@vdg-webapp/models';
+import {
+	type ControllerContext,
+	type Environment,
+	asEnvironment
+} from '@vdg-webapp/models';
 
 import type { GardenContext } from './gardenContext.svelte';
 
@@ -12,13 +16,12 @@ export function createEnvironmentContext(
 	garden: GardenContext
 ) {
 	/** Queries all environments in the garden. */
-	const environmentsQuery = $derived(
-		useQuery(
-			controller.triplit,
-			controller.triplit.query('environments').Where('gardenId', '=', garden.id)
-		)
+	const environmentsQuery = new QuerySubscription(() =>
+		garden.id ? controller.app.environments.where({ gardenId: garden.id }) : undefined
 	);
-	const environments = $derived(environmentsQuery.results ?? []);
+	const environments: Environment[] = $derived(
+		(environmentsQuery.current ?? []).map(asEnvironment)
+	);
 
 	return {
 		get environments() {

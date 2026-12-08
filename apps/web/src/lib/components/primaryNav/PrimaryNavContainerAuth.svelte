@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { useQuery } from '@triplit/svelte';
+	import { QuerySubscription } from 'jazz-tools/svelte';
 	import type { Snippet } from 'svelte';
 
 	import type { Garden } from '@vdg-webapp/models';
@@ -9,10 +9,8 @@
 		adminGardensQuery,
 		editorGardensQuery,
 		favoriteMembershipsQuery,
-		gardenQuery,
 		viewerGardensQuery
 	} from '$data/gardens/queries';
-	import triplit from '$data/triplit';
 
 	import PrimaryNav from './PrimaryNav.svelte';
 	import {
@@ -31,43 +29,47 @@
 	const ctx = getAppContext();
 
 	/* Queries */
-	let activeGarden = $derived(
-		useQuery(triplit, gardenQuery.Vars({ id: ctx.garden.id }))
+	const profileId = $derived(ctx.client.profileId);
+	const favoriteMemberships = new QuerySubscription(() =>
+		profileId ? favoriteMembershipsQuery(profileId) : undefined
 	);
-	let favoriteMemberships = useQuery(triplit, favoriteMembershipsQuery);
-	let adminGardens = useQuery(triplit, adminGardensQuery);
-	let editorGardens = useQuery(triplit, editorGardensQuery);
-	let viewerGardens = useQuery(triplit, viewerGardensQuery);
+	const adminGardens = new QuerySubscription(() =>
+		profileId ? adminGardensQuery(profileId) : undefined
+	);
+	const editorGardens = new QuerySubscription(() =>
+		profileId ? editorGardensQuery(profileId) : undefined
+	);
+	const viewerGardens = new QuerySubscription(() =>
+		profileId ? viewerGardensQuery(profileId) : undefined
+	);
 
 	/** Retrieve the tabs. */
 	let gardensTab = $derived.by(() => {
 		/** Include all associated gardens ordered from favorites to viewerships. */
 		const mostRelevantGardens: Garden[] = [];
-		if (favoriteMemberships.results) {
+		if (favoriteMemberships.current) {
 			mostRelevantGardens.push(
-				...(favoriteMemberships.results
+				...(favoriteMemberships.current
 					.map((membership) => membership.garden)
 					.filter((garden) => garden != null) ?? [])
 			);
 		}
-		if (adminGardens.results) {
-			mostRelevantGardens.push(...adminGardens.results);
+		if (adminGardens.current) {
+			mostRelevantGardens.push(...adminGardens.current);
 		}
-		if (editorGardens.results) {
-			mostRelevantGardens.push(...editorGardens.results);
+		if (editorGardens.current) {
+			mostRelevantGardens.push(...editorGardens.current);
 		}
-		if (viewerGardens.results) {
-			mostRelevantGardens.push(...viewerGardens.results);
+		if (viewerGardens.current) {
+			mostRelevantGardens.push(...viewerGardens.current);
 		}
 		return getGardensAuthTab(mostRelevantGardens);
 	});
 
+	/** The garden context already subscribes to the active garden. */
 	let gardenTabs = $derived.by(() => {
-		if (activeGarden.results && activeGarden.results[0]) {
-			return getGardenSpecifcTabs(activeGarden.results[0]);
-		} else {
-			return [];
-		}
+		const activeGarden = ctx.garden.garden;
+		return activeGarden ? getGardenSpecifcTabs(activeGarden) : [];
 	});
 
 	let profileTab = $derived.by(() => {

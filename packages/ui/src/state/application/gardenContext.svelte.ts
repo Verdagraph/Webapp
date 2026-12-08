@@ -1,7 +1,12 @@
-import { useQuery } from '@triplit/svelte';
+import { QuerySubscriptionOne } from 'jazz-tools/svelte';
 
-import { type ControllerContext, type GardenRole } from '@vdg-webapp/models';
-import { type ActionType, requiredRole as getRequiredRole } from '@vdg-webapp/models';
+import {
+	type ActionType,
+	type ControllerContext,
+	type Garden,
+	type GardenRole,
+	requiredRole as getRequiredRole
+} from '@vdg-webapp/models';
 
 import { type ClientContext } from './client.svelte';
 
@@ -15,20 +20,25 @@ export function createGardenContext(
 	client: ClientContext
 ) {
 	let id = $state('');
-	const gardenQuery = $derived(
-		useQuery(controller.triplit, controller.triplit.query('gardens').Id(id))
+	/**
+	 * One subscription for the life of the context: the getter reads `id`, so
+	 * Jazz re-runs the query when it changes rather than being rebuilt.
+	 */
+	const gardenQuery = new QuerySubscriptionOne(() =>
+		id ? controller.app.gardens.where({ id }) : undefined
 	);
-	const garden = $derived(gardenQuery.results ? gardenQuery.results[0] : null);
+	const garden: Garden | null = $derived(gardenQuery.current ?? null);
 	const role: GardenRole | null = $derived.by(() => {
-		if (!client.profile || !garden) {
+		const profileId = client.profileId;
+		if (!profileId || !garden) {
 			return null;
 		}
 
-		if (garden.adminIds.has(client.profile.id)) {
+		if (garden.adminIds.includes(profileId)) {
 			return 'ADMIN';
-		} else if (garden.editorIds.has(client.profile.id)) {
+		} else if (garden.editorIds.includes(profileId)) {
 			return 'EDITOR';
-		} else if (garden.viewerIds.has(client.profile.id)) {
+		} else if (garden.viewerIds.includes(profileId)) {
 			return 'VIEWER';
 		}
 
@@ -41,8 +51,8 @@ export function createGardenContext(
 	 * @returns If true, the user is authorized.
 	 */
 	function authorize(action: ActionType): boolean {
-		/** False for a null garden or user role. */
-		if (id === null || role === null) {
+		/** False for an unset garden or a user with no role. */
+		if (!id || role === null) {
 			return false;
 		}
 
@@ -64,6 +74,9 @@ export function createGardenContext(
 	return {
 		get id() {
 			return id;
+		},
+		get garden() {
+			return garden;
 		},
 		get role() {
 			return role;

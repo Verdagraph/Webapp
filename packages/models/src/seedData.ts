@@ -17,9 +17,8 @@ import { type Position, historyGetRange } from './workspaces/index.js';
  * A representative slice of a real garden - three cultivars across three
  * origins, and six plants spanning already-growing, already-expired,
  * not-yet-started, mid-harvest, and still-drafted - shared by
- * packages/models/triplit/seeds/seed.ts (the local dev Triplit server
- * apps/web connects to) and apps/demo's own in-browser seed (apps/demo/src/
- * lib/seeds/). Both need the same cultivar/plant/draft-bucket content; they
+ * apps/demo's own in-browser seed (apps/demo/src/lib/seeds/) and any
+ * development seed. Both need the same cultivar/plant/draft-bucket content; they
  * differ only in the garden/user/workspace scaffolding around it (the dev
  * seed also exercises multiple gardens and membership roles that the
  * single-user demo has no use for), so only that shared slice lives here -
@@ -36,10 +35,13 @@ const cultivarCollectionId = DEFAULT_CULTIVAR_COLLECTION_ID;
 export const lettuce: Cultivar = {
 	id: 'lettuce',
 	collectionId: cultivarCollectionId,
+	gardenId: null,
+	scientificName: null,
+	parentId: null,
 	category: 'VEGETABLE',
-	tags: new Set(),
+	tags: [],
 	name: 'lettuce',
-	names: new Set(['leaf lettuce']),
+	names: ['leaf lettuce'],
 	abbreviation: 'Le',
 	description: 'A fast-growing, cold-hardy leafy green.',
 	attributes: {
@@ -59,10 +61,10 @@ export const lettuce: Cultivar = {
 		},
 		origin: {
 			preferred: 'SEED_TO_TRANSPLANT',
-			allowed: new Set(['DIRECT_SEED', 'SEED_TO_TRANSPLANT', 'SEEDLING_TO_TRANSPLANT'])
+			allowed: ['DIRECT_SEED', 'SEED_TO_TRANSPLANT', 'SEEDLING_TO_TRANSPLANT']
 		},
 		sowing: {
-			sunExposure: new Set(['PARTIAL_SHADE']),
+			sunExposure: ['PARTIAL_SHADE'],
 			plantingDepth: exactRange(0.003),
 			rowSpacing: exactRange(0.3)
 		},
@@ -81,10 +83,13 @@ export const lettuce: Cultivar = {
 export const tomato: Cultivar = {
 	id: 'tomato',
 	collectionId: cultivarCollectionId,
+	gardenId: null,
+	scientificName: null,
+	parentId: null,
 	category: 'VEGETABLE',
-	tags: new Set(),
+	tags: [],
 	name: 'tomato',
-	names: new Set(['tomatoes', 'love apple']),
+	names: ['tomatoes', 'love apple'],
 	abbreviation: 'To',
 	description: 'A frost-tender fruiting crop, started indoors and transplanted out.',
 	attributes: {
@@ -104,10 +109,10 @@ export const tomato: Cultivar = {
 		},
 		origin: {
 			preferred: 'SEED_TO_TRANSPLANT',
-			allowed: new Set(['DIRECT_SEED', 'SEED_TO_TRANSPLANT', 'SEEDLING_TO_TRANSPLANT'])
+			allowed: ['DIRECT_SEED', 'SEED_TO_TRANSPLANT', 'SEEDLING_TO_TRANSPLANT']
 		},
 		sowing: {
-			sunExposure: new Set(['FULL_SUN']),
+			sunExposure: ['FULL_SUN'],
 			plantingDepth: exactRange(0.006),
 			rowSpacing: exactRange(0.9)
 		},
@@ -126,10 +131,13 @@ export const tomato: Cultivar = {
 export const carrot: Cultivar = {
 	id: 'carrot',
 	collectionId: cultivarCollectionId,
+	gardenId: null,
+	scientificName: null,
+	parentId: null,
 	category: 'VEGETABLE',
-	tags: new Set(),
+	tags: [],
 	name: 'carrot',
-	names: new Set(['carrots']),
+	names: ['carrots'],
 	abbreviation: 'Ca',
 	description: 'A direct-seeded root crop that does not transplant well.',
 	attributes: {
@@ -146,9 +154,9 @@ export const carrot: Cultivar = {
 				firstFrost: { open: -70, close: -20 }
 			}
 		},
-		origin: { preferred: 'DIRECT_SEED', allowed: new Set(['DIRECT_SEED']) },
+		origin: { preferred: 'DIRECT_SEED', allowed: ['DIRECT_SEED'] },
 		sowing: {
-			sunExposure: new Set(['FULL_SUN']),
+			sunExposure: ['FULL_SUN'],
 			plantingDepth: exactRange(0.006),
 			rowSpacing: exactRange(0.3)
 		},
@@ -212,6 +220,7 @@ function buildSeedPlant(input: {
 	const geometryRows = geometries.map((geometry, index) => ({
 		id: `${input.plantId}-expected-geometry-${index}`,
 		gardenId: input.gardenId,
+		geometryHistoryId,
 		name: geometry.name,
 		type: geometry.type,
 		date: geometry.date,
@@ -223,7 +232,6 @@ function buildSeedPlant(input: {
 		polygonRadius: geometry.polygonRadius,
 		ellipseLength: geometry.ellipseLength,
 		ellipseWidth: geometry.ellipseWidth,
-		linesCoordinateIds: new Set<string>(),
 		linesClosed: geometry.linesClosed
 	}));
 
@@ -232,14 +240,14 @@ function buildSeedPlant(input: {
 			id: `${input.plantId}-expected-observation-${index}`,
 			gardenId: input.gardenId,
 			type: observation.type,
-			entityIds: new Set([expectedLifespanId]),
+			entityIds: [expectedLifespanId],
 			date: observation.date
 		})),
 		...recordedObservations.map((observation, index) => ({
 			id: `${input.plantId}-recorded-observation-${index}`,
 			gardenId: input.gardenId,
 			type: observation.type,
-			entityIds: new Set([recordedLifespanId]),
+			entityIds: [recordedLifespanId],
 			date: observation.date,
 			data: observation.data
 		}))
@@ -275,26 +283,20 @@ function buildSeedPlant(input: {
 			},
 			{ id: recordedLifespanId, gardenId: input.gardenId, origin: input.origin }
 		],
-		geometryHistories: [
-			{
-				id: geometryHistoryId,
-				gardenId: input.gardenId,
-				geometryIds: new Set(geometryRows.map((geometry) => geometry.id))
-			}
-		],
+		geometryHistories: [{ id: geometryHistoryId, gardenId: input.gardenId }],
 		geometries: geometryRows,
 		locationHistories: [
 			{
 				id: locationHistoryId,
 				gardenId: input.gardenId,
-				locationIds: new Set([locationId]),
-				workspaceIds: new Set([input.workspaceId])
+				workspaceIds: [input.workspaceId]
 			}
 		],
 		locations: [
 			{
 				id: locationId,
 				gardenId: input.gardenId,
+				locationHistoryId,
 				workspaceId: location.workspaceId,
 				x: location.coordinate.x,
 				y: location.coordinate.y,

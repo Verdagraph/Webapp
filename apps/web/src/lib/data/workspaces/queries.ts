@@ -1,35 +1,14 @@
-import triplit from '$data/triplit';
+import { app } from '@vdg-webapp/models';
 
-export const workspaceQuery = triplit.query('workspaces').Id('$query.id');
+/**
+ * Query builders rather than query constants: Jazz has no query-variable
+ * substitution, so each takes the values Triplit used to fill in from `$query`.
+ *
+ * `gardenId` is the garden's row id, not the slug the URL carries. The route
+ * loaders resolve one to the other.
+ */
 
-export const workspaceSlugQuery = triplit.query('workspaces').Where([
-	['gardenId', '=', '$query.gardenId'],
-	['slug', '=', '$query.workspaceSlug']
-]);
+export const workspacesQuery = (gardenId: string) => app.workspaces.where({ gardenId });
 
-export const workspacesQuery = triplit
-	.query('workspaces')
-	.Where(['gardenId', '=', '$query.gardenId']);
-
-export const plantingAreaIdsQuery = triplit
-	.query('plantingAreas')
-	.Where(['locationHistory.workspaceIds', 'has', '$query.workspaceId'])
-	.Select(['id']);
-
-export const plantingAreaQuery = triplit
-	.query('plantingAreas')
-	.Id('$query.plantingAreaId')
-	.Include('geometry', (rel) => rel('geometry').Include('linesCoordinates'))
-	.Include('locationHistory', (rel) => rel('locationHistory').Include('locations'))
-	.Limit(1);
-
-export const plantingAreasQuery = triplit
-	.query('plantingAreas')
-	.Where('id', 'in', '$query.ids')
-	.Include('geometry', (rel) => rel('geometry').Include('linesCoordinates'))
-	.Include('locationHistory', (rel) => rel('locationHistory').Include('locations'));
-
-export const plantingAreaSelectionQuery = triplit
-	.query('plantingAreas')
-	.Where('id', 'in', '$query.plantingAreaIds')
-	.Select(['id', 'name']);
+export const workspaceSlugQuery = (gardenId: string, slug: string) =>
+	app.workspaces.where({ gardenId, slug });

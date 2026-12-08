@@ -8,7 +8,7 @@ import {
 	cultivarFields
 } from './commands.js';
 import { allCultivarNames, normalizeCultivarName } from './names.js';
-import { type Cultivar, type CultivarCollection } from './schema.js';
+import { type Cultivar, type CultivarCollection } from './types.js';
 
 /** Bump when the export format changes incompatibly. */
 export const CULTIVAR_COLLECTION_EXPORT_VERSION = 1;
