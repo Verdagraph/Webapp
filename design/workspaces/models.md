@@ -56,6 +56,7 @@ classDiagram
         locations: Location, ordered by date
     }
     class Coordinate {
+        pathIndex: number
         x: number
         y: number
         z: number
@@ -133,4 +134,8 @@ The Location model describes a position within a particular workspace. A Locatio
 
 # Coordinate
 
-The Coordinate model describes a position without reference to a workspace. It is used in the LinesAttributes to define an array of points. Because it is an array rather than a set, a Coordinate's place in its geometry's path is itself data, and is recorded alongside the geometry's membership rather than being derived from any attribute of the point.
+The Coordinate model describes a position without reference to a workspace. It is used in the LinesAttributes to define an array of points.
+
+## pathIndex
+
+Because the points form a path rather than a set, a Coordinate's place in its geometry is itself data: the same points in another order describe another shape, and nothing about a point's position records which one it is. The index states it, counting from zero. Geometries and Locations need no equivalent, since a history is ordered by the date each entry applies.

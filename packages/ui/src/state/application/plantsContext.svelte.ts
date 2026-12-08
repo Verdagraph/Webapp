@@ -3,13 +3,11 @@ import { QuerySubscription } from 'jazz-tools/svelte';
 import {
 	type ControllerContext,
 	type Cultivar,
-	type GeometryHistory,
 	type Lifespan,
 	type Plant,
 	type PlantObservation,
 	PlantObservationIds,
-	asCultivarAttributes,
-	orderByIds
+	asCultivarAttributes
 } from '@vdg-webapp/models';
 
 import type { CultivarContext } from './cultivarContext.svelte';
@@ -34,8 +32,16 @@ export function createPlantsContext(
 		if (!garden.id) {
 			return undefined;
 		}
+		/**
+		 * Every level is ordered by the column that defines its order, so nothing
+		 * has to be sorted again once it arrives.
+		 */
 		const lifespanInclude = {
-			geometryHistory: { geometries: { linesCoordinates: true } },
+			geometryHistory: {
+				geometries: controller.app.geometries.orderBy('date').include({
+					linesCoordinates: controller.app.coordinates.orderBy('pathIndex')
+				})
+			},
 			locationHistory: { locations: controller.app.locations.orderBy('date') }
 		} as const;
 		return controller.app.plants.where({ gardenId: garden.id }).include({
@@ -76,30 +82,10 @@ export function createPlantsContext(
 	type StoredLifespan = NonNullable<(typeof storedPlants)[number]['expectedLifespan']>;
 
 	/**
-	 * Puts a geometry history's members in order: the geometries by date, and
-	 * each one's points by the id array that records their path.
+	 * Fills a stored lifespan's related rows in, or null when it has none. Its
+	 * histories arrive ordered; only the observations have to be matched up,
+	 * since they name their lifespan in an array column rather than a relation.
 	 */
-	function orderGeometryHistory(
-		history: StoredLifespan['geometryHistory']
-	): GeometryHistory | null {
-		if (!history) {
-			return null;
-		}
-		return {
-			...history,
-			geometries: [...history.geometries]
-				.sort((first, second) => first.date.getTime() - second.date.getTime())
-				.map((geometry) => ({
-					...geometry,
-					linesCoordinates: orderByIds(
-						geometry.linesCoordinates,
-						geometry.linesCoordinateIds
-					)
-				}))
-		};
-	}
-
-	/** Fills a stored lifespan's related rows in, or null when it has none. */
 	function assembleLifespan(
 		lifespan: StoredLifespan | null | undefined
 	): Lifespan | null {
@@ -108,7 +94,7 @@ export function createPlantsContext(
 		}
 		return {
 			...lifespan,
-			geometryHistory: orderGeometryHistory(lifespan.geometryHistory),
+			geometryHistory: lifespan.geometryHistory ?? null,
 			locationHistory: lifespan.locationHistory ?? null,
 			observations: observationsByEntityId.get(lifespan.id) ?? []
 		};

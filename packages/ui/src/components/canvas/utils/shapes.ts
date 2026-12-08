@@ -71,7 +71,7 @@ function getRegularPolygonPoints(numSides: number, radius: number): string {
  */
 export function getShapeAttributes(
 	canvas: CanvasContext,
-	geometry: Omit<Geometry, 'id' | 'gardenId' | 'date' | 'linesCoordinateIds'>,
+	geometry: Omit<Geometry, 'id' | 'gardenId' | 'date'>,
 	forceLinesClosed: boolean = false
 ): ShapeAttributes {
 	switch (geometry.type) {

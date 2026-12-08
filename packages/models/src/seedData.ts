@@ -232,7 +232,6 @@ function buildSeedPlant(input: {
 		polygonRadius: geometry.polygonRadius,
 		ellipseLength: geometry.ellipseLength,
 		ellipseWidth: geometry.ellipseWidth,
-		linesCoordinateIds: [],
 		linesClosed: geometry.linesClosed
 	}));
 
@@ -284,19 +283,12 @@ function buildSeedPlant(input: {
 			},
 			{ id: recordedLifespanId, gardenId: input.gardenId, origin: input.origin }
 		],
-		geometryHistories: [
-			{
-				id: geometryHistoryId,
-				gardenId: input.gardenId,
-				geometryIds: geometryRows.map((geometry) => geometry.id)
-			}
-		],
+		geometryHistories: [{ id: geometryHistoryId, gardenId: input.gardenId }],
 		geometries: geometryRows,
 		locationHistories: [
 			{
 				id: locationHistoryId,
 				gardenId: input.gardenId,
-				locationIds: [locationId],
 				workspaceIds: [input.workspaceId]
 			}
 		],

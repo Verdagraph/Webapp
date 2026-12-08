@@ -101,51 +101,55 @@ export default function plantingAreasSeed(): BulkInsert<typeof schema> {
 				id: 'lines1',
 				type: 'LINES',
 				date: earlyDate,
-				linesClosed: true,
-				linesCoordinateIds: [
-					'lines1coord1',
-					'lines1coord2',
-					'lines1coord3',
-					'lines1coord4',
-					'lines1coord5',
-					'lines1coord6'
-				]
+				linesClosed: true
 			}
 		],
 		coordinates: [
 			{
 				gardenId: garden.id,
 				id: 'lines1coord1',
+				geometryId: 'lines1',
+				pathIndex: 0,
 				x: 0,
 				y: 0
 			},
 			{
 				gardenId: garden.id,
 				id: 'lines1coord2',
+				geometryId: 'lines1',
+				pathIndex: 1,
 				x: 0,
 				y: 1
 			},
 			{
 				gardenId: garden.id,
 				id: 'lines1coord3',
+				geometryId: 'lines1',
+				pathIndex: 2,
 				x: 1 / 2,
 				y: 1
 			},
 			{
 				gardenId: garden.id,
 				id: 'lines1coord4',
+				geometryId: 'lines1',
+				pathIndex: 3,
 				x: 1 / 2,
 				y: 1 / 2
 			},
 			{
 				gardenId: garden.id,
 				id: 'lines1coord5',
+				geometryId: 'lines1',
+				pathIndex: 4,
 				x: 1,
 				y: 1 / 2
 			},
 			{
 				gardenId: garden.id,
 				id: 'lines1coord6',
+				geometryId: 'lines1',
+				pathIndex: 5,
 				x: 1,
 				y: 0
 			}
@@ -154,44 +158,39 @@ export default function plantingAreasSeed(): BulkInsert<typeof schema> {
 			{
 				gardenId: garden.id,
 				workspaceIds: [workspace.id],
-				id: 'rectangle1',
-				locationIds: ['rectangle1pos1']
+				id: 'rectangle1'
 			},
 			{
 				gardenId: garden.id,
 				workspaceIds: [workspace.id],
-				id: 'rectangle2',
-				locationIds: ['rectangle2pos1']
+				id: 'rectangle2'
 			},
 			{
 				gardenId: garden.id,
 				workspaceIds: [workspace.id],
-				id: 'ellipse1',
-				locationIds: ['ellipse1pos1']
+				id: 'ellipse1'
 			},
 			{
 				gardenId: garden.id,
 				workspaceIds: [workspace.id],
-				id: 'ellipse2',
-				locationIds: ['ellipse2pos1']
+				id: 'ellipse2'
 			},
 			{
 				gardenId: garden.id,
 				workspaceIds: [workspace.id],
-				id: 'polygon1',
-				locationIds: ['polygon1pos1', 'polygon1pos2', 'polygon1pos3']
+				id: 'polygon1'
 			},
 			{
 				gardenId: garden.id,
 				workspaceIds: [workspace.id],
-				id: 'lines1',
-				locationIds: ['lines1pos1']
+				id: 'lines1'
 			}
 		],
 		locations: [
 			{
 				gardenId: garden.id,
 				workspaceId: workspace.id,
+				locationHistoryId: 'rectangle1',
 				id: 'rectangle1pos1',
 				date: earlyDate,
 				x: 1 + 1 / 2,
@@ -200,6 +199,7 @@ export default function plantingAreasSeed(): BulkInsert<typeof schema> {
 			{
 				gardenId: garden.id,
 				workspaceId: workspace.id,
+				locationHistoryId: 'rectangle2',
 				id: 'rectangle2pos1',
 				date: earlyDate,
 				x: 3,
@@ -208,6 +208,7 @@ export default function plantingAreasSeed(): BulkInsert<typeof schema> {
 			{
 				gardenId: garden.id,
 				workspaceId: workspace.id,
+				locationHistoryId: 'ellipse1',
 				id: 'ellipse1pos1',
 				date: earlyDate,
 				x: 5,
@@ -216,6 +217,7 @@ export default function plantingAreasSeed(): BulkInsert<typeof schema> {
 			{
 				gardenId: garden.id,
 				workspaceId: workspace.id,
+				locationHistoryId: 'ellipse2',
 				id: 'ellipse2pos1',
 				date: earlyDate,
 				x: 6 + 1 / 2,
@@ -224,6 +226,7 @@ export default function plantingAreasSeed(): BulkInsert<typeof schema> {
 			{
 				gardenId: garden.id,
 				workspaceId: workspace.id,
+				locationHistoryId: 'polygon1',
 				id: 'polygon1pos1',
 				date: earlyDate,
 				x: 4 + 1 / 2,
@@ -232,6 +235,7 @@ export default function plantingAreasSeed(): BulkInsert<typeof schema> {
 			{
 				gardenId: garden.id,
 				workspaceId: workspace.id,
+				locationHistoryId: 'polygon1',
 				id: 'polygon1pos2',
 				date: addToDate(currentDay, -3),
 				x: 4,
@@ -240,6 +244,7 @@ export default function plantingAreasSeed(): BulkInsert<typeof schema> {
 			{
 				gardenId: garden.id,
 				workspaceId: workspace.id,
+				locationHistoryId: 'polygon1',
 				id: 'polygon1pos3',
 				date: addToDate(currentDay, 3),
 				x: 6 + 1 / 2,
@@ -248,6 +253,7 @@ export default function plantingAreasSeed(): BulkInsert<typeof schema> {
 			{
 				gardenId: garden.id,
 				workspaceId: workspace.id,
+				locationHistoryId: 'lines1',
 				id: 'lines1pos1',
 				date: earlyDate,
 				x: 1,

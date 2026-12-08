@@ -342,26 +342,40 @@ into an ordered relation. Jazz relations are strictly foreign-key-column based, 
 array had nothing to resolve it, and the first port stitched each level together by hand
 in a `historyAssembly.svelte.ts`.
 
-**Resolved by moving to native to-many relations and keeping the arrays for order.** Each
-child now carries its parent (`coordinates.geometryId`, `geometries.geometryHistoryId`,
-`locations.locationHistoryId`) with a matching `s.reverse` on the parent, so `include`
-resolves the whole tree in one query - three levels deep for a plant. The id arrays stay,
-because a relation has no order and nothing else on a coordinate records its place in a
-LINES path. `historyAssembly.svelte.ts` is deleted.
+**Resolved by moving to native to-many relations, with the order as a column.** Each
+child carries its parent (`coordinates.geometryId`, `geometries.geometryHistoryId`,
+`locations.locationHistoryId`) with a matching `s.reverse`, so `include` resolves the
+whole tree in one query - three levels deep for a plant - and `include` takes a query
+builder per relation, so each level is ordered by the column that defines its order.
+`historyAssembly.svelte.ts` is deleted, and so are all three id arrays.
 
-The split to keep straight: **the relation is membership, the array is order.** Reads go
-through the relation, so a child the array has lost still appears rather than silently
-vanishing; `orderByIds` in `workspaces/utils.ts` puts the listed rows in order and keeps
-unlisted ones, last, instead of dropping them. Geometries and locations are ordered by
-their own `date` column in the query, so only `linesCoordinateIds` is load-bearing for
-order - the other two arrays are membership lists kept in step with the relation, and
-could be dropped if that duplication proves annoying.
+Ordering is a column rather than an array for one reason: **order is not derivable, so it
+has to be stored, and the child is the only place where storing it does not duplicate the
+relation.** Geometries and locations already had one - a history is ordered by the `date`
+each entry applies - so they needed nothing new. A coordinate had none: its place in a
+path is a fact about the path, and the same points in another order are another shape, so
+`coordinates.pathIndex` states it.
 
-Writes now insert the parent first so each child can carry its id, then write the order
-array as a follow-up update, since the ids only exist once the rows do. The harness
-asserts both halves agree, which is the failure this shape invites: a point reachable
-through `include` but missing from the array would render out of place, and one in the
-array but not the relation would not render at all.
+The alternative considered and rejected was ordering by `$createdAt`, which is what
+Triplit did and costs no column. It works with today's write path, which only ever
+rewrites the whole list positionally, but it makes the shape a side effect of row-creation
+history: a mid-path vertex insert would have to delete and recreate every later point, and
+an order once wrong cannot be corrected. `pathIndex` was chosen on the expectation that
+mid-path vertex editing arrives - if it never does, `$createdAt` would have been enough.
+
+Why not keep the arrays alongside the relations: Jazz has no ordered-list CRDT. Columns
+default to LWW and `.merge()` offers only `counter`, `g-set` (unions arrays, never
+removes, loses order) and the text strategies. So an array is one LWW value - a concurrent
+edit by two people keeps one and discards the other - while the coordinates' own x/y are
+already per-row LWW. The array would have protected the ordering of a shape whose
+positions have no such protection, at the cost of a second source of truth to keep in
+step. Per-row indices can collide under a concurrent reorder, which needs a deterministic
+tie-break, but that is the exposure x/y already carries.
+
+Writes insert the parent first so each child can carry its id and its position, with no
+follow-up update: `geometryCreate` and `geometryHistoryCreate` are each one pass now.
+`locationHistories.workspaceIds` survives as the one denormalization, because it exists to
+find a workspace's planting areas without reading every location, not to order anything.
 
 #### Finding: the Triplit `in`-subscription workaround can be dropped
 

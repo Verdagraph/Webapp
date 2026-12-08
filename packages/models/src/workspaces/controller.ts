@@ -25,7 +25,7 @@ import {
 	type WorkspaceCreateCommand,
 	type WorkspaceUpdateCommand
 } from '../workspaces/commands.js';
-import { historySelectDay, orderByIds } from '../workspaces/utils.js';
+import { historySelectDay } from '../workspaces/utils.js';
 
 /**
  * Inserts a geometry, along with the coordinates a LINES geometry needs.
@@ -44,9 +44,8 @@ export async function geometryCreate(
 ): Promise<Geometry> {
 	/**
 	 * The geometry is inserted before its points, because each point carries the
-	 * geometry's id: that is what makes `linesCoordinates` resolvable by
-	 * `include`. The order array can only be written once the ids exist, so it
-	 * follows as an update.
+	 * geometry's id and its place in the path: that is what makes
+	 * `linesCoordinates` resolvable, and orderable, by `include`.
 	 */
 	const geometry = await transaction.insert(app.geometries, {
 		gardenId,
@@ -69,19 +68,17 @@ export async function geometryCreate(
 		return geometry;
 	}
 
-	const linesCoordinateIds: string[] = [];
-	for (const point of data.linesCoordinates) {
-		const coordinate = await transaction.insert(app.coordinates, {
+	for (const [pathIndex, point] of data.linesCoordinates.entries()) {
+		await transaction.insert(app.coordinates, {
 			gardenId,
 			geometryId: geometry.id,
+			pathIndex,
 			x: point.x,
 			y: point.y
 		});
-		linesCoordinateIds.push(coordinate.id);
 	}
-	transaction.update(app.geometries, geometry.id, { linesCoordinateIds });
 
-	return { ...geometry, linesCoordinateIds };
+	return geometry;
 }
 
 /**
@@ -101,20 +98,11 @@ export async function geometryHistoryCreate(
 	/** Inserted first, so each geometry can carry the history's id. */
 	const history = await transaction.insert(app.geometryHistories, { gardenId });
 
-	const geometryIds: string[] = [];
 	for (const geometryData of geometries) {
-		const geometry = await geometryCreate(
-			gardenId,
-			geometryData,
-			app,
-			transaction,
-			history.id
-		);
-		geometryIds.push(geometry.id);
+		await geometryCreate(gardenId, geometryData, app, transaction, history.id);
 	}
-	transaction.update(app.geometryHistories, history.id, { geometryIds });
 
-	return { ...history, geometryIds };
+	return history;
 }
 
 /**
@@ -136,11 +124,10 @@ export async function locationHistoryCreate(
 	/** Inserted first, so each location can carry the history's id. */
 	const history = await transaction.insert(app.locationHistories, { gardenId });
 
-	const locationIds: string[] = [];
 	/** The workspaces the history passes through, each listed once. */
 	const workspaceIds: string[] = [];
 	for (const locationData of locations) {
-		const location = await transaction.insert(app.locations, {
+		await transaction.insert(app.locations, {
 			gardenId,
 			locationHistoryId: history.id,
 			workspaceId: locationData.workspaceId,
@@ -148,14 +135,14 @@ export async function locationHistoryCreate(
 			y: locationData.coordinate.y,
 			date: locationData.date
 		});
-		locationIds.push(location.id);
 		if (!workspaceIds.includes(locationData.workspaceId)) {
 			workspaceIds.push(locationData.workspaceId);
 		}
 	}
-	transaction.update(app.locationHistories, history.id, { locationIds, workspaceIds });
+	/** Denormalized, so it is the one thing the history still carries itself. */
+	transaction.update(app.locationHistories, history.id, { workspaceIds });
 
-	return { ...history, locationIds, workspaceIds };
+	return { ...history, workspaceIds };
 }
 
 export class WorkspaceController {
@@ -203,35 +190,37 @@ export class WorkspaceController {
 			 * A LINES geometry's points are separate rows, and the new list may be
 			 * shorter or longer than the old. Existing rows are updated in place,
 			 * surplus ones deleted and missing ones added, so coordinate rows are
-			 * reused rather than churned on every edit.
+			 * reused rather than churned on every edit. Each reused row is written
+			 * its position too, which costs nothing alongside the x/y it is already
+			 * being given and closes any gap a previous edit left in the path.
 			 */
-			let coordinateIds = [...geometry.linesCoordinateIds];
 			if (data.linesCoordinates) {
-				const newCount = data.linesCoordinates.length;
+				const points = data.linesCoordinates;
+				const existingCoordinates = await transaction.all(
+					this.ctx.app.coordinates
+						.where({ geometryId: geometry.id })
+						.orderBy('pathIndex')
+				);
+				const reusedCount = Math.min(existingCoordinates.length, points.length);
 
-				const reusedCount = Math.min(coordinateIds.length, newCount);
-				for (let index = 0; index < reusedCount; index++) {
-					transaction.update(this.ctx.app.coordinates, coordinateIds[index], {
-						x: data.linesCoordinates[index].x,
-						y: data.linesCoordinates[index].y
-					});
+				for (let pathIndex = 0; pathIndex < reusedCount; pathIndex++) {
+					transaction.update(
+						this.ctx.app.coordinates,
+						existingCoordinates[pathIndex].id,
+						{ pathIndex, x: points[pathIndex].x, y: points[pathIndex].y }
+					);
 				}
-
-				if (coordinateIds.length > newCount) {
-					for (const surplusId of coordinateIds.slice(newCount)) {
-						transaction.delete(this.ctx.app.coordinates, surplusId);
-					}
-					coordinateIds = coordinateIds.slice(0, newCount);
+				for (const surplus of existingCoordinates.slice(points.length)) {
+					transaction.delete(this.ctx.app.coordinates, surplus.id);
 				}
-
-				for (const point of data.linesCoordinates.slice(coordinateIds.length)) {
-					const coordinate = await transaction.insert(this.ctx.app.coordinates, {
+				for (let pathIndex = reusedCount; pathIndex < points.length; pathIndex++) {
+					await transaction.insert(this.ctx.app.coordinates, {
 						gardenId: geometry.gardenId,
 						geometryId: geometry.id,
-						x: point.x,
-						y: point.y
+						pathIndex,
+						x: points[pathIndex].x,
+						y: points[pathIndex].y
 					});
-					coordinateIds.push(coordinate.id);
 				}
 			}
 
@@ -249,7 +238,6 @@ export class WorkspaceController {
 			if (data.polygonRadius !== undefined) patch.polygonRadius = data.polygonRadius;
 			if (data.ellipseLength !== undefined) patch.ellipseLength = data.ellipseLength;
 			if (data.ellipseWidth !== undefined) patch.ellipseWidth = data.ellipseWidth;
-			if (data.linesCoordinates !== undefined) patch.linesCoordinateIds = coordinateIds;
 			if (data.linesClosed !== undefined) patch.linesClosed = data.linesClosed;
 
 			transaction.update(this.ctx.app.geometries, geometry.id, patch);
@@ -275,13 +263,10 @@ export class WorkspaceController {
 			});
 		}
 
-		/** Ordered by the geometry's array, which is what records the path. */
-		const latestCoordinates = await this.ctx.db.all(
-			this.ctx.app.coordinates.where({ geometryId: latestGeometry.id })
-		);
-		const linesCoordinates = orderByIds(
-			latestCoordinates,
-			latestGeometry.linesCoordinateIds
+		const linesCoordinates = await this.ctx.db.all(
+			this.ctx.app.coordinates
+				.where({ geometryId: latestGeometry.id })
+				.orderBy('pathIndex')
 		);
 		const nextGeometry: GeometryCreateCommand = {
 			...latestGeometry,
@@ -290,16 +275,13 @@ export class WorkspaceController {
 		};
 
 		await this.ctx.db.transaction(async (transaction) => {
-			const geometry = await geometryCreate(
+			await geometryCreate(
 				geometryHistory.gardenId,
 				nextGeometry,
 				this.ctx.app,
 				transaction,
 				geometryHistory.id
 			);
-			transaction.update(this.ctx.app.geometryHistories, geometryHistory.id, {
-				geometryIds: [...geometryHistory.geometryIds, geometry.id]
-			});
 		});
 	};
 
@@ -328,16 +310,13 @@ export class WorkspaceController {
 		}
 
 		await this.ctx.db.transaction(async (transaction) => {
-			const geometry = await geometryCreate(
+			await geometryCreate(
 				geometryHistory.gardenId,
 				data.geometry,
 				this.ctx.app,
 				transaction,
 				geometryHistory.id
 			);
-			transaction.update(this.ctx.app.geometryHistories, geometryHistory.id, {
-				geometryIds: [...geometryHistory.geometryIds, geometry.id]
-			});
 		});
 	};
 
@@ -402,7 +381,7 @@ export class WorkspaceController {
 		}
 
 		await this.ctx.db.transaction(async (transaction) => {
-			const location = await transaction.insert(this.ctx.app.locations, {
+			await transaction.insert(this.ctx.app.locations, {
 				gardenId: locationHistory.gardenId,
 				locationHistoryId: locationHistory.id,
 				workspaceId: data.workspaceId,
@@ -410,12 +389,12 @@ export class WorkspaceController {
 				y: data.coordinate.y,
 				date: data.date
 			});
-			transaction.update(this.ctx.app.locationHistories, locationHistory.id, {
-				locationIds: [...locationHistory.locationIds, location.id],
-				workspaceIds: locationHistory.workspaceIds.includes(data.workspaceId)
-					? [...locationHistory.workspaceIds]
-					: [...locationHistory.workspaceIds, data.workspaceId]
-			});
+			/** The location reaches the history by relation; only this is stored. */
+			if (!locationHistory.workspaceIds.includes(data.workspaceId)) {
+				transaction.update(this.ctx.app.locationHistories, locationHistory.id, {
+					workspaceIds: [...locationHistory.workspaceIds, data.workspaceId]
+				});
+			}
 		});
 	};
 
@@ -440,16 +419,17 @@ export class WorkspaceController {
 		}
 
 		await this.ctx.db.transaction(async (transaction) => {
-			const location = await transaction.insert(this.ctx.app.locations, {
+			/**
+			 * The workspace is the nearest location's, which the history already
+			 * lists, so nothing on the history itself changes.
+			 */
+			await transaction.insert(this.ctx.app.locations, {
 				gardenId: locationHistory.gardenId,
 				locationHistoryId: locationHistory.id,
 				workspaceId: nearestLocation.workspaceId,
 				x: nearestLocation.x,
 				y: nearestLocation.y,
 				date: data.date
-			});
-			transaction.update(this.ctx.app.locationHistories, id, {
-				locationIds: [...locationHistory.locationIds, location.id]
 			});
 		});
 	};

@@ -3,8 +3,7 @@ import { QuerySubscription } from 'jazz-tools/svelte';
 import {
 	type ControllerContext,
 	type PlantingArea,
-	type Workspace,
-	orderByIds
+	type Workspace
 } from '@vdg-webapp/models';
 
 import type { GardenContext } from './gardenContext.svelte';
@@ -23,14 +22,15 @@ export function createWorkspacesContext(
 
 	/**
 	 * The geometry's points and the history's locations both come back with the
-	 * row. A relation has no order, so the locations are ordered by date in the
-	 * query and the points by the geometry's own id array, which is what records
-	 * the path.
+	 * row, each ordered by the column that defines its order: the points by
+	 * their place in the path, the locations by the date they apply.
 	 */
 	const plantingAreasQuery = new QuerySubscription(() =>
 		garden.id
 			? controller.app.plantingAreas.where({ gardenId: garden.id }).include({
-					geometry: { linesCoordinates: true },
+					geometry: {
+						linesCoordinates: controller.app.coordinates.orderBy('pathIndex')
+					},
 					locationHistory: {
 						locations: controller.app.locations.orderBy('date')
 					}
@@ -41,15 +41,7 @@ export function createWorkspacesContext(
 	const plantingAreas: PlantingArea[] = $derived(
 		(plantingAreasQuery.current ?? []).map((plantingArea) => ({
 			...plantingArea,
-			geometry: plantingArea.geometry
-				? {
-						...plantingArea.geometry,
-						linesCoordinates: orderByIds(
-							plantingArea.geometry.linesCoordinates,
-							plantingArea.geometry.linesCoordinateIds
-						)
-					}
-				: null,
+			geometry: plantingArea.geometry ?? null,
 			locationHistory: plantingArea.locationHistory ?? null
 		}))
 	);

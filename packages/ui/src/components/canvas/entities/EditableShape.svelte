@@ -21,7 +21,7 @@
 		/** The current position of the shape in the workspace, in model quantity (meters). */
 		position: Position | null;
 		/** The geometry of the shape. */
-		geometry: Omit<Geometry, 'id' | 'gardenId' | 'linesCoordinateIds' | 'date'>;
+		geometry: Omit<Geometry, 'id' | 'gardenId' | 'date'>;
 		/** If true, the shape may be moved and resized. */
 		editable: boolean;
 		/** If true, the shape is selected. */

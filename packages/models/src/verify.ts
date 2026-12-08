@@ -9,7 +9,6 @@ import { app } from './jazz.generated.js';
 import { ObservationController } from './observations/controller.js';
 import { PlantController } from './plants/controller.js';
 import { WorkspaceController, geometryHistoryCreate } from './workspaces/controller.js';
-import { orderByIds } from './workspaces/utils.js';
 
 /**
  * Verification harness for the schema, its permissions and the controllers.
@@ -286,7 +285,7 @@ async function main() {
 	);
 	await checkAllowed('bob (editor) adds a coordinate', async () =>
 		dbs.bob
-			.insert(app.coordinates, { gardenId: hiddenGarden.id, x: 1, y: 2 })
+			.insert(app.coordinates, { gardenId: hiddenGarden.id, pathIndex: 0, x: 1, y: 2 })
 			.wait({ tier: 'global' })
 	);
 	await checkAllowed('bob (editor) adds an environment', async () =>
@@ -682,7 +681,10 @@ async function main() {
 		: null;
 	check(
 		'its geometry and the three line coordinates were written in the same transaction',
-		areaGeometry?.linesCoordinateIds.length === 3 &&
+		(areaGeometry
+			? (await backend.all(app.coordinates.where({ geometryId: areaGeometry.id })))
+					.length
+			: 0) === 3 &&
 			(await backend.all(app.geometries)).length === geometryCountBefore + 1
 	);
 
@@ -699,8 +701,8 @@ async function main() {
 	);
 	check(
 		'the line now holds two coordinates',
-		(await backend.one(app.geometries.where({ id: areaGeometry?.id ?? '' })))
-			?.linesCoordinateIds.length === 2
+		(await backend.all(app.coordinates.where({ geometryId: areaGeometry?.id ?? '' })))
+			.length === 2
 	);
 
 	/**
@@ -713,7 +715,7 @@ async function main() {
 		? await backend.one(
 				app.geometries
 					.where({ id: areaGeometry.id })
-					.include({ linesCoordinates: true })
+					.include({ linesCoordinates: app.coordinates.orderBy('pathIndex') })
 			)
 		: null;
 	check(
@@ -721,29 +723,18 @@ async function main() {
 		includedGeometry?.linesCoordinates.length === 2
 	);
 	check(
-		'the relation and the order array hold the same points',
-		(() => {
-			const included = (includedGeometry?.linesCoordinates ?? [])
-				.map((coordinate) => coordinate.id)
-				.sort();
-			const listed = [...(includedGeometry?.linesCoordinateIds ?? [])].sort();
-			return (
-				included.length === listed.length &&
-				included.every((id, index) => id === listed[index])
-			);
-		})()
+		'the included points come back in path order, numbered from zero',
+		(includedGeometry?.linesCoordinates ?? []).every(
+			(coordinate, index) => coordinate.pathIndex === index
+		)
 	);
 	check(
-		'orderByIds returns the points in the path order the array records',
+		'shrinking a line left no gap in the path',
 		(() => {
-			const ordered = orderByIds(
-				includedGeometry?.linesCoordinates ?? [],
-				includedGeometry?.linesCoordinateIds ?? []
+			const indices = (includedGeometry?.linesCoordinates ?? []).map(
+				(coordinate) => coordinate.pathIndex
 			);
-			return ordered.every(
-				(coordinate, index) =>
-					coordinate.id === includedGeometry?.linesCoordinateIds[index]
-			);
+			return new Set(indices).size === indices.length;
 		})()
 	);
 
@@ -837,15 +828,10 @@ async function main() {
 	const cascadeCoordinate = backend.insert(app.coordinates, {
 		gardenId: hiddenGarden.id,
 		geometryId: cascadeGeometry.id,
+		pathIndex: 0,
 		x: 1,
 		y: 1
 	}).value;
-	backend.update(app.geometries, cascadeGeometry.id, {
-		linesCoordinateIds: [cascadeCoordinate.id]
-	});
-	backend.update(app.geometryHistories, cascadeGeometryHistory.id, {
-		geometryIds: [cascadeGeometry.id]
-	});
 	const cascadeWorkspace = await backend.one(
 		app.workspaces.where({ gardenId: hiddenGarden.id })
 	);
@@ -862,9 +848,7 @@ async function main() {
 		date: new Date()
 	}).value;
 	await backend
-		.update(app.locationHistories, cascadeLocationHistory.id, {
-			locationIds: [cascadeLocation.id]
-		})
+		.insert(app.plantGroups, { gardenId: hiddenGarden.id, name: 'seed' })
 		.wait({ tier: 'global' });
 	const cascadeLifespan = backend.insert(app.lifespans, {
 		gardenId: hiddenGarden.id,
