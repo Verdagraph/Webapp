@@ -20,6 +20,7 @@
 		"src/shared/**/*",
 		"src/*/schema.ts",
 		"src/*/permissions.ts",
-		"src/migrations/*.ts"
+		"src/migrations/*.ts",
+		"src/**/*.test.ts"
 	]
 }

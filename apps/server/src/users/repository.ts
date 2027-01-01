@@ -1,7 +1,7 @@
 import { HttpClient as TriplitHttpClient, or } from '@triplit/client';
 import { InternalFailureException } from 'common/errors.js';
 
-import { type User, type Account, type Profile } from '@vdg-webapp/models';
+import { type Account, type Profile, type User } from '@vdg-webapp/models';
 
 /** Database interface for the user objects. */
 export class UserRepository {

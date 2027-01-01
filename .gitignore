@@ -27,7 +27,11 @@ vite.config.ts.timestamp-*
 **/.svelte-kit/
 
 # LLM
-.claude
+# Local Claude Code state stays out, but the shared pieces are versioned: a
+# cloud agent clones the repository and would otherwise have neither.
+.claude/*
+!.claude/skills/
+!.claude/settings.json
 # Cached pages for tools/west-coast-seeds
 tools/**/.cache
 

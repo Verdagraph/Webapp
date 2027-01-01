@@ -751,6 +751,14 @@ and running the apps.
    rule out dev-mode overhead.
 6. Update `design/<area>/models.md` and their `status` frontmatter per `AGENTS.md`.
 
+## Parked, not forgotten
+
+**Host a repository mirror, and possibly move off GitHub.** Codeberg is the candidate.
+Worth separating into two decisions: a mirror is cheap, reversible and can be set up
+whenever; moving the canonical remote is not, because the CI added here, the cloud
+scheduled tasks and the pull-request workflow are all GitHub-shaped. Mirror first, and
+treat a move as its own piece of work with its own plan.
+
 ## Open questions
 
 **Which durability tier application writes should await.** Still open, and unchanged by
