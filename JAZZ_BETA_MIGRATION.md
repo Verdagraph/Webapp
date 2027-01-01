@@ -450,11 +450,11 @@ Carried in from Phase 3, besides what this section already lists:
   `jazz.db` has backend authority, so `apps/server/src/users/repository.ts` moves off
   Triplit's `HttpClient` onto `jazz.db` directly, and the finding's complexity mostly
   evaporates.
-- **`apps/web`**: `createJazzClient({ serverUrl: '/jazz', client: () => import('jazz-tools/local-first'), localFirst: 'now' })`,
+- **`apps/web`**: `startJazzClient({ serverUrl: '/jazz', client: () => import('jazz-tools/local-first'), localFirst: 'now' })`,
   replacing `apps/web/src/lib/data/jazz.ts`'s `jwtAuth()` config. Add the two-line
   `optimizeDeps.exclude` to `vite.config.ts`. Delete `patches/jazz-tools@...` and the
   `pnpm.patchedDependencies` entry.
-- **`apps/demo`**: `createJazzClient({ serverUrl: null, initial: 'device', client: ..., localFirst: 'now' })`.
+- **`apps/demo`**: `startJazzClient({ serverUrl: null, initial: 'device', client: ..., localFirst: 'now' })`.
   `adapter-static` and the hand-maintained Cloudflare deploy stay exactly as they are.
   Seeding (the spike's `jazzSeed.ts`) runs per visitor, in their own browser.
 - Finally remove `@triplit/*` from every `package.json`, delete
@@ -521,6 +521,20 @@ Carried in from Phase 3, besides what this section already lists:
 
 - `@triplit/*` is gone from every `package.json`. `packages/models/triplit/` and
   `apps/web/src/lib/data/triplit.ts` were already removed.
+
+#### Finding: `<JazzProvider session>` takes `startJazzClient`, not `createJazzClient`
+
+`createJazzClient` returns `Promise<JazzSession>`; the provider's `session` prop takes a
+`JazzSession`. Both apps were handing it the promise, which typechecks under
+svelte-check 3.8.6 (it does not check component props this closely) and would have
+failed the moment either app was opened. `startJazzClient` returns the session at once
+and reports progress through `getSnapshot()`, which is what the provider's `loading`
+snippet renders from.
+
+The cost is that `session.db` throws while the status is `starting` or `transitioning`,
+so anything reading a Db outside the component tree has to wait for the session to
+settle first - `apps/web`'s `jazzDb()` subscribes until the status leaves those two and
+then lets `db` raise its own error if there is no usable client.
 
 - Not done: a browser test. Nothing here has been clicked - the demo builds, typechecks
   and emits its broker-worker and WASM chunks, but device-account sign-in and the seed
