@@ -9,19 +9,13 @@ const EnvSchema = z.object({
 		})
 		.default(true),
 
-	/** Triplit. */
-	TRIPLIT_URL: z
-		.string({ description: 'The URL of the Triplit database server.' })
-		.url()
-		.default('http://localhost:6543'),
-	TRIPLIT_SERVER_TOKEN: z
+	/** Jazz. */
+	JAZZ_STORE_PATH: z
 		.string({
 			description:
-				'The service JWT token provided by triplit for access to the database by the server.'
+				'Directory the Jazz store writes to. A path on a disk that outlives the process: a serverless instance loses it silently.'
 		})
-		.default(
-			'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ4LXRyaXBsaXQtdG9rZW4tdHlwZSI6InNlY3JldCIsIngtdHJpcGxpdC1wcm9qZWN0LWlkIjoibG9jYWwtcHJvamVjdC1pZCJ9.UvSPskzroY-eB0o46-uZWA_I932KgKn6aMsLyEpGs64'
-		),
+		.default('./data/jazz'),
 
 	/** Networking. */
 	CLIENT_BASE_URL: z

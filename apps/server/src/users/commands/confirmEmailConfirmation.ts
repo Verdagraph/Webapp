@@ -34,7 +34,7 @@ const confirmEmailConfirmation = async (
 	}
 
 	/** Ensure the user has an unverified email with the encoded token. */
-	if (user.unverifiedEmail.token != command.token) {
+	if (user.unverifiedEmailToken != command.token) {
 		throw new ValidationError(
 			'Failure while decoding email confirmation token - token does not exist',
 			{ nonFormErrors: ['Invalid email confirmation token.'] }

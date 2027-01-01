@@ -1,10 +1,9 @@
 import { diContainer } from '@fastify/awilix';
 import { fastifyAwilixPlugin } from '@fastify/awilix';
-import { HttpClient as TriplitHttpClient } from '@triplit/client';
 import { Lifetime, asClass, asValue } from 'awilix';
 import EmailSender from 'common/emails/sender.js';
-import env from 'env.js';
 import { FastifyInstance } from 'fastify';
+import type { Db } from 'jazz-tools/backend';
 import { UserRepository } from 'users/repository.js';
 
 import { Account } from '@vdg-webapp/models';
@@ -12,7 +11,7 @@ import { Account } from '@vdg-webapp/models';
 /** Declares the types of dependencies available. */
 declare module '@fastify/awilix' {
 	interface Cradle {
-		triplit: TriplitHttpClient;
+		jazzDb: Db;
 		userRepo: UserRepository;
 		emailSender: EmailSender;
 	}
@@ -21,21 +20,21 @@ declare module '@fastify/awilix' {
 	}
 }
 
-/** Global dependencies. */
-const triplit = new TriplitHttpClient({
-	serverUrl: env.TRIPLIT_URL,
-	token: env.TRIPLIT_SERVER_TOKEN
-});
-
-export const registerDiContainer = (app: FastifyInstance) => {
+/**
+ * Registers the container. The database is resolved asynchronously, because the
+ * backend client opens its store on first use: see `backendDb`.
+ * @param app The Fastify instance.
+ * @param jazzDb The database carrying backend authority.
+ */
+export const registerDiContainer = (app: FastifyInstance, jazzDb: Db) => {
 	/** Register the plugin. */
 	app.register(fastifyAwilixPlugin);
 
 	/** Register all dependencies. */
 
-	/** Triplit database */
+	/** The database, with backend authority. */
 	diContainer.register({
-		triplit: asValue(triplit)
+		jazzDb: asValue(jazzDb)
 	});
 
 	/** Email. */

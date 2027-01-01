@@ -29,11 +29,11 @@ deleting, ask.
 
 Three places, each with a different lifetime.
 
-| Place                                  | Holds                                                       |
-| -------------------------------------- | ----------------------------------------------------------- |
-| A project's `[context]` task           | What every task in that workstream needs to know            |
-| A task's description                   | What that one task needs to know                            |
-| A task's comments                       | An append-only log, one entry per session                   |
+| Place                        | Holds                                            |
+| ---------------------------- | ------------------------------------------------ |
+| A project's `[context]` task | What every task in that workstream needs to know |
+| A task's description         | What that one task needs to know                 |
+| A task's comments            | An append-only log, one entry per session        |
 
 One project per workstream. Each has a task titled `[context]`, kept open and at the top
 of the list, whose description is the shared note: the decisions that hold across the

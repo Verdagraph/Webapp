@@ -4,7 +4,8 @@
 	"type": "module",
 	"exports": {
 		".": "./dist/index.js",
-		"./defaults": "./dist/cultivars/defaults/index.js"
+		"./defaults": "./dist/cultivars/defaults/index.js",
+		"./permissions": "./src/jazz.permissions.json"
 	},
 	"scripts": {
 		"build": "tsc",

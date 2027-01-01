@@ -2,6 +2,7 @@ import env from 'env.js';
 import Fastify from 'fastify';
 import { serializerCompiler, validatorCompiler } from 'fastify-type-provider-zod';
 
+import { backendDb, jazz } from './jazz.js';
 import {
 	registerAuth,
 	registerCookies,
@@ -12,15 +13,48 @@ import {
 	registerRouters
 } from './plugins/index.js';
 
-export const buildApp = () => {
+/** Jazz answers everything under here; nothing else may claim the path. */
+const JAZZ_BASE_PATH = '/jazz';
+
+export const buildApp = async () => {
 	const app = Fastify({ logger: true });
+
+	/**
+	 * Jazz owns everything under its base path and answers with the raw Node
+	 * request and response, so it is registered before the body parsers and
+	 * route handlers below and never sees a parsed body.
+	 */
+	app.addContentTypeParser(
+		'application/json',
+		{ parseAs: 'buffer' },
+		(request, body, done) => {
+			if (request.url.startsWith(JAZZ_BASE_PATH)) {
+				done(null, body);
+				return;
+			}
+			try {
+				done(null, JSON.parse(body.toString() || '{}'));
+			} catch (error) {
+				done(error as Error, undefined);
+			}
+		}
+	);
+	app.all(`${JAZZ_BASE_PATH}/*`, (request, reply) => {
+		/**
+		 * Jazz writes to the raw response itself, so Fastify is told to stop
+		 * managing this one. Without the hijack it sends its own reply and every
+		 * request under the base path answers 404.
+		 */
+		reply.hijack();
+		jazz.nodeHandler(request.raw, reply.raw);
+	});
 
 	/** Basic middlewares. */
 	registerCors(app);
 	registerCookies(app);
 
 	/** Dependency injection. */
-	registerDiContainer(app);
+	registerDiContainer(app, await backendDb());
 
 	/** Error handling. */
 	registerErrorHandler(app);
@@ -42,9 +76,11 @@ export const buildApp = () => {
 };
 
 const startServer = async () => {
-	const app = buildApp();
+	const app = await buildApp();
 	try {
 		await app.listen({ port: env.APP_PORT, host: env.APP_HOST });
+		/** Browsers sync over a socket, which Fastify's own server carries. */
+		await jazz.attach(app.server);
 	} catch (err) {
 		app.log.error(err);
 		process.exit(1);

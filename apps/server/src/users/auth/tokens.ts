@@ -17,6 +17,11 @@ type AccessTokenPayload = {
 	profileId: string;
 	/** The username of the user. */
 	username: string;
+	/**
+	 * Expiry in Unix seconds, added by `jwt.sign` from `expiresIn` rather than
+	 * set here. Jazz needs it to know when to ask a sync session to reconnect.
+	 */
+	exp?: number;
 };
 
 /** The payload information carried by refresh tokens. */

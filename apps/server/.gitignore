@@ -21,3 +21,6 @@ vite.config.ts.timestamp-*
 
 # Turbo
 /.turbo
+
+# The Jazz sqlite store.
+data/

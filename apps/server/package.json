@@ -9,17 +9,17 @@
 		"lint": "eslint . --fix"
 	},
 	"dependencies": {
-		"@vdg-webapp/models": "workspace:*",
 		"@fastify/awilix": "^6.0.2",
 		"@fastify/cookie": "^11.0.2",
 		"@fastify/cors": "^10.1.0",
-		"@triplit/client": "^1.0.11",
+		"@vdg-webapp/models": "workspace:*",
 		"argon2": "^0.41.1",
 		"awilix": "^12.0.4",
 		"fastify": "^5.2.1",
 		"fastify-cli": "^7.3.0",
 		"fastify-type-provider-zod": "^4.0.2",
 		"handlebars": "^4.7.8",
+		"jazz-tools": "2.0.0-beta.12",
 		"jsonwebtoken": "^9.0.2",
 		"nodemailer": "^6.10.0",
 		"zod": "^3.24.2"

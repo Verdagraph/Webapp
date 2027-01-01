@@ -399,9 +399,6 @@ importers:
       '@fastify/cors':
         specifier: ^10.1.0
         version: 10.1.0
-      '@triplit/client':
-        specifier: ^1.0.11
-        version: 1.0.50(typescript@5.9.3)(uuidv7@1.1.0)
       '@vdg-webapp/models':
         specifier: workspace:*
         version: link:../../packages/models
@@ -423,6 +420,9 @@ importers:
       handlebars:
         specifier: ^4.7.8
         version: 4.7.8
+      jazz-tools:
+        specifier: 2.0.0-beta.12
+        version: 2.0.0-beta.12(svelte@5.34.0)(ws@8.18.0)
       jsonwebtoken:
         specifier: ^9.0.2
         version: 9.0.3
