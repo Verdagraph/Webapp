@@ -12,13 +12,7 @@ import {
 import {
 	type DynamicSelectValue,
 	type Item,
-	TreeDistance,
-	TreeString,
-	TreeTextarea,
-	fieldValid,
-	geometryTreeItem,
 	locationHistoryTreeItem,
-	toTreeBaseId,
 	toTreeId
 } from '$components';
 

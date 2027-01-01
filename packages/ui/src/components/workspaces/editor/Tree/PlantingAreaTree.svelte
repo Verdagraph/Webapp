@@ -7,7 +7,6 @@
 
 	import { EditableTree, createEditableTree, toTreeBaseId } from '$components';
 	import { plantingAreaTreeItem } from '$components';
-	import { ScrollArea } from '$core';
 	import { getAppContext } from '$state';
 	import createCommandHandler from '$state/commandHandler.svelte';
 

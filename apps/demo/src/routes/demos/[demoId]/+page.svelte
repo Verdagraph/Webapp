@@ -6,7 +6,7 @@
 
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { type Demo, demos } from '$demos';
+	import { demos } from '$demos';
 	import { demoAccount, demoProfile, gardenId, insertSeed, seed } from '$lib/seeds';
 
 	/** Find the demo that is active. */

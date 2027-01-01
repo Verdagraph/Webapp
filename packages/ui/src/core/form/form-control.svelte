@@ -1,11 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 
-	import {
-		type ControlContext,
-		getControlContext,
-		setControlContext
-	} from './formContext';
+	import { type ControlContext, setControlContext } from './formContext';
 
 	let {
 		id,

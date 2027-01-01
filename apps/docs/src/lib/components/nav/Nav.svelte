@@ -1,7 +1,5 @@
 <script lang="ts">
-	import Icon from '@iconify/svelte';
-
-	import { Button, DropdownMenu, Popover, Separator, iconIds } from '@vdg-webapp/ui';
+	import { Button } from '@vdg-webapp/ui';
 
 	import env from '$lib/env';
 

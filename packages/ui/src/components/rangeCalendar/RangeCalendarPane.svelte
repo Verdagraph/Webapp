@@ -9,11 +9,11 @@
 	import * as Tooltip from '$core/tooltip';
 	import { cn } from '$utils';
 
-	import { type CalendarContext, type CalendarPaneContext } from './context.svelte';
+	import { type AnyCalendarContext, type CalendarPaneContext } from './context.svelte';
 	import type { CalendarItem } from './types';
 
 	type Props = {
-		context: CalendarContext<any>;
+		context: AnyCalendarContext;
 		pane: CalendarPaneContext;
 	};
 	let { context, pane }: Props = $props();

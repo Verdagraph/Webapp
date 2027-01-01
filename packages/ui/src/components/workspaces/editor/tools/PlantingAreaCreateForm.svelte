@@ -4,7 +4,6 @@
 
 	import { AppError, workspaceFields } from '@vdg-webapp/models';
 
-	import { page } from '$app/state';
 	import { iconIds } from '$assets';
 	import { CoordinateInput, GeometrySelect, UnitAwareInput } from '$components';
 	import { Button, Form, Input, Separator, Textarea } from '$core';

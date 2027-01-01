@@ -4,7 +4,7 @@
 	import iconIds from '$assets/icons';
 	import * as Popover from '$core/popover';
 
-	type Props = { description: string; errorAttrs?: unknown };
+	type Props = { description: string; errorAttrs?: Record<string, unknown> };
 
 	let { description, errorAttrs = {} }: Props = $props();
 </script>

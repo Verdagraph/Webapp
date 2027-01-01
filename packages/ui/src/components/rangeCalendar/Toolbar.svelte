@@ -3,11 +3,11 @@
 
 	import * as Select from '$core/select/index.js';
 
-	import { type CalendarContext } from './context.svelte';
+	import { type AnyCalendarContext } from './context.svelte';
 	import { type ViewPanesOptions } from './context.svelte';
 
 	type Props = {
-		context: CalendarContext<any>;
+		context: AnyCalendarContext;
 	};
 	let { context = $bindable() }: Props = $props();
 

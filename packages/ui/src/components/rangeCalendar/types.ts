@@ -6,8 +6,8 @@ import { type Component } from 'svelte';
  * Describes an indicator with custom popup located on a calendar item.
  * Any is necessary to allow us to pass anything to our popup components.
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type CalendarItemInfoPoint<
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	TProps extends Record<string, any> = Record<string, any>
 > = {
 	/** Label, visible beside info point. */

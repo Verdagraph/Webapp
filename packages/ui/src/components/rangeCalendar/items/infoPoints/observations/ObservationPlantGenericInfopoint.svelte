@@ -1,6 +1,5 @@
 <script lang="ts">
 	import {
-		type GenericObservation,
 		type PlantObservation,
 		PlantObservationDescriptions,
 		PlantObservationLabels
@@ -21,7 +20,7 @@
 	);
 </script>
 
-{#snippet content(observation: GenericObservation)}
+{#snippet content()}
 	<span class="text-sm">{description}</span>
 {/snippet}
 

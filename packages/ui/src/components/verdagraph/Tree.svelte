@@ -7,11 +7,9 @@
 	import ActionTree from './ActionTree.svelte';
 	import PlantTree from './PlantTree.svelte';
 	import PlantingWindowTree from './PlantingWindowTree.svelte';
-	import { getVerdagraphContext } from './verdagraphContext.svelte';
 
 	/** Contexts. */
 	const ctx = getAppContext();
-	const verdagraphContext = getVerdagraphContext();
 
 	/**
 	 * Excludes drafted (still-staged, uncommitted) plants - they're already

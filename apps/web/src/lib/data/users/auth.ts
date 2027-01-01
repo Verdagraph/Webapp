@@ -33,7 +33,7 @@ export const userLogin = {
 		 * Ask Jazz to look again at who is signed in: the cookie it authenticates
 		 * with has only just been set, so the session is still signed out.
 		 */
-		await (await jazzSession)?.refresh();
+		await jazzSession?.refresh();
 
 		return token;
 	}
@@ -62,7 +62,7 @@ export const userLogout = {
 		}
 
 		accessTokenStore.clear();
-		await (await jazzSession)?.refresh();
+		await jazzSession?.refresh();
 	}
 };
 
@@ -72,7 +72,7 @@ export const userLogout = {
  * @returns The client if it was found, else null.
  */
 export const getClient = async (db: Db): Promise<User | null> => {
-	const session = await jazzSession;
+	const session = jazzSession;
 	const userId = session?.getSnapshot().user?.accountId;
 	if (!userId) {
 		return null;

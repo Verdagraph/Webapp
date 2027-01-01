@@ -49,10 +49,17 @@
 			<ul class="flex flex-col p-4">
 				{#if results.length > 0}
 					{#each results as result}
+						<!--
+							Rendered as HTML because `searchPostsIndex` wraps each match in
+							`<mark>`. Everything here is this site's own post text: the index
+							is built from the posts, and the inserted markup is the marker.
+						-->
 						<li class="w-full py-2">
 							<a href={result.url} class="text-neutral-10 text-lg">
+								<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 								{@html result.title}
 							</a>
+							<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 							<p class="text-neutral-11">{@html result.content}</p>
 						</li>
 					{/each}

@@ -5,11 +5,11 @@
 
 	import RangeCalendarPane from './RangeCalendarPane.svelte';
 	import Toolbar from './Toolbar.svelte';
-	import { type CalendarContext } from './context.svelte';
+	import { type AnyCalendarContext } from './context.svelte';
 
 	type Props = {
 		timeline: TimelineSelection;
-		context: CalendarContext<any>;
+		context: AnyCalendarContext;
 	};
 	let { timeline, context }: Props = $props();
 </script>

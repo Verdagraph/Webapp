@@ -33,6 +33,7 @@ export type FormPath<T, D extends number = 9> = [D] extends [never]
 						| (T[K] extends Primitive ? K : never)
 						| (T[K] extends readonly (infer Element)[]
 								?
+										| K
 										| `${K}[${number}]`
 										| (Element extends Primitive
 												? never

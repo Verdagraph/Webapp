@@ -1,4 +1,4 @@
-import { createJazzClient } from 'jazz-tools/svelte';
+import { startJazzClient } from 'jazz-tools/svelte';
 
 import { browser } from '$app/environment';
 
@@ -14,7 +14,7 @@ import { browser } from '$app/environment';
  * page does is write a whole garden.
  */
 export const jazzSession = browser
-	? createJazzClient({
+	? startJazzClient({
 			serverUrl: null,
 			initial: 'device',
 			client: () => import('jazz-tools/local-first'),

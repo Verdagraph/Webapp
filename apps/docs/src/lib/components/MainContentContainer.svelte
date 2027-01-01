@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { createTableOfContents } from '@melt-ui/svelte';
+	import type { Snippet } from 'svelte';
 
 	import { Collapsible, ScrollArea } from '@vdg-webapp/ui';
 
@@ -8,7 +9,8 @@
 	import TableOfContents from './nav/TableOfContents.svelte';
 	import Tree from './nav/Tree.svelte';
 
-	let { children } = $props();
+	type Props = { children: Snippet };
+	let { children }: Props = $props();
 
 	const {
 		elements: { item },
