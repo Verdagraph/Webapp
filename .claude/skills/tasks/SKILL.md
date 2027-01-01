@@ -13,13 +13,19 @@ session needs has to be written here rather than left in a transcript.
 
 The token is supplied by the environment, never by the conversation.
 
-- `.mcp.json` passes `${VIKUNJA_URL}` and `${VIKUNJA_API_TOKEN}` to the server.
+- `.mcp.json` passes `${VIKUNJA_URL}` and `${VIKUNJA_API_TOKEN}` to the server. The URL
+  is the API base, so it ends in `/api/v1`, not the site root.
 - Those come from `.env.local`, which is gitignored. `.env.example` lists the names.
 - **Never ask the maintainer to paste the token into a message, and never echo it.** If
   the tools are missing or unauthorized, say the variables are not reaching the server
   and let them fix it in `.env.local`. Do not work around it.
 - The token is a secret like any other: it is not written into a task, a commit, a
   design document or a log line.
+
+`.mcp.json` pins `@aimbitgmbh/vikunja-mcp` to `0.1.0`, the last release that speaks
+Vikunja's v1 API. Every later release requires Vikunja 2.6+ and API v2; the instance runs
+2.2.2, which serves no `/api/v2` at all. Do not bump the pin before the instance is
+upgraded, or every tool call 404s.
 
 The MCP server refuses permanent deletes unless an `ENABLE_*_DELETE` flag is set, and
 none is. Complete a task or archive a project instead; if something truly needs
