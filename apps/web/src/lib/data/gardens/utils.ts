@@ -1,4 +1,4 @@
-import controller from '$data/controller';
+import { getCommands } from '$data/controller';
 import { gardenSlugQuery } from '$data/gardens/queries';
 /**
  * Names are assumed to be less than the
@@ -74,7 +74,7 @@ export async function generateGardenId(): Promise<string> {
 	for (let i = 0; i < MAX_PLANT_NAME_TRIES; i++) {
 		const id = generateGardenIdFromPlantName();
 
-		const existingGarden = await controller.db.one(gardenSlugQuery(id));
+		const existingGarden = await (await getCommands()).db.one(gardenSlugQuery(id));
 		if (existingGarden == null) {
 			return id;
 		}
@@ -84,7 +84,7 @@ export async function generateGardenId(): Promise<string> {
 	for (let i = 0; i < MAX_PLANT_NAME_TRIES; i++) {
 		const id = generateGardenIdFromRandomString();
 
-		const existingGarden = await controller.db.one(gardenSlugQuery(id));
+		const existingGarden = await (await getCommands()).db.one(gardenSlugQuery(id));
 		if (existingGarden == null) {
 			return id;
 		}

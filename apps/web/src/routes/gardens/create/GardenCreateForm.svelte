@@ -14,15 +14,18 @@
 		Select,
 		Textarea,
 		createForm,
+		getAppContext,
 		iconIds
 	} from '@vdg-webapp/ui';
 
 	import { goto } from '$app/navigation';
-	import controller from '$data/controller';
 	import { generateGardenId } from '$data/gardens/utils';
 	import createCommandHandler from '$state/commandHandler.svelte';
 
 	import GardenCreateFormUserTagsInput from './GardenCreateFormUserTagsInput.svelte';
+
+	/** Commands come from the application context. */
+	const controller = getAppContext().controller;
 
 	/* Defines the labels for the visibility enum options. */
 	const visibilityOptions: {

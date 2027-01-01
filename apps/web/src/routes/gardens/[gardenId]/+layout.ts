@@ -1,7 +1,7 @@
 import { AppError } from '@vdg-webapp/models';
 
 import { goto } from '$app/navigation';
-import controller from '$data/controller';
+import { getCommands } from '$data/controller';
 import { gardenSlugQuery } from '$data/gardens/queries';
 
 /**
@@ -9,7 +9,7 @@ import { gardenSlugQuery } from '$data/gardens/queries';
  * id: the URL carries the slug, while every garden-scoped column holds the id.
  */
 export async function load({ params }) {
-	const garden = await controller.db.one(gardenSlugQuery(params.gardenId));
+	const garden = await (await getCommands()).db.one(gardenSlugQuery(params.gardenId));
 
 	if (!garden) {
 		/** TODO: Make toasts work here. */

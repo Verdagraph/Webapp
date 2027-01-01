@@ -460,6 +460,27 @@ Carried in from Phase 3, besides what this section already lists:
 - Finally remove `@triplit/*` from every `package.json`, delete
   `packages/models/triplit/`, and retire `apps/web/src/lib/data/triplit.ts`.
 
+**Phase 4 state.** The server mount and the web client are done; the demo is not.
+
+- `apps/server` mounts Jazz at `/jazz` and the user repository reads and writes through
+  backend authority. Verified by booting it: `/jazz/inspect` serves.
+- `apps/web` is off Triplit entirely and typechecks clean. The session is opened once
+  in `lib/data/jazz.ts`, the provider takes it, and route loaders await the same one for
+  a database through `getCommands()`.
+- **`apps/web` still does not build, for a reason that has nothing to do with this
+  work**: `@sveltejs/kit@2.49.3` calls `fork` and `settled`, which `svelte@5.34.0` does
+  not export. Both are caret ranges that drifted apart. Fixing it means bumping Svelte,
+  which is a dependency decision, so it is left alone. Until then the CI gate builds
+  only `packages/models` and `packages/ui`.
+- **The browser authenticates to Jazz with the refresh cookie, not the access token.** A
+  browser client config has nowhere to put a bearer token (`AccountDbConfig` omits
+  `jwtToken`), so the only credential it can send is a cookie. `authenticate` therefore
+  accepts either: a bearer access token for native clients and scripts, the HTTP-only
+  refresh cookie for browsers. Better Auth replaces both with its own cookie session,
+  which is the shape Jazz expects anyway.
+- Not done: `apps/demo` device-only wiring, and a browser test of a real login against
+  the mounted backend.
+
 ### Phase 5: hand-rolled auth to Better Auth
 
 **Jazz documents this as a first-party integration** at

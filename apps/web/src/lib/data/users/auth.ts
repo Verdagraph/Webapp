@@ -1,13 +1,15 @@
+import type { Db } from '@vdg-webapp/models';
 import {
 	AppError,
 	type User,
 	type UserLoginCommand,
-	UserLoginCommandSchema
+	UserLoginCommandSchema,
+	app
 } from '@vdg-webapp/models';
 
 import { userLoginOp, userRefreshOp } from '$codegen';
-import triplit from '$data/triplit';
-import { TRIPLIT_ANON_TOKEN } from '$data/triplit';
+import { jazzDb, jazzSession } from '$data/jazz';
+import accessTokenStore from '$state/accessToken.svelte';
 import auth from '$state/auth.svelte';
 
 /**
@@ -17,22 +19,21 @@ export const userLogin = {
 	schema: UserLoginCommandSchema,
 	mutation: async function (data: UserLoginCommand) {
 		/** Don't allow re-logging in. */
-		if (triplit.token != null && triplit.token != TRIPLIT_ANON_TOKEN) {
-			throw new AppError(
-				'Current token does not match anon token - already logged in.',
-				{ nonFormErrors: ['Already logged in.'] }
-			);
+		if (accessTokenStore.isAuthenticated) {
+			throw new AppError('A token is already held - already logged in.', {
+				nonFormErrors: ['Already logged in.']
+			});
 		}
 
-		/** Fetch the token. */
+		/** Fetch the token. The refresh cookie is set by the same response. */
 		const token = await userLoginOp(data);
+		accessTokenStore.set(token);
 
-		/** End the anonymous session. */
-		await triplit.endSession();
-
-		/** Start the Triplit session. */
-		await triplit.startSession(token);
-		auth.updateAuth();
+		/**
+		 * Ask Jazz to look again at who is signed in: the cookie it authenticates
+		 * with has only just been set, so the session is still signed out.
+		 */
+		await (await jazzSession)?.refresh();
 
 		return token;
 	}
@@ -44,13 +45,14 @@ export const userLogin = {
 export const userRefresh = {
 	mutation: async function () {
 		const token = await userRefreshOp();
-		auth.updateAuth();
+		accessTokenStore.set(token);
 		return token;
 	}
 };
 
 /**
- * Ends the triplit session.
+ * Drops the held token and tells Jazz to look again, which signs its session
+ * out once the backend stops naming the user.
  */
 export const userLogout = {
 	mutation: async function () {
@@ -59,8 +61,8 @@ export const userLogout = {
 			return;
 		}
 
-		await triplit.endSession();
-		auth.updateAuth();
+		accessTokenStore.clear();
+		await (await jazzSession)?.refresh();
 	}
 };
 
@@ -69,19 +71,28 @@ export const userLogout = {
  * If anonymous, null is returned.
  * @returns The client if it was found, else null.
  */
-export const getClient = async (): Promise<User | null> => {
-	if (!auth.isAuthenticated) {
+export const getClient = async (db: Db): Promise<User | null> => {
+	const session = await jazzSession;
+	const userId = session?.getSnapshot().user?.accountId;
+	if (!userId) {
 		return null;
 	}
 
-	const account = await triplit.fetchOne(
-		triplit.query('accounts').Id('$session.accountId').Include('profile')
-	);
-	if (!account || !account.profile) {
+	/**
+	 * A profile's row id is the Jazz account id, which is what the session
+	 * reports. The credentials row is found from the profile, not the other way
+	 * round: no client may read `accounts`, so this returns null for everything
+	 * but the caller's own row, which is the intent.
+	 */
+	const [profile, account] = await Promise.all([
+		db.one(app.profiles.where({ id: userId })),
+		db.one(app.accounts.where({ profileId: userId }))
+	]);
+	if (!profile || !account) {
 		return null;
 	}
 
-	return { account, profile: account.profile };
+	return { account, profile };
 };
 
 /**
@@ -92,7 +103,7 @@ export const getClient = async (): Promise<User | null> => {
  */
 export const getClientOrError = async (): Promise<User> => {
 	/** Return the client if authenticated. */
-	const client = await getClient();
+	const client = await getClient(await jazzDb());
 	if (client) {
 		return client;
 	}

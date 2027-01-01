@@ -1,7 +1,7 @@
 import { AppError } from '@vdg-webapp/models';
 
 import { goto } from '$app/navigation';
-import controller from '$data/controller';
+import { getCommands } from '$data/controller';
 import { workspaceSlugQuery } from '$data/workspaces/queries';
 
 /**
@@ -9,9 +9,9 @@ import { workspaceSlugQuery } from '$data/workspaces/queries';
  */
 export async function load({ params, parent }) {
 	const { gardenId } = await parent();
-	const workspace = await controller.db.one(
-		workspaceSlugQuery(gardenId, params.workspaceSlug)
-	);
+	const workspace = await (
+		await getCommands()
+	).db.one(workspaceSlugQuery(gardenId, params.workspaceSlug));
 
 	if (!workspace) {
 		/** TODO: Make toasts work here. */

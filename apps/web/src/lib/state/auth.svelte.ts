@@ -1,25 +1,14 @@
-import triplit, { TRIPLIT_ANON_TOKEN } from '$data/triplit';
+import accessTokenStore from './accessToken.svelte';
 
 /**
- * The user is authenticated if the token registered in triplit
- * is defined and not equal to the anonymous token.
+ * The user is authenticated if an access token is held. Kept as its own module
+ * so callers read intent rather than the token itself.
  */
-let _isAuthenticated: boolean = $state(false);
-
-function updateAuth() {
-	if (!triplit.token || triplit.token === TRIPLIT_ANON_TOKEN) {
-		_isAuthenticated = false;
-	} else {
-		_isAuthenticated = true;
-	}
-}
-
-/* Exported state methods. */
 export const auth = {
-	/* Getter. */
 	get isAuthenticated(): boolean {
-		return _isAuthenticated;
+		return accessTokenStore.isAuthenticated;
 	},
-	updateAuth
+	/** Retained so existing call sites keep working; the store is reactive. */
+	updateAuth() {}
 };
 export default auth;

@@ -3,7 +3,7 @@ import axios from 'axios';
 
 import { AppError, type ServerErrorResponse } from '@vdg-webapp/models';
 
-import triplit from './triplit';
+import accessTokenStore from '$state/accessToken.svelte';
 
 /** Static client configuration. */
 export const AXIOS_INSTANCE = axios.create({
@@ -14,7 +14,7 @@ export const AXIOS_INSTANCE = axios.create({
 /** Dynamic request configuration. */
 AXIOS_INSTANCE.interceptors.request.use((config) => {
 	//config.headers['X-CSRFToken'] = get(csrftoken);
-	config.headers['Authorization'] = triplit.token;
+	config.headers['Authorization'] = accessTokenStore.value;
 	return config;
 });
 

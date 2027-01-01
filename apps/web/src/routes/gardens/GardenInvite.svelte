@@ -3,9 +3,8 @@
 	import { QuerySubscriptionOne } from 'jazz-tools/svelte';
 
 	import type { GardenMembershipWithGarden } from '@vdg-webapp/models';
-	import { Button, Separator, iconIds } from '@vdg-webapp/ui';
+	import { Button, Separator, getAppContext, iconIds } from '@vdg-webapp/ui';
 
-	import controller from '$data/controller';
 	import { userProfilesQuery } from '$data/users/queries';
 	import createCommandHandler from '$state/commandHandler.svelte';
 
@@ -13,6 +12,9 @@
 		invite: GardenMembershipWithGarden;
 	};
 	let { invite }: Props = $props();
+
+	/** Commands come from the application context, which holds the session's. */
+	const controller = getAppContext().controller;
 
 	/** The inviter is optional: their profile may since have been removed. */
 	const inviterProfile = new QuerySubscriptionOne(() =>
