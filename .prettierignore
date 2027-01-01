@@ -1,5 +1,7 @@
 .DS_Store
 .svelte-kit
+# adapter-cloudflare's output directory in apps/docs, which has no leading dot.
+**/svelte-kit/**
 node_modules
 **/build/**
 /package

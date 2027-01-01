@@ -42,12 +42,19 @@ jobs:
       - name: 'Lint: models'
         run: pnpm --filter @vdg-webapp/models exec eslint .
 
-      # Scoped deliberately. `pnpm build` does not pass yet: apps/web still imports
-      # @triplit/client (phase 4 removes it), apps/demo fails on the same migration,
-      # and apps/docs has an unrelated vite worker-options error. Widen this to the
-      # bare `pnpm build` as each starts passing.
+      # Still scoped: apps/demo is the last package that does not build, because it
+      # has not been moved off Triplit yet. Drop the filters for a bare `pnpm build`
+      # once it has.
       - name: Build
-        run: pnpm --filter @vdg-webapp/models --filter @vdg-webapp/ui build
+        run: >-
+          pnpm --filter @vdg-webapp/models --filter @vdg-webapp/ui
+          --filter web --filter docs build
+
+      - name: 'Types: web'
+        run: pnpm --filter web exec svelte-check --threshold error
+
+      - name: 'Types: server'
+        run: pnpm --filter @vdg-webapp/server exec tsc --noEmit
 
       - name: Unit tests
         run: pnpm test
@@ -134,7 +141,8 @@ jobs:
                 '',
                 `[What broke](${run})`,
                 '',
-                'The gate runs: models types, the generated Jazz files being current,',
-                'models lint, the build, the domain harness, and formatting.'
+                'The gate runs: models and server types, web svelte-check, the',
+                'generated Jazz files being current, models lint, the build, the',
+                'domain harness, the unit tests, and formatting.'
               ].join('\n')
             });

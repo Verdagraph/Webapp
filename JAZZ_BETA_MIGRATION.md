@@ -467,11 +467,30 @@ Carried in from Phase 3, besides what this section already lists:
 - `apps/web` is off Triplit entirely and typechecks clean. The session is opened once
   in `lib/data/jazz.ts`, the provider takes it, and route loaders await the same one for
   a database through `getCommands()`.
-- **`apps/web` still does not build, for a reason that has nothing to do with this
-  work**: `@sveltejs/kit@2.49.3` calls `fork` and `settled`, which `svelte@5.34.0` does
-  not export. Both are caret ranges that drifted apart. Fixing it means bumping Svelte,
-  which is a dependency decision, so it is left alone. Until then the CI gate builds
-  only `packages/models` and `packages/ui`.
+- **`apps/web` and `apps/docs` build, on Vite 6.** They did not on Vite 5, and the cause
+  was this migration rather than anything pre-existing: `jazz-tools/svelte` reaches
+  `runtime/native-runtime/browser-shared-worker-connection.js` on every build, because
+  `web/create-jazz-client.js` imports the store-deletion helper statically where
+  `session/create-jazz-session.js` imports the same helper lazily. That file builds a
+  broker `SharedWorker` with `{ type: "module", name }`, and Vite 5 rejects any worker
+  options object it cannot evaluate, `name` being a variable. Vite 6 added an AST
+  fallback that reads a literal `type`, which is enough. `apps/docs` hit it too without
+  ever importing Jazz, reaching it through `packages/ui`.
+
+  The bump is `vite` 5 -> 6 and `@sveltejs/vite-plugin-svelte` 4 -> 5 (its `vite` peer is
+  `^6.0.0` only) across `web`, `docs`, `demo` and `ui`.
+
+- **`fork` and `settled` are still warnings on every web build.** `@sveltejs/kit@2.49.3`
+  imports them from Svelte and `svelte@5.34.0` does not export them, so they are
+  `undefined` wherever Kit's async navigation reaches them. The build succeeds, so this
+  is not a blocker, but it is not purely cosmetic either. Svelte is held at 5.34.0 by a
+  deliberate override against the menubar freezing bug (`1906d5cf`); lifting it is the
+  fix and needs that bug rechecked first.
+
+- The overrides moved from `package.json`'s `pnpm` field to `pnpm-workspace.yaml`. pnpm
+  10 stopped reading the former, so both the Svelte pin and the `canvas` replacement
+  were being held only by lockfile inertia and would have been dropped by the next
+  resolution. The move leaves the lockfile byte-identical.
 - **The browser authenticates to Jazz with the refresh cookie, not the access token.** A
   browser client config has nowhere to put a bearer token (`AccountDbConfig` omits
   `jwtToken`), so the only credential it can send is a cookie. `authenticate` therefore
@@ -479,7 +498,8 @@ Carried in from Phase 3, besides what this section already lists:
   refresh cookie for browsers. Better Auth replaces both with its own cookie session,
   which is the shape Jazz expects anyway.
 - Not done: `apps/demo` device-only wiring, and a browser test of a real login against
-  the mounted backend.
+  the mounted backend. The demo is now the only package that fails to build, and it
+  fails on its own Triplit imports (`schema` from `@vdg-webapp/models`), not on Vite.
 
 ### Phase 5: hand-rolled auth to Better Auth
 
