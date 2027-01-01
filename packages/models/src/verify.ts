@@ -95,16 +95,27 @@ async function main() {
 	const accountIds: Record<string, string> = {};
 	const dbs: Record<string, Db> = {};
 
+	/**
+	 * One backend client serves both roles: `client.db` carries backend
+	 * authority, and `forUser` hands back the database as a given user, judged
+	 * by the published permissions, which is what every check below exercises.
+	 */
+	const client = await testJazz.jazz.createClient();
+
 	for (const userId of userIds) {
 		accountIds[userId] = await testJazz.jazz.createAccountFor(userId);
 		const token = testJazz.bearer(userId);
-		dbs[userId] = await testJazz.jazz.forReqUser(
+		const session = await testJazz.jazz.sessionFor(
 			new Request(testJazz.url, { headers: { Authorization: `Bearer ${token}` } })
 		);
+		if (!session) {
+			throw new Error(`No session for ${userId}`);
+		}
+		dbs[userId] = await client.forUser(session);
 	}
 
-	/** Seed through the backend's own db, which carries backend authority. */
-	const backend = testJazz.jazz.db;
+	/** Seeding goes through backend authority, which no policy applies to. */
+	const backend = client.db;
 	for (const userId of userIds) {
 		backend.insert(app.profiles, { username: userId }, { id: accountIds[userId] });
 	}

@@ -77,8 +77,8 @@
 	/**
 	 * A resize's geometry updates are optimistically overlaid onto the
 	 * committed `geometry` prop so the shape and its label reposition
-	 * instantly, without waiting on the Triplit round trip that
-	 * `onTransform` triggers. Cleared once the committed prop catches up.
+	 * instantly, without waiting on the write that `onTransform` triggers to
+	 * come back. Cleared once the committed prop catches up.
 	 */
 	let geometryOverride: GeometryUpdateCommand | null = $state(null);
 	const effectiveGeometry = $derived({ ...geometry, ...(geometryOverride ?? {}) });
@@ -244,8 +244,8 @@
 	}
 
 	/**
-	 * Wrap the container's onTransform to optimistically update
-	 * the shape before the geometry is updated in Triplit.
+	 * Wrap the container's onTransform to optimistically update the shape
+	 * before the geometry itself is written.
 	 */
 	function onTransform(newGeometry: GeometryUpdateCommand, transformOver: boolean) {
 		geometryOverride = { ...geometryOverride, ...newGeometry };

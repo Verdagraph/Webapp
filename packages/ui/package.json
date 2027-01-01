@@ -78,7 +78,7 @@
 	},
 	"dependencies": {
 		"@vdg-webapp/models": "workspace:*",
-		"jazz-tools": "2.0.0-beta.6",
+		"jazz-tools": "2.0.0-beta.12",
 		"melt": "^0.44.0"
 	}
 }

@@ -1,9 +1,8 @@
-import { type Garden, type GardenMembership, app } from '@vdg-webapp/models';
+import { app } from '@vdg-webapp/models';
 
 /**
- * Query builders rather than query constants: Jazz has no query-variable
- * substitution, so each takes the values Triplit used to fill in from
- * `$query` and `$session`.
+ * Builders rather than constants: a query carries no variables, so the caller
+ * passes the values it filters on.
  */
 
 export const gardenQuery = (id: string) => app.gardens.where({ id });
@@ -32,10 +31,3 @@ export const acceptancePendingMembershipsQuery = (profileId: string) =>
 	app.gardenMemberships
 		.where({ status: { ne: 'ACCEPTED' }, userId: profileId })
 		.include({ garden: true });
-
-/**
- * A membership with its garden resolved, which is what the two membership
- * queries above return. Written out rather than inferred from the builder: the
- * inferred result type reaches into jazz-tools internals that cannot be named.
- */
-export type MembershipWithGarden = GardenMembership & { garden: Garden | null };

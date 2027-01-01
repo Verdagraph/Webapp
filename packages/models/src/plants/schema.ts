@@ -38,8 +38,8 @@ export const plantSchema = {
 			/**
 			 * Cultivar attributes overriding those inherited from the collections,
 			 * keyed by attribute name. A JSON column because Jazz has no
-			 * nested-record type; the typed view comes from the zod-inferred
-			 * `CultivarAttributes`. A JSON column carries a default rather than
+			 * nested-record type; the typed view comes from `CultivarAttributes`,
+			 * inferred from the command schema that validates them on the way in. A JSON column carries a default rather than
 			 * being optional, as an optional one rejects an explicit write.
 			 */
 			cultivarAttributes: s.json().default({}),

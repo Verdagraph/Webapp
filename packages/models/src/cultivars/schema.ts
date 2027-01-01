@@ -62,8 +62,12 @@ export const cultivarSchema = {
 			 * (`adminIds contains session.user`) across a relation hop, so garden
 			 * membership has to be checkable from the cultivar row directly.
 			 *
-			 * TODO: drop this column and hop to the collection's garden once Jazz
-			 * supports `contains` inside an `exists` chain with `.hop()`.
+			 * TODO: drop this column and hop to the collection's garden once a
+			 * `contains` inside an `exists` chain with `.hop()` evaluates. It
+			 * compiles to the right policy and then reads as false, so the symptom
+			 * is an empty result rather than an error. Still the case in
+			 * 2.0.0-beta.12; recheck with an isolated two-hop policy before
+			 * removing the column.
 			 */
 			gardenId: s.uuid().optional(),
 
@@ -94,7 +98,8 @@ export const cultivarSchema = {
 			/**
 			 * The attributes defining this cultivar, keyed by attribute name. A JSON
 			 * column because Jazz has no nested-record type; the typed view comes
-			 * from the zod-inferred `CultivarAttributes`. A JSON column carries a
+			 * from `CultivarAttributes`, inferred from the command schema that
+			 * validates attributes on the way in. A JSON column carries a
 			 * default rather than being optional, as an optional one rejects an
 			 * explicit write.
 			 */

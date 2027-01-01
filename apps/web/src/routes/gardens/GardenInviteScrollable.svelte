@@ -1,12 +1,11 @@
 <script lang="ts">
+	import type { GardenMembershipWithGarden } from '@vdg-webapp/models';
 	import { ScrollArea } from '@vdg-webapp/ui';
-
-	import type { MembershipWithGarden } from '$data/gardens/queries';
 
 	import GardenInvite from './GardenInvite.svelte';
 
 	type Props = {
-		invites: MembershipWithGarden[];
+		invites: GardenMembershipWithGarden[];
 	};
 
 	let { invites }: Props = $props();

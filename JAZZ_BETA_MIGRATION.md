@@ -593,6 +593,27 @@ Specifics gathered so far:
   Confirm SQLite-backed Durable Objects are available on the account's plan before
   committing to this phase.
 
+### Upgrade to `2.0.0-beta.12`
+
+The backend API moved; nothing else did. `jazz.db` and `jazz.forReqUser(request)` are
+gone, replaced by one backend client:
+
+```ts
+const client = await jazz.createClient();
+const backend = client.db; // backend authority
+const session = await jazz.sessionFor(request); // who sent it, or null
+const asUser = await client.forUser(session); // the db as them, judged by permissions
+```
+
+`client.withAttribution(session)` keeps backend authority but stamps writes with an
+identity. **This changes Phase 5**: the Better Auth adapter's `db: async () => jazz.db`
+becomes `db: async () => (await jazz.createClient()).db`, held once rather than per call.
+
+That was the whole cost of six releases: the harness setup, and nothing else. The schema
+and permissions DSL, codegen output, query API and Svelte bindings were all unchanged -
+`jazz:generate` reported the app files already up to date, and `packages/ui` and
+`apps/web` kept their exact error counts.
+
 ### Finding: `contains` does not evaluate inside an `exists` chain that hops
 
 The beta-era successor to finding #6. Array membership (`contains`) is silently
@@ -732,10 +753,14 @@ and running the apps.
 
 ## Open questions
 
-**Which durability tier application writes should await.** The controllers await
-`'global'` on all 18 write paths, which blocks forever offline (see the finding above).
-Moving to `'local'` needs a refusal path through the mutation-error handler: optimistic
-rollback plus a way to tell the user. Needs a decision before Phase 4 makes it visible.
+**Which durability tier application writes should await.** Still open, and unchanged by
+beta.12: `WriteWaitOptions` is the same, and no API distinguishes "offline" from
+"rejected" inside a wait. The controllers await `'global'` on all 18 write paths (7
+workspaces, 4 plants, 3 cultivars, 2 gardens, 2 observations), which blocks forever
+offline. Moving to `'local'` needs a refusal path through `onMutationError`
+(`code: "permission_denied"` with a `reason`): optimistic rollback plus a way to tell the
+user. `syncStatus` from `jazz-tools/svelte` is the other half, if the UI should show the
+difference. Needs a decision before Phase 4 makes it visible.
 
 - **Policy enforcement in device-only mode.** In testing, a workspace under a `HIDDEN`
   garden with empty `adminIds` was still readable by the device account that created it.

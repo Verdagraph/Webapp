@@ -38,7 +38,8 @@ export const environmentSchema = {
 			/**
 			 * Frost dates and annual temperature, keyed by attribute name. A JSON
 			 * column because Jazz has no nested-record type; the typed view comes
-			 * from the zod-inferred `EnvironmentAttributes`. A JSON column must
+			 * from `EnvironmentAttributes`, inferred from the command schema that
+			 * validates attributes on the way in. A JSON column must
 			 * carry a default rather than be optional, since an optional one
 			 * rejects an explicit write.
 			 */

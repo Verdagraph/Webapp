@@ -2,15 +2,15 @@
 	import Icon from '@iconify/svelte';
 	import { QuerySubscriptionOne } from 'jazz-tools/svelte';
 
+	import type { GardenMembershipWithGarden } from '@vdg-webapp/models';
 	import { Button, Separator, iconIds } from '@vdg-webapp/ui';
 
 	import controller from '$data/controller';
-	import type { MembershipWithGarden } from '$data/gardens/queries';
 	import { userProfilesQuery } from '$data/users/queries';
 	import createCommandHandler from '$state/commandHandler.svelte';
 
 	type Props = {
-		invite: MembershipWithGarden;
+		invite: GardenMembershipWithGarden;
 	};
 	let { invite }: Props = $props();
 

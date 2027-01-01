@@ -39,3 +39,12 @@ export type GardenMembershipStatus = (typeof GardenMembershipStatusEnumOptions)[
 
 export type Garden = GeneratedGarden;
 export type GardenMembership = GeneratedGardenMembership;
+
+/**
+ * A membership with its garden populated, as a query that includes the
+ * relation returns it. Written out rather than inferred from a query builder,
+ * whose result type reaches into jazz-tools internals that cannot be named.
+ */
+export type GardenMembershipWithGarden = GardenMembership & {
+	garden: Garden | null;
+};

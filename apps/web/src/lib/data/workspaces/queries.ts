@@ -1,8 +1,8 @@
 import { app } from '@vdg-webapp/models';
 
 /**
- * Query builders rather than query constants: Jazz has no query-variable
- * substitution, so each takes the values Triplit used to fill in from `$query`.
+ * Builders rather than constants: a query carries no variables, so the caller
+ * passes the values it filters on.
  *
  * `gardenId` is the garden's row id, not the slug the URL carries. The route
  * loaders resolve one to the other.

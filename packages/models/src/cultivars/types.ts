@@ -39,7 +39,7 @@ export type CultivarCollectionVisibility =
 
 /**
  * The typed views of the generated rows. Attributes are a JSON column, so the
- * generated type says only `JsonValue`; these narrow it to the shape the zod
+ * generated type says only `JsonValue`; these narrow it to the shape the
  * command schema defines, which is what the database actually holds.
  */
 export type Cultivar = Omit<GeneratedCultivar, 'attributes'> & {
@@ -50,7 +50,7 @@ export type CultivarCollection = GeneratedCultivarCollection;
 /**
  * Narrows a stored row's JSON attributes column to the typed shape. Reads come
  * back as `JsonValue`, since the column is JSON; what it actually holds is
- * whatever the zod command schema validated on the way in.
+ * whatever the command schema validated on the way in.
  */
 export const asCultivar = (row: GeneratedCultivar): Cultivar => row as Cultivar;
 

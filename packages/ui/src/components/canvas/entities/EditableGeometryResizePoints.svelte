@@ -77,8 +77,8 @@
 	 * While a handle is being dragged, its live position optimistically
 	 * overrides the committed one computed from the (not-yet-updated)
 	 * geometry prop - the same pattern `EditableShape` uses for the shape
-	 * itself, needed here for the same reason: no waiting on the Triplit
-	 * round trip to see the handle move.
+	 * itself, needed here for the same reason: no waiting on a write to come
+	 * back before the handle moves.
 	 */
 	let activeDragIndex: number | null = $state(null);
 	let activeDragPosition: Position | null = $state(null);

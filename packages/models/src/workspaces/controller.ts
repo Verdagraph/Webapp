@@ -145,6 +145,92 @@ export async function locationHistoryCreate(
 	return { ...history, workspaceIds };
 }
 
+/**
+ * Deletes geometries and the coordinates that make up their paths.
+ *
+ * Nothing cascades on its own, so each level is read through its relation and
+ * deleted here. The children are found by relation rather than by the parent's
+ * ids, so one the parent has lost is still deleted rather than orphaned.
+ * @param geometryIds The geometries to delete.
+ * @param app The table bindings.
+ * @param transaction The transaction to delete within.
+ */
+export async function geometriesDelete(
+	geometryIds: string[],
+	app: AppBinding,
+	transaction: TransactionScope
+): Promise<void> {
+	if (geometryIds.length === 0) {
+		return;
+	}
+
+	const coordinates = await transaction.all(
+		app.coordinates.where({ geometryId: { in: geometryIds } })
+	);
+	for (const coordinate of coordinates) {
+		transaction.delete(app.coordinates, coordinate.id);
+	}
+	for (const geometryId of geometryIds) {
+		transaction.delete(app.geometries, geometryId);
+	}
+}
+
+/**
+ * Deletes geometry histories, the geometries in them and those geometries'
+ * coordinates. Takes a list so one caller deleting many histories still reads
+ * each level once.
+ * @param historyIds The histories to delete.
+ * @param app The table bindings.
+ * @param transaction The transaction to delete within.
+ */
+export async function geometryHistoriesDelete(
+	historyIds: string[],
+	app: AppBinding,
+	transaction: TransactionScope
+): Promise<void> {
+	if (historyIds.length === 0) {
+		return;
+	}
+
+	const geometries = await transaction.all(
+		app.geometries.where({ geometryHistoryId: { in: historyIds } })
+	);
+	await geometriesDelete(
+		geometries.map((geometry) => geometry.id),
+		app,
+		transaction
+	);
+	for (const historyId of historyIds) {
+		transaction.delete(app.geometryHistories, historyId);
+	}
+}
+
+/**
+ * Deletes location histories and the locations in them.
+ * @param historyIds The histories to delete.
+ * @param app The table bindings.
+ * @param transaction The transaction to delete within.
+ */
+export async function locationHistoriesDelete(
+	historyIds: string[],
+	app: AppBinding,
+	transaction: TransactionScope
+): Promise<void> {
+	if (historyIds.length === 0) {
+		return;
+	}
+
+	const locations = await transaction.all(
+		app.locations.where({ locationHistoryId: { in: historyIds } })
+	);
+	for (const location of locations) {
+		transaction.delete(app.locations, location.id);
+	}
+	for (const historyId of historyIds) {
+		transaction.delete(app.locationHistories, historyId);
+	}
+}
+
 export class WorkspaceController {
 	constructor(private ctx: ControllerContext) {}
 

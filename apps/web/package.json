@@ -59,7 +59,7 @@
 		"zod": "^3.24.2"
 	},
 	"dependencies": {
-		"jazz-tools": "2.0.0-beta.6",
+		"jazz-tools": "2.0.0-beta.12",
 		"@vdg-webapp/ui": "workspace:*",
 		"@vdg-webapp/models": "workspace:*",
 		"axios": "^1.8.2",

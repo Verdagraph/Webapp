@@ -6,6 +6,7 @@ import {
 } from '../controller.js';
 import { AppError } from '../errors.js';
 import { type DraftBucket, type Plant } from '../jazz.generated.js';
+import { observationsDetachEntities } from '../observations/controller.js';
 import {
 	type DraftBucketCreateCommand,
 	type LifespanUpdateCommand,
@@ -13,7 +14,9 @@ import {
 	type PlantsCreateCommand
 } from '../plants/commands.js';
 import {
+	geometryHistoriesDelete,
 	geometryHistoryCreate,
+	locationHistoriesDelete,
 	locationHistoryCreate
 } from '../workspaces/controller.js';
 import { historyGetRange } from '../workspaces/utils.js';
@@ -158,27 +161,25 @@ export class PlantController {
 			const draftPlants = await transaction.all(
 				this.ctx.app.plants.where({ draftBucketId: id })
 			);
-			await this.#deletePlantsWithin(transaction, draftPlants);
+			await this.#deletePlants(transaction, draftPlants);
 			transaction.delete(this.ctx.app.draftBuckets, id);
 		});
 	};
 
 	/**
-	 * Deletes plants along with everything only they owned: both lifespans, the
-	 * geometry and location histories those name, the geometries, coordinates
-	 * and locations within them, and the observations recorded against them.
+	 * Deletes plants and everything only they owned: both lifespans, the
+	 * histories those name, and the observations recorded against them.
 	 *
-	 * Nothing cascades on its own, so each level is read through its relation
-	 * and deleted here. An observation can name several entities, so one that
-	 * also names something being kept loses the deleted ids instead of being
-	 * deleted.
+	 * Deleting a plant always means deleting its lifespans - they are the
+	 * plant's own record of itself, not something shared - so there is no
+	 * non-cascading variant to distinguish this from. Each other domain
+	 * deletes its own tables, because a geometry or location history also
+	 * hangs off an environment or a planting area, and all of them take lists
+	 * so one call still reads each level once.
 	 * @param transaction The transaction to delete within.
 	 * @param plants The plants to delete.
 	 */
-	async #deletePlantsWithin(
-		transaction: TransactionScope,
-		plants: Plant[]
-	): Promise<void> {
+	async #deletePlants(transaction: TransactionScope, plants: Plant[]): Promise<void> {
 		const lifespanIds = plants.flatMap((plant) => [
 			plant.expectedLifespanId,
 			plant.recordedLifespanId
@@ -187,70 +188,26 @@ export class PlantController {
 			? await transaction.all(this.ctx.app.lifespans.where({ id: { in: lifespanIds } }))
 			: [];
 
-		const geometryHistoryIds = lifespans
-			.map((lifespan) => lifespan.geometryHistoryId)
-			.filter((historyId): historyId is string => historyId != null);
-		const geometryHistories = geometryHistoryIds.length
-			? await transaction.all(
-					this.ctx.app.geometryHistories.where({ id: { in: geometryHistoryIds } })
-				)
-			: [];
+		const historyIdsOf = (key: 'geometryHistoryId' | 'locationHistoryId'): string[] =>
+			lifespans
+				.map((lifespan) => lifespan[key])
+				.filter((historyId): historyId is string => historyId != null);
 
-		/**
-		 * Found by the relation, not the history's id array: a child the array
-		 * has lost is still a child, and leaving it behind would orphan it.
-		 */
-		const geometries = geometryHistoryIds.length
-			? await transaction.all(
-					this.ctx.app.geometries.where({
-						geometryHistoryId: { in: geometryHistoryIds }
-					})
-				)
-			: [];
-
-		const geometryIds = geometries.map((geometry) => geometry.id);
-		const coordinates = geometryIds.length
-			? await transaction.all(
-					this.ctx.app.coordinates.where({ geometryId: { in: geometryIds } })
-				)
-			: [];
-
-		const locationHistoryIds = lifespans
-			.map((lifespan) => lifespan.locationHistoryId)
-			.filter((historyId): historyId is string => historyId != null);
-		const locationHistories = locationHistoryIds.length
-			? await transaction.all(
-					this.ctx.app.locationHistories.where({ id: { in: locationHistoryIds } })
-				)
-			: [];
-
-		const locations = locationHistoryIds.length
-			? await transaction.all(
-					this.ctx.app.locations.where({
-						locationHistoryId: { in: locationHistoryIds }
-					})
-				)
-			: [];
-
-		/** Observations name their lifespan in `entityIds`, so they are found per id. */
-		const deletedLifespanIds = new Set(lifespans.map((lifespan) => lifespan.id));
-		for (const lifespanId of deletedLifespanIds) {
-			const observations = await transaction.all(
-				this.ctx.app.observations.where({ entityIds: { contains: lifespanId } })
-			);
-			for (const observation of observations) {
-				const remainingEntityIds = observation.entityIds.filter(
-					(entityId) => !deletedLifespanIds.has(entityId)
-				);
-				if (remainingEntityIds.length === 0) {
-					transaction.delete(this.ctx.app.observations, observation.id);
-				} else {
-					transaction.update(this.ctx.app.observations, observation.id, {
-						entityIds: remainingEntityIds
-					});
-				}
-			}
-		}
+		await geometryHistoriesDelete(
+			historyIdsOf('geometryHistoryId'),
+			this.ctx.app,
+			transaction
+		);
+		await locationHistoriesDelete(
+			historyIdsOf('locationHistoryId'),
+			this.ctx.app,
+			transaction
+		);
+		await observationsDetachEntities(
+			lifespans.map((lifespan) => lifespan.id),
+			this.ctx.app,
+			transaction
+		);
 
 		/** A group outlives its plants, so it only loses the deleted ids. */
 		const deletedPlantIds = new Set(plants.map((plant) => plant.id));
@@ -265,26 +222,11 @@ export class PlantController {
 			}
 		}
 
-		for (const plant of plants) {
-			transaction.delete(this.ctx.app.plants, plant.id);
-		}
 		for (const lifespan of lifespans) {
 			transaction.delete(this.ctx.app.lifespans, lifespan.id);
 		}
-		for (const history of geometryHistories) {
-			transaction.delete(this.ctx.app.geometryHistories, history.id);
-		}
-		for (const geometry of geometries) {
-			transaction.delete(this.ctx.app.geometries, geometry.id);
-		}
-		for (const coordinate of coordinates) {
-			transaction.delete(this.ctx.app.coordinates, coordinate.id);
-		}
-		for (const history of locationHistories) {
-			transaction.delete(this.ctx.app.locationHistories, history.id);
-		}
-		for (const location of locations) {
-			transaction.delete(this.ctx.app.locations, location.id);
+		for (const plant of plants) {
+			transaction.delete(this.ctx.app.plants, plant.id);
 		}
 	}
 
@@ -300,7 +242,7 @@ export class PlantController {
 		await this.ctx.requireRoleForGardenId(plant.gardenId, 'PlantDelete');
 
 		await this.ctx.db.transaction(async (transaction) => {
-			await this.#deletePlantsWithin(transaction, [plant]);
+			await this.#deletePlants(transaction, [plant]);
 		});
 	};
 
