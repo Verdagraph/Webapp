@@ -42,16 +42,14 @@ jobs:
       - name: 'Lint: models'
         run: pnpm --filter @vdg-webapp/models exec eslint .
 
-      # Still scoped: apps/demo is the last package that does not build, because it
-      # has not been moved off Triplit yet. Drop the filters for a bare `pnpm build`
-      # once it has.
       - name: Build
-        run: >-
-          pnpm --filter @vdg-webapp/models --filter @vdg-webapp/ui
-          --filter web --filter docs build
+        run: pnpm build
 
       - name: 'Types: web'
         run: pnpm --filter web exec svelte-check --threshold error
+
+      - name: 'Types: demo'
+        run: pnpm --filter demo exec svelte-check --threshold error
 
       - name: 'Types: server'
         run: pnpm --filter @vdg-webapp/server exec tsc --noEmit
@@ -99,7 +97,7 @@ jobs:
             echo "| --- | --- | --- |"
           } >> "$GITHUB_STEP_SUMMARY"
 
-          for pkg in packages/ui apps/web apps/demo apps/server; do
+          for pkg in packages/ui apps/docs; do
             [ -d "$pkg" ] || continue
             ( cd "$pkg" && [ -f svelte.config.js ] && npx svelte-kit sync >/dev/null 2>&1 )
             types=$( cd "$pkg" && npx svelte-check --output machine 2>/dev/null \

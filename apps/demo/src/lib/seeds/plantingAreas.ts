@@ -1,53 +1,50 @@
-import { type BulkInsert } from '@triplit/client';
-
-import { schema } from '@vdg-webapp/models';
-
 import { addToDate } from '$lib/utils';
 
 import { currentDay, earlyDate } from './dates';
-import { garden } from './garden';
-import { workspace } from './workspace';
+import { gardenId } from './garden';
+import { type SeedRows } from './types';
+import { workspaceId } from './workspace';
 
-export default function plantingAreasSeed(): BulkInsert<typeof schema> {
+export default function plantingAreasSeed(): SeedRows {
 	return {
 		plantingAreas: [
 			{
-				gardenId: garden.id,
+				gardenId,
 				name: 'Cedar 1',
 				geometryId: 'rectangle1',
 				locationHistoryId: 'rectangle1',
 				description: ''
 			},
 			{
-				gardenId: garden.id,
+				gardenId,
 				name: 'Cedar 2',
 				geometryId: 'rectangle2',
 				locationHistoryId: 'rectangle2',
 				description: ''
 			},
 			{
-				gardenId: garden.id,
+				gardenId,
 				name: 'Metal 1',
 				geometryId: 'ellipse1',
 				locationHistoryId: 'ellipse1',
 				description: ''
 			},
 			{
-				gardenId: garden.id,
+				gardenId,
 				name: 'Metal 2',
 				geometryId: 'ellipse2',
 				locationHistoryId: 'ellipse2',
 				description: ''
 			},
 			{
-				gardenId: garden.id,
+				gardenId,
 				name: 'Hexagonal Pot',
 				geometryId: 'polygon1',
 				locationHistoryId: 'polygon1',
 				description: ''
 			},
 			{
-				gardenId: garden.id,
+				gardenId,
 				name: 'Corner',
 				geometryId: 'lines1',
 				locationHistoryId: 'lines1',
@@ -56,7 +53,7 @@ export default function plantingAreasSeed(): BulkInsert<typeof schema> {
 		],
 		geometries: [
 			{
-				gardenId: garden.id,
+				gardenId,
 				id: 'rectangle1',
 				type: 'RECTANGLE',
 				date: earlyDate,
@@ -64,7 +61,7 @@ export default function plantingAreasSeed(): BulkInsert<typeof schema> {
 				rectangleWidth: 1 + 1 / 2
 			},
 			{
-				gardenId: garden.id,
+				gardenId,
 				id: 'rectangle2',
 				type: 'RECTANGLE',
 				date: earlyDate,
@@ -72,7 +69,7 @@ export default function plantingAreasSeed(): BulkInsert<typeof schema> {
 				rectangleWidth: 1 + 1 / 2
 			},
 			{
-				gardenId: garden.id,
+				gardenId,
 				id: 'ellipse1',
 				type: 'ELLIPSE',
 				date: earlyDate,
@@ -81,7 +78,7 @@ export default function plantingAreasSeed(): BulkInsert<typeof schema> {
 				rotation: 90
 			},
 			{
-				gardenId: garden.id,
+				gardenId,
 				id: 'ellipse2',
 				type: 'ELLIPSE',
 				date: earlyDate,
@@ -89,7 +86,7 @@ export default function plantingAreasSeed(): BulkInsert<typeof schema> {
 				ellipseWidth: 1 + 1 / 2
 			},
 			{
-				gardenId: garden.id,
+				gardenId,
 				id: 'polygon1',
 				type: 'POLYGON',
 				date: earlyDate,
@@ -97,7 +94,7 @@ export default function plantingAreasSeed(): BulkInsert<typeof schema> {
 				polygonRadius: 1 / 4
 			},
 			{
-				gardenId: garden.id,
+				gardenId,
 				id: 'lines1',
 				type: 'LINES',
 				date: earlyDate,
@@ -106,7 +103,7 @@ export default function plantingAreasSeed(): BulkInsert<typeof schema> {
 		],
 		coordinates: [
 			{
-				gardenId: garden.id,
+				gardenId,
 				id: 'lines1coord1',
 				geometryId: 'lines1',
 				pathIndex: 0,
@@ -114,7 +111,7 @@ export default function plantingAreasSeed(): BulkInsert<typeof schema> {
 				y: 0
 			},
 			{
-				gardenId: garden.id,
+				gardenId,
 				id: 'lines1coord2',
 				geometryId: 'lines1',
 				pathIndex: 1,
@@ -122,7 +119,7 @@ export default function plantingAreasSeed(): BulkInsert<typeof schema> {
 				y: 1
 			},
 			{
-				gardenId: garden.id,
+				gardenId,
 				id: 'lines1coord3',
 				geometryId: 'lines1',
 				pathIndex: 2,
@@ -130,7 +127,7 @@ export default function plantingAreasSeed(): BulkInsert<typeof schema> {
 				y: 1
 			},
 			{
-				gardenId: garden.id,
+				gardenId,
 				id: 'lines1coord4',
 				geometryId: 'lines1',
 				pathIndex: 3,
@@ -138,7 +135,7 @@ export default function plantingAreasSeed(): BulkInsert<typeof schema> {
 				y: 1 / 2
 			},
 			{
-				gardenId: garden.id,
+				gardenId,
 				id: 'lines1coord5',
 				geometryId: 'lines1',
 				pathIndex: 4,
@@ -146,7 +143,7 @@ export default function plantingAreasSeed(): BulkInsert<typeof schema> {
 				y: 1 / 2
 			},
 			{
-				gardenId: garden.id,
+				gardenId,
 				id: 'lines1coord6',
 				geometryId: 'lines1',
 				pathIndex: 5,
@@ -156,40 +153,40 @@ export default function plantingAreasSeed(): BulkInsert<typeof schema> {
 		],
 		locationHistories: [
 			{
-				gardenId: garden.id,
-				workspaceIds: [workspace.id],
+				gardenId,
+				workspaceIds: [workspaceId],
 				id: 'rectangle1'
 			},
 			{
-				gardenId: garden.id,
-				workspaceIds: [workspace.id],
+				gardenId,
+				workspaceIds: [workspaceId],
 				id: 'rectangle2'
 			},
 			{
-				gardenId: garden.id,
-				workspaceIds: [workspace.id],
+				gardenId,
+				workspaceIds: [workspaceId],
 				id: 'ellipse1'
 			},
 			{
-				gardenId: garden.id,
-				workspaceIds: [workspace.id],
+				gardenId,
+				workspaceIds: [workspaceId],
 				id: 'ellipse2'
 			},
 			{
-				gardenId: garden.id,
-				workspaceIds: [workspace.id],
+				gardenId,
+				workspaceIds: [workspaceId],
 				id: 'polygon1'
 			},
 			{
-				gardenId: garden.id,
-				workspaceIds: [workspace.id],
+				gardenId,
+				workspaceIds: [workspaceId],
 				id: 'lines1'
 			}
 		],
 		locations: [
 			{
-				gardenId: garden.id,
-				workspaceId: workspace.id,
+				gardenId,
+				workspaceId,
 				locationHistoryId: 'rectangle1',
 				id: 'rectangle1pos1',
 				date: earlyDate,
@@ -197,8 +194,8 @@ export default function plantingAreasSeed(): BulkInsert<typeof schema> {
 				y: 3 + 1 / 2
 			},
 			{
-				gardenId: garden.id,
-				workspaceId: workspace.id,
+				gardenId,
+				workspaceId,
 				locationHistoryId: 'rectangle2',
 				id: 'rectangle2pos1',
 				date: earlyDate,
@@ -206,8 +203,8 @@ export default function plantingAreasSeed(): BulkInsert<typeof schema> {
 				y: 3 + 1 / 2
 			},
 			{
-				gardenId: garden.id,
-				workspaceId: workspace.id,
+				gardenId,
+				workspaceId,
 				locationHistoryId: 'ellipse1',
 				id: 'ellipse1pos1',
 				date: earlyDate,
@@ -215,8 +212,8 @@ export default function plantingAreasSeed(): BulkInsert<typeof schema> {
 				y: 4 + 1 / 2
 			},
 			{
-				gardenId: garden.id,
-				workspaceId: workspace.id,
+				gardenId,
+				workspaceId,
 				locationHistoryId: 'ellipse2',
 				id: 'ellipse2pos1',
 				date: earlyDate,
@@ -224,8 +221,8 @@ export default function plantingAreasSeed(): BulkInsert<typeof schema> {
 				y: 3
 			},
 			{
-				gardenId: garden.id,
-				workspaceId: workspace.id,
+				gardenId,
+				workspaceId,
 				locationHistoryId: 'polygon1',
 				id: 'polygon1pos1',
 				date: earlyDate,
@@ -233,8 +230,8 @@ export default function plantingAreasSeed(): BulkInsert<typeof schema> {
 				y: 2
 			},
 			{
-				gardenId: garden.id,
-				workspaceId: workspace.id,
+				gardenId,
+				workspaceId,
 				locationHistoryId: 'polygon1',
 				id: 'polygon1pos2',
 				date: addToDate(currentDay, -3),
@@ -242,8 +239,8 @@ export default function plantingAreasSeed(): BulkInsert<typeof schema> {
 				y: 2
 			},
 			{
-				gardenId: garden.id,
-				workspaceId: workspace.id,
+				gardenId,
+				workspaceId,
 				locationHistoryId: 'polygon1',
 				id: 'polygon1pos3',
 				date: addToDate(currentDay, 3),
@@ -251,8 +248,8 @@ export default function plantingAreasSeed(): BulkInsert<typeof schema> {
 				y: 5
 			},
 			{
-				gardenId: garden.id,
-				workspaceId: workspace.id,
+				gardenId,
+				workspaceId,
 				locationHistoryId: 'lines1',
 				id: 'lines1pos1',
 				date: earlyDate,

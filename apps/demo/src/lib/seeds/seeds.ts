@@ -1,16 +1,17 @@
-import { type BulkInsert } from '@triplit/client';
-
-import { schema } from '@vdg-webapp/models';
-
 import cultivarsSeed from './cultivars';
 import environmentSeed from './environments';
 import gardenSeed from './garden';
 import plantingAreasSeed from './plantingAreas';
 import plantsSeed from './plants';
+import { type SeedRows, type SeedTable } from './types';
 import userSeed from './user';
 import workspacesSeed from './workspace';
 
-const seeds: Array<() => Record<string, unknown[]>> = [
+/**
+ * Each part of the garden, in the order it reads most clearly. The insert order
+ * is decided by `insertSeed`, not here.
+ */
+const seeds: Array<(profileId: string) => SeedRows> = [
 	userSeed,
 	gardenSeed,
 	environmentSeed,
@@ -20,40 +21,31 @@ const seeds: Array<() => Record<string, unknown[]>> = [
 	plantsSeed
 ];
 
-export function seed(): BulkInsert<typeof schema> {
-	let result: BulkInsert<typeof schema> = {};
-	for (const seed of seeds) {
-		result = mergeSeeds(result, seed());
-	}
-	return result;
+/**
+ * The whole garden, as rows to insert.
+ * @param profileId The device account's id, which owns the seeded garden.
+ */
+export function seed(profileId: string): SeedRows {
+	return seeds.reduce<SeedRows>(
+		(merged, seed) => mergeSeeds(merged, seed(profileId)),
+		{}
+	);
 }
 
 /**
- * @returns the two bulk inserts merged, with all like
- * keys forming the sum of the individual list values.
+ * @returns the two seeds merged, each table holding the rows of both.
  */
-export function mergeSeeds(
-	seedA: Record<string, unknown[]>,
-	seedB: Record<string, unknown[]>
-): Record<string, unknown[]> {
-	const result: Record<string, unknown[]> = {};
-
-	// Copy all from seedA
-	for (const key of Object.keys(seedA)) {
-		const val = seedA[key];
-		result[key] = Array.isArray(val) ? val : [];
+export function mergeSeeds(seedA: SeedRows, seedB: SeedRows): SeedRows {
+	const merged: SeedRows = { ...seedA };
+	for (const table of Object.keys(seedB) as SeedTable[]) {
+		const rows = seedB[table];
+		if (!rows) continue;
+		/**
+		 * Assigned through a widened view: the key is a union here, so
+		 * TypeScript will not accept one table's rows into the mapped type
+		 * even though both sides came from the same key.
+		 */
+		(merged as Record<SeedTable, unknown>)[table] = [...(merged[table] ?? []), ...rows];
 	}
-
-	// Merge/append from seedB
-	for (const key of Object.keys(seedB)) {
-		const val = seedB[key];
-		if (!Array.isArray(val)) continue;
-		if (key in result) {
-			result[key] = result[key].concat(val);
-		} else {
-			result[key] = val;
-		}
-	}
-
-	return result;
+	return merged;
 }

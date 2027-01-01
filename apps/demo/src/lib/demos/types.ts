@@ -1,12 +1,12 @@
-import { type BulkInsert } from '@triplit/client';
 import type { Component } from 'svelte';
 
-import { schema } from '@vdg-webapp/models';
+import { type SeedRows } from '$lib/seeds';
 
 export type Demo = {
 	id: string;
 	title: string;
 	description?: string;
 	component: Component;
-	seed: () => BulkInsert<typeof schema>;
+	/** Built per visitor, under the id of their own device account. */
+	seed: (profileId: string) => SeedRows;
 };

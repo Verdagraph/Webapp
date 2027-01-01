@@ -487,6 +487,16 @@ Carried in from Phase 3, besides what this section already lists:
   deliberate override against the menubar freezing bug (`1906d5cf`); lifting it is the
   fix and needs that bug rechecked first.
 
+  Tried on 5.64.0: the whole monorepo builds, every typecheck and the unit tests pass,
+  and the `fork`/`settled` warnings go to zero. 12 deprecation warnings appear in
+  `apps/web` (`class:`, `use:`, `{@const}`, `on:click` on components), none of them
+  errors. The freeze itself was not reproduced either way - it needs a browser, and
+  there is no headless one here. The pin moved from 5.46.1, so the regression window is
+  5.35 to 5.46; upstream has no menubar report, but Svelte 5.42-5.43 reactivity bugs
+  affecting bits-ui overlays were fixed after 5.46. Note `bits-ui` sits at
+  `1.0.0-next.74` while upstream is 2.24.5, so the freeze may be bits-ui's rather than
+  Svelte's.
+
 - The overrides moved from `package.json`'s `pnpm` field to `pnpm-workspace.yaml`. pnpm
   10 stopped reading the former, so both the Svelte pin and the `canvas` replacement
   were being held only by lockfile inertia and would have been dropped by the next
@@ -497,9 +507,24 @@ Carried in from Phase 3, besides what this section already lists:
   accepts either: a bearer access token for native clients and scripts, the HTTP-only
   refresh cookie for browsers. Better Auth replaces both with its own cookie session,
   which is the shape Jazz expects anyway.
-- Not done: `apps/demo` device-only wiring, and a browser test of a real login against
-  the mounted backend. The demo is now the only package that fails to build, and it
-  fails on its own Triplit imports (`schema` from `@vdg-webapp/models`), not on Vite.
+- **`apps/demo` runs device-only.** `serverUrl: null` with `initial: 'device'`, so there
+  is no backend to reach and no sign-in: every visitor gets an account whose key lives in
+  their own browser, seeds their own copy of the garden, and owns it. `adapter-static`
+  and the hand-maintained Cloudflare deploy are unchanged.
+
+  The seeded profile's row id is the device account's id rather than a fixed string.
+  Policies read the session's account id as the caller, so a profile under any other id
+  would own nothing the visitor could write to; that also retires `profileIdOverride`,
+  since the session now reports the right user on its own. The seed is written in one
+  transaction, in an order derived from the generated `one:` relations, and is skipped
+  when the garden is already in the store, so a reload keeps whatever the visitor did.
+
+- `@triplit/*` is gone from every `package.json`. `packages/models/triplit/` and
+  `apps/web/src/lib/data/triplit.ts` were already removed.
+
+- Not done: a browser test. Nothing here has been clicked - the demo builds, typechecks
+  and emits its broker-worker and WASM chunks, but device-account sign-in and the seed
+  writing through the policies have only been verified by construction.
 
 ### Phase 5: hand-rolled auth to Better Auth
 

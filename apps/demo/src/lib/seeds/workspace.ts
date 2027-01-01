@@ -1,19 +1,18 @@
-import { type BulkInsert } from '@triplit/client';
+import { gardenId } from './garden';
+import { type SeedRows } from './types';
 
-import { type Workspace, schema } from '@vdg-webapp/models';
+export const workspaceId = 'workspaceId';
 
-import { garden } from './garden';
-
-export const workspace: Workspace = {
-	id: 'workspaceId',
-	gardenId: garden.id,
-	name: 'Workspace',
-	slug: 'workspace',
-	description: ''
-};
-
-export default function workspacesSeed(): BulkInsert<typeof schema> {
+export default function workspacesSeed(): SeedRows {
 	return {
-		workspaces: [workspace]
+		workspaces: [
+			{
+				id: workspaceId,
+				gardenId,
+				name: 'Workspace',
+				slug: 'workspace',
+				description: ''
+			}
+		]
 	};
 }
