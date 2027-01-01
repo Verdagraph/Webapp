@@ -5,3 +5,5 @@ The App Shell feature category consists of the navigation bar UI used across the
 See:
 
 - _[App Shell Wireframes](wireframes.md)_
+- _[Sync Status](sync-status.md)_ - how the connection, queued work and refused writes
+  are shown.
