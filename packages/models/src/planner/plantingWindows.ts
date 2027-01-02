@@ -3,6 +3,7 @@ import {
 	type Cultivar,
 	type DateRange,
 	type Environment,
+	type MonthDay,
 	type Origin,
 	daysToFirstHarvest,
 	rangesOverlap
@@ -77,12 +78,12 @@ export function calculatePlantingWindow(
 /**
  * A date a number of days from one year's occurrence of a frost date.
  * Offsets are days relative to the frost date and may be zero or negative.
- * @param frostDate The environment's frost date. Only its month and day are used, it is not modified.
+ * @param frostDate The environment's frost date, as a month and day without a year.
  * @param year The year to place the frost date in.
  * @param offset Days from the frost date.
  */
-function frostDateOffset(frostDate: Date, year: number, offset: number): Date {
-	return new Date(year, frostDate.getMonth(), frostDate.getDate() + offset);
+function frostDateOffset(frostDate: MonthDay, year: number, offset: number): Date {
+	return new Date(year, frostDate.month - 1, frostDate.day + offset);
 }
 
 /**
@@ -101,7 +102,7 @@ function openEndedClose(
 	cultivar: Cultivar,
 	method: SowingMethod,
 	frost: 'lastFrost' | 'firstFrost',
-	firstFrostDate: Date | null | undefined,
+	firstFrostDate: MonthDay | null | undefined,
 	year: number
 ): Date {
 	if (!firstFrostDate) {

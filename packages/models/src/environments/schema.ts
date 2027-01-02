@@ -42,6 +42,12 @@ export const environmentSchema = {
 			 * validates attributes on the way in. A JSON column must
 			 * carry a default rather than be optional, since an optional one
 			 * rejects an explicit write.
+			 *
+			 * Only JSON-native shapes belong in here. The typed view is a cast,
+			 * not a parse, so anything JSON cannot represent reads back as
+			 * something other than its declared type: a `Date` stored here comes
+			 * back an ISO string, which is why a frost date is a month and day
+			 * rather than a `Date`.
 			 */
 			attributes: s.json().default({})
 		},

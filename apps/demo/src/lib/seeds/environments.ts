@@ -1,18 +1,8 @@
-import type { JsonValue } from 'jazz-tools';
-
-import { type Environment, seedUuid } from '@vdg-webapp/models';
+import { seedUuid } from '@vdg-webapp/models';
 
 import { gardenId } from './garden';
 import { type SeedRows } from './types';
 import { workspaceId } from './workspace';
-
-/**
- * Attributes are stored in a JSON column but carry real `Date`s, which is the
- * shape every reader expects (see `planner/plantingWindows.ts`). Typed on the
- * way in and widened at the write, as the cultivar controller does.
- */
-const attributes = (attributes: Environment['attributes']): JsonValue =>
-	attributes as JsonValue;
 
 export default function environmentSeed(): SeedRows {
 	return {
@@ -24,16 +14,16 @@ export default function environmentSeed(): SeedRows {
 				parentType: 'GARDEN',
 				gardenId,
 				inherit: true,
-				attributes: attributes({
+				attributes: {
 					frostDates: {
-						lastFrostDate: new Date(2026, 3, 15),
-						firstFrostDate: new Date(2026, 10, 1)
+						lastFrostDate: { month: 4, day: 15 },
+						firstFrostDate: { month: 11, day: 1 }
 					},
 					annualTemperature: {
 						minimum: -10,
 						maximum: 10
 					}
-				})
+				}
 			},
 			{
 				id: seedUuid('workspace-environment'),
@@ -43,12 +33,12 @@ export default function environmentSeed(): SeedRows {
 				gardenId,
 				workspaceIds: [workspaceId],
 				inherit: false,
-				attributes: attributes({
+				attributes: {
 					frostDates: {
-						lastFrostDate: new Date(2026, 2, 1),
-						firstFrostDate: new Date(2026, 11, 15)
+						lastFrostDate: { month: 3, day: 1 },
+						firstFrostDate: { month: 12, day: 15 }
 					}
-				})
+				}
 			}
 		]
 	};
