@@ -1,6 +1,9 @@
+import { seedUuid } from '@vdg-webapp/models';
+
 import { type SeedRows } from './types';
 
-export const gardenId = 'garden';
+/** Derived from a readable key: Jazz declares id columns `uuid` and rejects anything else. */
+export const gardenId = seedUuid('garden');
 
 /**
  * The one garden every demo runs in. The visitor is its admin, which is what

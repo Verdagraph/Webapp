@@ -1,6 +1,6 @@
 import type { JsonValue } from 'jazz-tools';
 
-import { type Environment } from '@vdg-webapp/models';
+import { type Environment, seedUuid } from '@vdg-webapp/models';
 
 import { gardenId } from './garden';
 import { type SeedRows } from './types';
@@ -18,7 +18,7 @@ export default function environmentSeed(): SeedRows {
 	return {
 		environments: [
 			{
-				id: 'garden-environment',
+				id: seedUuid('garden-environment'),
 				name: 'Garden',
 				description: '',
 				parentType: 'GARDEN',
@@ -36,7 +36,7 @@ export default function environmentSeed(): SeedRows {
 				})
 			},
 			{
-				id: 'workspace-environment',
+				id: seedUuid('workspace-environment'),
 				name: 'Workspace (Greenhouse)',
 				description: 'A sheltered workspace with earlier last and later first frost.',
 				parentType: 'WORKSPACE',

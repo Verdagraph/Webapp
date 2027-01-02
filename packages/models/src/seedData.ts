@@ -11,6 +11,7 @@ import {
 	addDays,
 	generateExpectedHistories
 } from './plants/index.js';
+import { seedUuid } from './utils/seedUuid.js';
 import { type Position, historyGetRange } from './workspaces/index.js';
 
 /**
@@ -33,7 +34,7 @@ import { type Position, historyGetRange } from './workspaces/index.js';
 const cultivarCollectionId = DEFAULT_CULTIVAR_COLLECTION_ID;
 
 export const lettuce: Cultivar = {
-	id: 'lettuce',
+	id: seedUuid('lettuce'),
 	collectionId: cultivarCollectionId,
 	gardenId: null,
 	scientificName: null,
@@ -81,7 +82,7 @@ export const lettuce: Cultivar = {
 	createdAt: new Date()
 };
 export const tomato: Cultivar = {
-	id: 'tomato',
+	id: seedUuid('tomato'),
 	collectionId: cultivarCollectionId,
 	gardenId: null,
 	scientificName: null,
@@ -129,7 +130,7 @@ export const tomato: Cultivar = {
 	createdAt: new Date()
 };
 export const carrot: Cultivar = {
-	id: 'carrot',
+	id: seedUuid('carrot'),
 	collectionId: cultivarCollectionId,
 	gardenId: null,
 	scientificName: null,
@@ -185,7 +186,8 @@ export const carrot: Cultivar = {
  * its expectedLifespan.
  */
 function buildSeedPlant(input: {
-	plantId: string;
+	/** Readable key every row's id below is derived from, unique within the seed. */
+	plantKey: string;
 	gardenId: string;
 	workspaceId: string;
 	cultivar: Cultivar;
@@ -211,14 +213,14 @@ function buildSeedPlant(input: {
 	});
 	const recordedObservations = input.recordedObservations?.(expectedObservations) ?? [];
 
-	const expectedLifespanId = `${input.plantId}-expected`;
-	const recordedLifespanId = `${input.plantId}-recorded`;
-	const geometryHistoryId = `${input.plantId}-expected-geometry`;
-	const locationHistoryId = `${input.plantId}-expected-location`;
-	const locationId = `${input.plantId}-expected-location-1`;
+	const expectedLifespanId = seedUuid(`${input.plantKey}-expected`);
+	const recordedLifespanId = seedUuid(`${input.plantKey}-recorded`);
+	const geometryHistoryId = seedUuid(`${input.plantKey}-expected-geometry`);
+	const locationHistoryId = seedUuid(`${input.plantKey}-expected-location`);
+	const locationId = seedUuid(`${input.plantKey}-expected-location-1`);
 
 	const geometryRows = geometries.map((geometry, index) => ({
-		id: `${input.plantId}-expected-geometry-${index}`,
+		id: seedUuid(`${input.plantKey}-expected-geometry-${index}`),
 		gardenId: input.gardenId,
 		geometryHistoryId,
 		name: geometry.name,
@@ -237,14 +239,14 @@ function buildSeedPlant(input: {
 
 	const observationRows = [
 		...expectedObservations.map((observation, index) => ({
-			id: `${input.plantId}-expected-observation-${index}`,
+			id: seedUuid(`${input.plantKey}-expected-observation-${index}`),
 			gardenId: input.gardenId,
 			type: observation.type,
 			entityIds: [expectedLifespanId],
 			date: observation.date
 		})),
 		...recordedObservations.map((observation, index) => ({
-			id: `${input.plantId}-recorded-observation-${index}`,
+			id: seedUuid(`${input.plantKey}-recorded-observation-${index}`),
 			gardenId: input.gardenId,
 			type: observation.type,
 			entityIds: [recordedLifespanId],
@@ -262,7 +264,7 @@ function buildSeedPlant(input: {
 
 	return {
 		plant: {
-			id: input.plantId,
+			id: seedUuid(input.plantKey),
 			gardenId: input.gardenId,
 			cultivarName: input.cultivar.name,
 			cultivarAttributes: {},
@@ -323,10 +325,11 @@ export function buildSeedGardenPlants(params: {
 	today?: Date;
 }) {
 	const today = params.today ?? new Date();
-	const draftBucketId = params.draftBucketId ?? 'draft-bucket-fall-succession';
+	const draftBucketId =
+		params.draftBucketId ?? seedUuid('draft-bucket-fall-succession');
 
 	const lettuceGrowing = buildSeedPlant({
-		plantId: 'lettuce-growing',
+		plantKey: 'lettuce-growing',
 		gardenId: params.gardenId,
 		workspaceId: params.workspaceId,
 		cultivar: lettuce,
@@ -336,7 +339,7 @@ export function buildSeedGardenPlants(params: {
 		coordinate: { x: 2, y: 2 }
 	});
 	const tomatoTransplanted = buildSeedPlant({
-		plantId: 'tomato-transplanted',
+		plantKey: 'tomato-transplanted',
 		gardenId: params.gardenId,
 		workspaceId: params.workspaceId,
 		cultivar: tomato,
@@ -355,7 +358,7 @@ export function buildSeedGardenPlants(params: {
 		}
 	});
 	const carrotExpired = buildSeedPlant({
-		plantId: 'carrot-expired',
+		plantKey: 'carrot-expired',
 		gardenId: params.gardenId,
 		workspaceId: params.workspaceId,
 		cultivar: carrot,
@@ -371,7 +374,7 @@ export function buildSeedGardenPlants(params: {
 			}))
 	});
 	const lettuceUpcoming = buildSeedPlant({
-		plantId: 'lettuce-upcoming',
+		plantKey: 'lettuce-upcoming',
 		gardenId: params.gardenId,
 		workspaceId: params.workspaceId,
 		cultivar: lettuce,
@@ -381,7 +384,7 @@ export function buildSeedGardenPlants(params: {
 		coordinate: { x: 6, y: -4 }
 	});
 	const tomatoHarvesting = buildSeedPlant({
-		plantId: 'tomato-harvesting',
+		plantKey: 'tomato-harvesting',
 		gardenId: params.gardenId,
 		workspaceId: params.workspaceId,
 		cultivar: tomato,
@@ -403,7 +406,7 @@ export function buildSeedGardenPlants(params: {
 		]
 	});
 	const lettuceDraft = buildSeedPlant({
-		plantId: 'lettuce-draft',
+		plantKey: 'lettuce-draft',
 		gardenId: params.gardenId,
 		workspaceId: params.workspaceId,
 		cultivar: lettuce,

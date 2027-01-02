@@ -629,6 +629,9 @@ importers:
       jazz-tools:
         specifier: 2.0.0-beta.12
         version: 2.0.0-beta.12(svelte@5.34.0)(ws@8.18.0)
+      uuid:
+        specifier: ^14.0.3
+        version: 14.0.3
     devDependencies:
       '@internationalized/date':
         specifier: ^3.7.0
@@ -5201,6 +5204,7 @@ packages:
   prettier-plugin-merge@0.7.4:
     resolution: {integrity: sha512-cxuInnqaO8d/zZx/tk8PEKtab8QetiBsOlXH+kYqBF66lSwJoy491jQT3ocOdJ/8nzom40QGGq/wUblFe7zRxw==}
     engines: {node: '>=14'}
+    deprecated: Security vulnerability fixed in v0.9.1. For more information, see https://github.com/advisories/GHSA-73rr-hh4g-fpgx
     peerDependencies:
       prettier: ^2 || ^3
 
@@ -6062,6 +6066,10 @@ packages:
   utility-types@3.11.0:
     resolution: {integrity: sha512-6Z7Ma2aVEWisaL6TvBCy7P8rm2LQoPv6dJ7ecIaIixHcwfbJ0x7mWdbcwlIM5IGQxPZSFYeqRCqlOOeKoJYMkw==}
     engines: {node: '>= 4'}
+
+  uuid@14.0.3:
+    resolution: {integrity: sha512-Sc5u1VVln93y1Xnz4R+CunOZc7R9LUcTmhj7Rc7Eg3HVcf7rVn2FOoa812fe0W8p3jD7xeoGSYbfqCGGH2B6xw==}
+    hasBin: true
 
   uuidv7@1.1.0:
     resolution: {integrity: sha512-2VNnOC0+XQlwogChUDzy6pe8GQEys9QFZBGOh54l6qVfwoCUwwRvk7rDTgaIsRgsF5GFa5oiNg8LqXE3jofBBg==}
@@ -12006,6 +12014,8 @@ snapshots:
   util-deprecate@1.0.2: {}
 
   utility-types@3.11.0: {}
+
+  uuid@14.0.3: {}
 
   uuidv7@1.1.0: {}
 

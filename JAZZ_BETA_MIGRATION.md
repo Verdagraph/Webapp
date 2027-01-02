@@ -536,9 +536,44 @@ so anything reading a Db outside the component tree has to wait for the session 
 settle first - `apps/web`'s `jazzDb()` subscribes until the status leaves those two and
 then lets `db` raise its own error if there is no usable client.
 
-- Not done: a browser test. Nothing here has been clicked - the demo builds, typechecks
-  and emits its broker-worker and WASM chunks, but device-account sign-in and the seed
-  writing through the policies have only been verified by construction.
+#### Finding: the dev server's WASM 404 needed the planned `optimizeDeps.exclude`
+
+The two lines this document has recorded since the beta.6 spike (above) were never
+actually added to either app. Without them Vite pre-bundles wasm-bindgen's glue into
+`node_modules/.vite/deps/`, which rewrites its `new URL('jazz_wasm_plain_bg.wasm',
+import.meta.url)` to the deps directory without copying the binary there; the dev server
+answers with `adapter-static`'s `404.html` and WebAssembly refuses the `text/html`
+response. Both `apps/demo` and `apps/web` carry the exclude now. Production builds were
+never affected, which is why a green `pnpm build` hid it.
+
+#### Finding: Jazz validates `uuid` id columns, so readable seed ids had to go
+
+Triplit accepted any string as a row id, and the seeds used readable ones - `'garden'`,
+`'rectangle1'`, `'lettuce-growing'`, `'west-coast-seeds'`. Jazz declares these columns
+`uuid` and rejects anything else on **both insert and query** (`invalid uuid garden`,
+raised from the native codec while encoding a query predicate), so the demo died on its
+first read before it wrote anything.
+
+The readable keys are now derivation inputs rather than ids: `seedUuid(key)` in
+`packages/models/src/utils/seedUuid.ts` maps one to a UUIDv5 under a fixed namespace,
+which adds the `uuid` dependency to `packages/models`. Stable ids are a requirement, not
+a nicety - `defaultCultivarRows` re-seeds the same 1313 rows by id, and cultivars have no
+slug to match on instead. A `seedUuid` unit test covers determinism and asserts the
+catalogue's ids are distinct.
+
+`DEFAULT_CULTIVAR_COLLECTION_ID` served as both id and slug and had to split:
+`DEFAULT_CULTIVAR_COLLECTION_SLUG` stays `'west-coast-seeds'`, which is what
+`GardenController.create` looks the collection up by, and the id derives from it. This is
+the same id/slug split already recorded as a finding for gardens, reaching the cultivar
+collection.
+
+- Done: the seed set inserts and reads back - 1313 cultivars, 6 plants and 100
+  plant-slice rows against a real backend, with the garden query that originally threw
+  now returning its row.
+- Not done: the rest of a browser test. The WASM load, session start and provider render
+  are confirmed in a real browser, but device-account sign-in and the seed writing
+  through the **policies** (the probe above used backend authority, which no policy
+  applies to) are still verified only by construction.
 
 ### Phase 5: hand-rolled auth to Better Auth
 

@@ -1,6 +1,6 @@
 import { type ControllerContext } from '../controller.js';
 import { gardenCultivarCollectionRow } from '../cultivars/rows.js';
-import { DEFAULT_CULTIVAR_COLLECTION_ID } from '../cultivars/system.js';
+import { DEFAULT_CULTIVAR_COLLECTION_SLUG } from '../cultivars/system.js';
 import { AppError } from '../errors.js';
 import {
 	type GardenCreateCommand,
@@ -75,7 +75,7 @@ export class GardenController {
 
 		const defaultCollection = await this.ctx.db.one(
 			this.ctx.app.cultivarCollections.where({
-				slug: DEFAULT_CULTIVAR_COLLECTION_ID
+				slug: DEFAULT_CULTIVAR_COLLECTION_SLUG
 			})
 		);
 

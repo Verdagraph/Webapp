@@ -1,4 +1,4 @@
-import { gardenCultivarCollectionRow } from '@vdg-webapp/models';
+import { gardenCultivarCollectionRow, seedUuid } from '@vdg-webapp/models';
 import { defaultCultivarRows } from '@vdg-webapp/models/defaults';
 
 import { gardenId } from './garden';
@@ -14,7 +14,7 @@ export default function cultivarsSeed(): SeedRows {
 		cultivarCollections: [
 			defaults.collection,
 			{
-				id: 'garden-cultivars',
+				id: seedUuid('garden-cultivars'),
 				...gardenCultivarCollectionRow(gardenId, {
 					id: defaults.collection.id,
 					/**
