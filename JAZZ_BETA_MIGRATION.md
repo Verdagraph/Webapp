@@ -567,13 +567,47 @@ catalogue's ids are distinct.
 the same id/slug split already recorded as a finding for gardens, reaching the cultivar
 collection.
 
+#### Finding: a `Date` in a `json()` column reads back a string, and the typed view lies
+
+The verdagraph demo threw `frostDate.getMonth is not a function` from
+`planner/plantingWindows.ts` on open. A `Date` written into `environments.attributes`
+comes back as `"2026-04-15T00:00:00.000Z"`, and `asEnvironment` is a cast
+(`row as Environment`), not a parse, so the value is typed `Date` and is a string. The
+typecheck, the build and the domain harness were all green throughout.
+
+Fixed by storing a frost date as `{ month, day }` rather than a `Date`, which is the
+shape the data always was: a frost recurs annually, so `frostDateOffset` already
+discarded the year and documented that it used only the month and day. The `Date` was
+also carrying a timezone it had no business carrying - local midnight written in one zone
+and read in another lands on the previous day, and a garden's members are not in one
+zone. A day-of-year ordinal was considered and rejected: day 105 is April 15 in 2026 and
+April 14 in 2028, so it reintroduces the year dependence it was meant to remove.
+
+The general rule, now recorded on the schema: **only JSON-native shapes belong in a
+`json()` column**, because the typed view is a cast rather than a parse, so anything JSON
+cannot represent reads back as something other than its declared type and nothing
+complains. Keeping the stored shape JSON-native is what lets `asEnvironment` stay a cast
+and stay consistent with `asCultivar`, rather than one of them parsing and the other not
+(parsing would also mean running Zod over all 1313 cultivars on every read).
+
+The other three `json()` columns - `cultivars.attributes`, `plants.cultivarAttributes`
+and `observations.data` - carry no dates today. `z.date()` inside a JSON-backed schema
+occurred in exactly this one place.
+
 - Done: the seed set inserts and reads back - 1313 cultivars, 6 plants and 100
   plant-slice rows against a real backend, with the garden query that originally threw
-  now returning its row.
-- Not done: the rest of a browser test. The WASM load, session start and provider render
-  are confirmed in a real browser, but device-account sign-in and the seed writing
-  through the **policies** (the probe above used backend authority, which no policy
-  applies to) are still verified only by construction.
+  now returning its row. Frost dates round-trip unchanged and the planner places
+  lettuce's windows on Apr 1 - May 6 and Sep 2 - Oct 18, exactly its offsets from the
+  stored Apr 15 and Nov 1.
+- Confirmed in a browser: the demo loads, seeds, and create and modify both persist
+  across a refresh. `wait({ tier: 'global' })` does resolve in device-only mode, so the
+  durability-tier question below is an `apps/web` concern only.
+- Not done: the rest of a browser test. Device-account sign-in and the seed writing
+  through the **policies** (the probes above used backend authority, which no policy
+  applies to) are still verified only by construction. Two interaction questions are
+  open: planting-area resize handles not appearing in the workspace editor, and plant
+  drag in the verdagraph demo. Both are gated on `editable && selected`, so neither is
+  confirmed as a defect yet.
 
 ### Phase 5: hand-rolled auth to Better Auth
 
