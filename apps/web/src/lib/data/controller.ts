@@ -9,8 +9,7 @@ import { getClient } from '$data/users/auth';
  * which is built once from the same session.
  *
  * Async because the database belongs to the browser session, which opens
- * asynchronously. There is no module-level client to read synchronously the
- * way there was with Triplit.
+ * asynchronously: there is nothing to read synchronously at module scope.
  */
 let commands: Promise<Commands> | null = null;
 

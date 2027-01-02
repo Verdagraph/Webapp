@@ -12,10 +12,9 @@ const SEED_UUID_NAMESPACE = '2df711f7-e696-4ce5-a84a-7a5f6602eb6a';
  *
  * Seed and system rows need ids that are fixed across re-seeds, because the
  * rows they identify have no natural key to match on instead: cultivars carry
- * a name but no slug. Triplit accepted the readable keys themselves as ids;
- * Jazz declares these columns `uuid` and rejects anything else on both insert
- * and query, so the readable key becomes the derivation input rather than the
- * id.
+ * a name but no slug. The id columns are `uuid` and reject anything else on
+ * both insert and query, so a readable key is the derivation input rather than
+ * the id itself.
  *
  * UUIDv5, so the mapping is a pure function of the key: the same key yields
  * the same id in the browser and on the server, with no generated data to keep
