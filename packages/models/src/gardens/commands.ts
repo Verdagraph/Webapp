@@ -5,7 +5,7 @@ import { userFields } from '../users/commands.js';
 import {
 	GardenMembershipRoleEnumOptions,
 	GardenVisibilityEnumOptions
-} from './schema.js';
+} from './types.js';
 
 /** Field specifications. */
 const gardenIdSchema = z

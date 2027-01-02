@@ -1,13 +1,12 @@
-import type { Garden, GardenRole } from './schema.js';
+import type { Garden, GardenMembershipRole } from '../jazz.generated.js';
 
 /**
- * Returns a set of all profile IDs which are members of a garden.
+ * Returns the profile IDs of every member of a garden.
  * @param garden The garden to extract IDs from.
  * @returns All profile IDs of garden members.
  */
-export const getMemberIds = (garden: Garden): Set<string> => {
-	return new Set([...garden.adminIds, ...garden.editorIds, ...garden.viewerIds]);
-};
+export const getMemberIds = (garden: Garden): Set<string> =>
+	new Set([...garden.adminIds, ...garden.editorIds, ...garden.viewerIds]);
 
 /**
  * Checks whether a profile is an existing member of a garden.
@@ -15,21 +14,14 @@ export const getMemberIds = (garden: Garden): Set<string> => {
  * @param profileId The ID of the profile to check.
  * @returns True if the profile is a member of the garden.
  */
-export const isProfileMember = (garden: Garden, profileId: string): boolean => {
-	if (
-		garden.adminIds.has(profileId) ||
-		garden.editorIds.has(profileId) ||
-		garden.viewerIds.has(profileId)
-	) {
-		return true;
-	} else {
-		return false;
-	}
-};
+export const isProfileMember = (garden: Garden, profileId: string): boolean =>
+	garden.adminIds.includes(profileId) ||
+	garden.editorIds.includes(profileId) ||
+	garden.viewerIds.includes(profileId);
 
 /**
- * Checks whether a user has a role in the garden.
- * Roles are upwards inclusive, meaning an admin user is authorized for editor activities.
+ * Checks whether a user holds a role in a garden. Roles are upwards inclusive,
+ * so an admin is authorized for editor activities.
  * @param garden The garden to check membership of.
  * @param profileId The ID of the profile to check.
  * @param role The role to check membership against.
@@ -38,31 +30,17 @@ export const isProfileMember = (garden: Garden, profileId: string): boolean => {
 export const isUserAuthorized = (
 	garden: Garden,
 	profileId: string,
-	role: GardenRole
-) => {
+	role: GardenMembershipRole
+): boolean => {
 	switch (role) {
 		case 'ADMIN':
-			if (garden.adminIds.has(profileId)) {
-				return true;
-			} else {
-				return false;
-			}
+			return garden.adminIds.includes(profileId);
 		case 'EDITOR':
-			if (garden.adminIds.has(profileId) || garden.editorIds.has(profileId)) {
-				return true;
-			} else {
-				return false;
-			}
+			return (
+				garden.adminIds.includes(profileId) || garden.editorIds.includes(profileId)
+			);
 		case 'VIEWER':
-			if (
-				garden.adminIds.has(profileId) ||
-				garden.editorIds.has(profileId) ||
-				garden.viewerIds.has(profileId)
-			) {
-				return true;
-			} else {
-				return false;
-			}
+			return isProfileMember(garden, profileId);
 		default:
 			return false;
 	}

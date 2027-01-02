@@ -4,21 +4,23 @@
 	"type": "module",
 	"exports": {
 		".": "./dist/index.js",
-		"./defaults": "./dist/cultivars/defaults/index.js"
+		"./defaults": "./dist/cultivars/defaults/index.js",
+		"./permissions": "./src/jazz.permissions.json"
 	},
 	"scripts": {
-		"dev": "TRIPLIT_JWT_SECRET=secret npx triplit dev --seed=triplit/seeds/seed.ts",
 		"build": "tsc",
-		"seed": "triplit seed",
-		"lint": "eslint . --fix"
+		"jazz:generate": "jazz-tools generate --schema-dir src",
+		"jazz:verify": "tsc -p tsconfig.jazz.json && node dist/verify.js",
+		"lint": "eslint . --fix",
+		"test": "vitest run",
+		"test:watch": "vitest"
 	},
 	"devDependencies": {
-		"@vdg-webapp/eslint-config": "workspace:*",
-		"@vdg-webapp/typescript-config": "workspace:*",
-		"@triplit/cli": "^1.0.42",
 		"@internationalized/date": "^3.7.0",
 		"@types/eslint": "^8.56.12",
 		"@types/node": "^20.17.24",
+		"@vdg-webapp/eslint-config": "workspace:*",
+		"@vdg-webapp/typescript-config": "workspace:*",
 		"eslint": "^9.22.0",
 		"eslint-config-prettier": "^9.1.0",
 		"eslint-plugin-svelte": "^2.46.1",
@@ -27,9 +29,11 @@
 		"tslib": "^2.8.1",
 		"typescript": "^5.8.2",
 		"typescript-eslint": "^8.26.1",
+		"vitest": "^3.2.4",
 		"zod": "^3.24.2"
 	},
 	"dependencies": {
-		"@triplit/client": "^1.0.33"
+		"jazz-tools": "2.0.0-beta.12",
+		"uuid": "^14.0.3"
 	}
 }

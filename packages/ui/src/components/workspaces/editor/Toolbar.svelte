@@ -220,7 +220,7 @@
 				<Menubar.Group>
 					<Menubar.CheckboxItem
 						checked={workspaceEditor.paneSettings.isEnabled('tree')}
-						onCheckedChange={(newVal) => {
+						onCheckedChange={(newVal: boolean) => {
 							if (newVal) {
 								workspaceEditor.paneSettings.enable('tree');
 							} else {
@@ -236,7 +236,7 @@
 					</Menubar.CheckboxItem>
 					<Menubar.CheckboxItem
 						checked={workspaceEditor.paneSettings.isEnabled('layout')}
-						onCheckedChange={(newVal) => {
+						onCheckedChange={(newVal: boolean) => {
 							if (newVal) {
 								workspaceEditor.paneSettings.enable('layout');
 							} else {

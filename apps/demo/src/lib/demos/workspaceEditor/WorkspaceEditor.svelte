@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { WorkspaceEditor } from '@vdg-webapp/ui';
 
-	import { workspace } from '$lib/seeds';
+	import { workspaceId } from '$lib/seeds';
 </script>
 
-<WorkspaceEditor defaultId={workspace.id} includeWorkspacesMenu={false} />
+<WorkspaceEditor defaultId={workspaceId} includeWorkspacesMenu={false} />

@@ -1,15 +1,13 @@
-import triplit from '$data/triplit';
+import { app } from '@vdg-webapp/models';
 
 /**
  * Retrieves the requested user profiles.
  */
-export const userProfilesQuery = triplit
-	.query('profiles')
-	.Where('id', 'in', '$query.profileIds');
+export const userProfilesQuery = (profileIds: string[]) =>
+	app.profiles.where({ id: { in: profileIds } });
 
 /**
  * Retrieves the requested user profiles by username.
  */
-export const userProfilesUsernameQuery = triplit
-	.query('profiles')
-	.Where('username', 'in', '$query.usernames');
+export const userProfilesUsernameQuery = (usernames: string[]) =>
+	app.profiles.where({ username: { in: usernames } });

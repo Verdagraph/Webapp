@@ -4,15 +4,16 @@
 	"packageManager": "pnpm@10.10.0",
 	"scripts": {
 		"build": "turbo run build",
-		"dev": "turbo run dev",
-		"lint": "turbo run lint",
-		"format": "prettier --write .",
 		"check-types": "turbo run check-types",
-		"clean_modules": "find . -type d -name \"node_modules\" -exec rm -r {} +",
+		"clean": "pnpm clean_modules; pnpm clean_build; pnpm clean_svelte; pnpm clean_files",
 		"clean_build": "find . -type d -name \"dist\" -exec rm -r {} +",
-		"clean_svelte": "find . -type d -name \".svelte-kit\" -exec rm -r {} +",
 		"clean_files": "find . -name \"*.d.ts*\" -delete",
-		"clean": "pnpm clean_modules; pnpm clean_build; pnpm clean_svelte; pnpm clean_files"
+		"clean_modules": "find . -type d -name \"node_modules\" -exec rm -r {} +",
+		"clean_svelte": "find . -type d -name \".svelte-kit\" -exec rm -r {} +",
+		"dev": "turbo run dev",
+		"format": "prettier --write .",
+		"lint": "turbo run lint",
+		"test": "turbo run test"
 	},
 	"devDependencies": {
 		"@types/node": "^22.15.17",
@@ -27,11 +28,5 @@
 	},
 	"dependencies": {
 		"@trivago/prettier-plugin-sort-imports": "^5.2.2"
-	},
-	"pnpm": {
-		"overrides": {
-			"canvas": "npm:@napi-rs/canvas@0.1.69",
-			"svelte": "5.34.0"
-		}
 	}
 }

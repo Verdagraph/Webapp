@@ -12,7 +12,7 @@
 		/** The ID of the canvas. */
 		canvasId: string;
 		/* The geometry to add points for. */
-		geometry: Omit<Geometry, 'id' | 'gardenId' | 'linesCoordinateIds' | 'date'>;
+		geometry: Omit<Geometry, 'id' | 'gardenId' | 'date'>;
 		/** The parent shape's current position, in local (pre-pan-zoom) canvas pixels. */
 		shapePosition: Position;
 		/** The parent shape's current rotation, in degrees. */
@@ -77,8 +77,8 @@
 	 * While a handle is being dragged, its live position optimistically
 	 * overrides the committed one computed from the (not-yet-updated)
 	 * geometry prop - the same pattern `EditableShape` uses for the shape
-	 * itself, needed here for the same reason: no waiting on the Triplit
-	 * round trip to see the handle move.
+	 * itself, needed here for the same reason: no waiting on a write to come
+	 * back before the handle moves.
 	 */
 	let activeDragIndex: number | null = $state(null);
 	let activeDragPosition: Position | null = $state(null);

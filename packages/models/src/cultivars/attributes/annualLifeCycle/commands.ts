@@ -1,7 +1,14 @@
 import { z } from 'zod';
 
 import { daysRange } from '../fields.js';
-import { MaturityBasisEnumOptions } from './schema.js';
+
+/** What a packet's "days to maturity" is counted from. */
+export const MaturityBasisEnumOptions = [
+	'SOWING',
+	'GERMINATION',
+	'TRANSPLANT'
+] as const;
+export type MaturityBasis = (typeof MaturityBasisEnumOptions)[number];
 
 /** Field specifications. */
 const sowToGermSchema = daysRange(

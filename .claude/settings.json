@@ -1,0 +1,17 @@
+{
+	"hooks": {
+		"PostToolUse": [
+			{
+				"matcher": "Write|Edit",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "pnpm format > /tmp/claude-pnpm-format.log 2>&1 || true",
+						"timeout": 60,
+						"statusMessage": "Running pnpm format..."
+					}
+				]
+			}
+		]
+	}
+}

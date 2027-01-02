@@ -1,4 +1,3 @@
-import { Schema as S } from '@triplit/client';
 import { z } from 'zod';
 
 import * as AnnualLifeCycle from './annualLifeCycle/index.js';
@@ -44,27 +43,6 @@ export const attributesSchemas = {
 	...WebResources.fields
 };
 
-export const CultivarAttributes = S.Record({
-	annualLifeCycle: S.Optional(AnnualLifeCycle.AnnualLifeCycleProfile),
-	origin: S.Optional(Origin.OriginProfile),
-	sowingWindows: S.Optional(SowingWindows.SowingWindowsProfile),
-	sowing: S.Optional(Sowing.SowingProfile),
-	interplanting: S.Optional(Interplanting.InterplantingProfile),
-	germination: S.Optional(Germination.GerminationProfile),
-	soil: S.Optional(Soil.SoilProfile),
-	seed: S.Optional(Seed.SeedProfile),
-	classification: S.Optional(Classification.ClassificationProfile),
-	size: S.Optional(Size.SizeProfile),
-	ecology: S.Optional(Ecology.EcologyProfile),
-	companions: S.Optional(Companions.CompanionsProfile),
-	resistance: S.Optional(Resistance.ResistanceProfile),
-	harvest: S.Optional(Harvest.HarvestProfile),
-	flowering: S.Optional(Flowering.FloweringProfile),
-	displayColor: S.Optional(Display.DisplayProfile),
-	expectedGeometry: S.Optional(ExpectedGeometry.ExpectedGeometryProfile),
-	webResources: S.Optional(WebResources.WebResourceProfile)
-});
-
 export const CultivarAttributesUpdateCommandSchema = z
 	.object({
 		annualLifeCycle: AnnualLifeCycle.AnnualLifecycleUpdateCommandSchema.optional(),
@@ -90,3 +68,10 @@ export const CultivarAttributesUpdateCommandSchema = z
 export type CultivarAttributesUpdateCommand = z.infer<
 	typeof CultivarAttributesUpdateCommandSchema
 >;
+
+/**
+ * The attributes as stored. Attributes live in a JSON column, so the stored
+ * shape is exactly the shape a command carries, and this is the one source of
+ * truth for both.
+ */
+export type CultivarAttributes = CultivarAttributesUpdateCommand;

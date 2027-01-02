@@ -1,7 +1,11 @@
+import { seedUuid } from '../../utils/seedUuid.js';
 import { slugify } from '../../utils/slugify.js';
 import { CultivarCollectionExportSchema } from '../exportImport.js';
 import { cultivarCollectionRows } from '../rows.js';
-import { DEFAULT_CULTIVAR_COLLECTION_ID } from '../system.js';
+import {
+	DEFAULT_CULTIVAR_COLLECTION_ID,
+	DEFAULT_CULTIVAR_COLLECTION_SLUG
+} from '../system.js';
 import westCoastSeedsData from './west-coast-seeds.json' with { type: 'json' };
 
 /**
@@ -22,13 +26,13 @@ export function defaultCultivarRows() {
 	const used = new Set<string>();
 	return cultivarCollectionRows(westCoastSeedsExport, {
 		collectionId: DEFAULT_CULTIVAR_COLLECTION_ID,
-		slug: DEFAULT_CULTIVAR_COLLECTION_ID,
+		slug: DEFAULT_CULTIVAR_COLLECTION_SLUG,
 		cultivarId: (name) => {
-			const base = `${DEFAULT_CULTIVAR_COLLECTION_ID}-${slugify(name) || 'cultivar'}`;
-			let id = base;
-			for (let suffix = 2; used.has(id); suffix++) id = `${base}-${suffix}`;
-			used.add(id);
-			return id;
+			const base = `${DEFAULT_CULTIVAR_COLLECTION_SLUG}-${slugify(name) || 'cultivar'}`;
+			let key = base;
+			for (let suffix = 2; used.has(key); suffix++) key = `${base}-${suffix}`;
+			used.add(key);
+			return seedUuid(key);
 		}
 	});
 }

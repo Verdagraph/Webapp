@@ -1,23 +1,18 @@
 <script lang="ts">
 	import Icon from '@iconify/svelte';
-	import { useQuery } from '@triplit/svelte';
 	import { useId } from 'bits-ui';
 	import { tick } from 'svelte';
-	import { toast } from 'svelte-sonner';
 
 	import {
 		type AnnualLifecycleMilestone,
 		AnnualLifecycleMilestoneLabels,
-		AppError,
 		type Origin,
 		OriginEnumLabels,
-		OriginEnumOptions,
-		plantsCreateCommandSinglePlantSchema
+		OriginEnumOptions
 	} from '@vdg-webapp/models';
 
 	import { iconIds } from '$assets';
-	import { CoordinateInput, GeometrySelect, UnitAwareInput } from '$components';
-	import { Command, Form, Input, Popover, Select, Separator, Textarea } from '$core';
+	import { Command, Form, Popover, Select } from '$core';
 	import { Button, buttonVariants } from '$core/button/index.js';
 	import { getAppContext } from '$state/application';
 	import { cn } from '$utils';
@@ -28,7 +23,6 @@
 	const ctx = getAppContext();
 	const verdagraphContext = getVerdagraphContext();
 	const form = verdagraphContext.plantsCreateForm.form;
-	const handler = verdagraphContext.plantsCreateForm.handler;
 
 	let plant = $derived(form.data.plants[0] || null);
 

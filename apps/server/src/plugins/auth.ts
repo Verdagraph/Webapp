@@ -3,7 +3,7 @@ import { AuthenticationError } from 'common/errors.js';
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { decodeAccessToken, getAccessTokenHeader } from 'users/auth/tokens.js';
 
-import { UserAccount } from '@vdg-webapp/models';
+import { Account } from '@vdg-webapp/models';
 
 /**
  * Given a request, parse the request api key stored in the header
@@ -43,7 +43,7 @@ export const registerAuth = (app: FastifyInstance) => {
  * @param user The user provided by the authentication middleware.
  * @returns The user if it is not null.
  */
-export const requireAuth = (user: UserAccount | null): UserAccount => {
+export const requireAuth = (user: Account | null): Account => {
 	if (user == null) {
 		throw new AuthenticationError('Malformed access credential', {
 			nonFormErrors: ['Authentication expired. Please login again.']

@@ -21,7 +21,7 @@
 		/** The current position of the plant in the workspace, in model quantity (meters). */
 		position: Position | null;
 		/** The geometry of the plant. */
-		geometry: Omit<Geometry, 'id' | 'gardenId' | 'linesCoordinateIds' | 'date'>;
+		geometry: Omit<Geometry, 'id' | 'gardenId' | 'date'>;
 		/** If true, the plant may be moved and resized. */
 		editable: boolean;
 		/** If true, the plant is selected. */

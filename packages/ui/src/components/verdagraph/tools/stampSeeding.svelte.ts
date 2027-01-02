@@ -48,7 +48,7 @@ export function createStampSeeding(plantIndex: number) {
 	 * forward from that pin. Kept in sync with the current Origin, since not
 	 * every milestone is valid for every Origin.
 	 */
-	let anchorMilestoneOptions = $derived(
+	const anchorMilestoneOptions = $derived(
 		annualMilestonesForOrigin(currentPlant()?.origin ?? 'DIRECT_SEED')
 	);
 	let anchorMilestone: AnnualLifecycleMilestone = $state('SEED');

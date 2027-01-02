@@ -1,0 +1,22 @@
+{
+  "$schema": "https://jazz.tools/schemas/jazz.permissions.v1.json",
+  "$generated": {
+    "by": "jazz-tools generate from schema.ts — edit the TypeScript, not this file",
+    "sha256": "0502dda1d39fb2bd5cd1c331c4d231182a518eeda18c010113cdff856065360c"
+  },
+  "tables": {
+    "folders": {
+      "read": "exists teams(id = this.teamId, adminIds contains session.user)",
+      "insert": "true",
+      "update": "true",
+      "delete": "true"
+    },
+    "notes": {
+      "read": "exists folders(id = this.folderId).team(adminIds contains session.user)",
+      "insert": "true",
+      "update": "true",
+      "delete": "true"
+    },
+    "teams": { "read": "true", "insert": "true", "update": "true", "delete": "true" }
+  }
+}

@@ -1,5 +1,5 @@
 ---
-status: This document is up to date with the implementation.
+status: Ahead of the implementation: GardenPresence and the change marks are designed but not built.
 ---
 
 # Garden - Models
@@ -22,6 +22,12 @@ classDiagram
         adminMemberships: set of GardenMembership
         editorMemberships: set of GardenMembership
         viewerMemberships: set of GardenMembership
+    }
+    class GardenPresence{
+        garden: Garden
+        user: User
+        lastSeen: date
+        viewing: string
     }
     class GardenMembership{
         garden: Garden
@@ -95,6 +101,53 @@ A GardenMembership should be able to grant these levels of access:
 ## favorite
 
 A garden membership should be able to be marked as a favorite, so it can show up at the top of the Gardens menu
+
+# GardenPresence
+
+A record that a user is in a garden right now, and roughly where. It exists so
+collaborators can see each other: a garden is a shared space, and editing one without
+knowing who else is in it leads to two people moving the same bed.
+
+Presence is not membership. A membership is a lasting fact about who may do what; a
+presence record is a short-lived fact about who is here at this moment, and it is
+expected to go stale. Nothing about access control reads it.
+
+## user and garden
+
+Who is present, and where. One record per user per garden, keyed so that a user's own
+record is the only one they write.
+
+## lastSeen
+
+Refreshed while the user has the garden open. A record whose `lastSeen` is older than a
+couple of minutes is treated as gone rather than deleted, so a closed laptop fades out
+instead of needing a sign-off that may never arrive.
+
+## viewing
+
+Which part of the garden the user is looking at, such as a workspace or the planner, so
+the interface can show presence where it is relevant rather than only as a count. Free
+text, since the set of places grows with the application.
+
+## Storage note
+
+Presence is overwritten constantly and has no value as history. It is stored so that only
+each record's latest version is kept, which the data layer supports for exactly this kind
+of state. Without that, a heartbeat would grow history forever.
+
+# Seeing others' changes
+
+Separate from presence, and more important: a change someone else makes arrives live,
+and the interface should make it legible rather than letting the layout move under the
+user's hands.
+
+Every record carries who last wrote it, so the interface can tell its own changes from
+everyone else's. A record another user changed is marked briefly when it arrives, and the
+mark fades. The planner canvas is where this matters most, since a plant moving on its own
+is otherwise indistinguishable from a bug.
+
+This is deliberately not a conflict prompt. Concurrent edits resolve themselves, and the
+interface's job is to say what happened, not to ask the user to arbitrate.
 
 ## Default cultivars
 

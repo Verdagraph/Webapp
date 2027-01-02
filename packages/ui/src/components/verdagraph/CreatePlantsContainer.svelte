@@ -1,8 +1,4 @@
 <script lang="ts">
-	import type { Geometry, GeometryUpdateCommand } from '@vdg-webapp/models';
-
-	import { Plant } from '$components';
-
 	import CreatePlantContainer from './CreatePlantContainer.svelte';
 	import { getVerdagraphContext } from './verdagraphContext.svelte';
 
@@ -13,7 +9,6 @@
 
 	/** Contexts.*/
 	const verdagraphContext = getVerdagraphContext();
-	const canvas = verdagraphContext.layoutCanvasContext;
 	const form = verdagraphContext.plantsCreateForm.form;
 </script>
 

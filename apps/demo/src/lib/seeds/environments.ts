@@ -1,46 +1,45 @@
-import { type BulkInsert } from '@triplit/client';
+import { seedUuid } from '@vdg-webapp/models';
 
-import { type Environment, schema } from '@vdg-webapp/models';
+import { gardenId } from './garden';
+import { type SeedRows } from './types';
+import { workspaceId } from './workspace';
 
-import { garden } from './garden';
-
-export const environment: Environment = {
-	id: 'garden-environment',
-	name: 'Garden',
-	description: '',
-	parentType: 'GARDEN',
-	gardenId: garden.id,
-	inherit: true,
-	attributes: {
-		frostDates: {
-			lastFrostDate: new Date(2026, 3, 15),
-			firstFrostDate: new Date(2026, 10, 1)
-		},
-		annualTemperature: {
-			minimum: -10,
-			maximum: 10
-		}
-	}
-};
-
-export const greenhouseEnvironment: Environment = {
-	id: 'workspace-environment',
-	name: 'Workspace (Greenhouse)',
-	description: 'A sheltered workspace with earlier last and later first frost.',
-	parentType: 'WORKSPACE',
-	gardenId: garden.id,
-	workspaceIds: new Set(['workspaceId']),
-	inherit: false,
-	attributes: {
-		frostDates: {
-			lastFrostDate: new Date(2026, 2, 1),
-			firstFrostDate: new Date(2026, 11, 15)
-		}
-	}
-};
-
-export default function environmentSeed(): BulkInsert<typeof schema> {
+export default function environmentSeed(): SeedRows {
 	return {
-		environments: [environment, greenhouseEnvironment]
+		environments: [
+			{
+				id: seedUuid('garden-environment'),
+				name: 'Garden',
+				description: '',
+				parentType: 'GARDEN',
+				gardenId,
+				inherit: true,
+				attributes: {
+					frostDates: {
+						lastFrostDate: { month: 4, day: 15 },
+						firstFrostDate: { month: 11, day: 1 }
+					},
+					annualTemperature: {
+						minimum: -10,
+						maximum: 10
+					}
+				}
+			},
+			{
+				id: seedUuid('workspace-environment'),
+				name: 'Workspace (Greenhouse)',
+				description: 'A sheltered workspace with earlier last and later first frost.',
+				parentType: 'WORKSPACE',
+				gardenId,
+				workspaceIds: [workspaceId],
+				inherit: false,
+				attributes: {
+					frostDates: {
+						lastFrostDate: { month: 3, day: 1 },
+						firstFrostDate: { month: 12, day: 15 }
+					}
+				}
+			}
+		]
 	};
 }

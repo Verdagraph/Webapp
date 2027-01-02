@@ -11,6 +11,8 @@
 	import type { Snippet } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
 
+	/** `FormPath` is referenced only by the `generics` attribute above, which eslint does not read. */
+	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	import type { FormPath, FormState } from '$state/form';
 	import { cn } from '$utils';
 

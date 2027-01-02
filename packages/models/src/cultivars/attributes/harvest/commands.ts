@@ -1,7 +1,17 @@
 import { z } from 'zod';
 
 import { daysRange } from '../fields.js';
-import { HarvestPartEnumOptions } from './schema.js';
+
+export const HarvestPartEnumOptions = [
+	'LEAF',
+	'STEM',
+	'ROOT',
+	'BULB',
+	'FRUIT',
+	'FLOWER',
+	'SEED',
+	'WHOLE_PLANT'
+] as const;
 
 /** Field specifications. */
 const partSchema = z

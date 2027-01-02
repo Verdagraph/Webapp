@@ -1,6 +1,10 @@
-import { useQuery } from '@triplit/svelte';
+import { QuerySubscription } from 'jazz-tools/svelte';
 
-import type { ControllerContext } from '@vdg-webapp/models';
+import {
+	type ControllerContext,
+	type PlantingArea,
+	type Workspace
+} from '@vdg-webapp/models';
 
 import type { GardenContext } from './gardenContext.svelte';
 
@@ -11,26 +15,36 @@ export function createWorkspacesContext(
 	controller: ControllerContext,
 	garden: GardenContext
 ) {
-	const workspacesQuery = $derived(
-		useQuery(
-			controller.triplit,
-			controller.triplit.query('workspaces').Where(['gardenId', '=', garden.id])
-		)
+	const workspacesQuery = new QuerySubscription(() =>
+		garden.id ? controller.app.workspaces.where({ gardenId: garden.id }) : undefined
 	);
-	const workspaces = $derived(workspacesQuery.results ?? []);
-	const plantingAreasQuery = $derived(
-		useQuery(
-			controller.triplit,
-			controller.triplit
-				.query('plantingAreas')
-				.Where('gardenId', '=', garden.id)
-				.Include('geometry', (rel) => rel('geometry').Include('linesCoordinates'))
-				.Include('locationHistory', (rel) =>
-					rel('locationHistory').Include('locations')
-				)
-		)
+	const workspaces: Workspace[] = $derived(workspacesQuery.current ?? []);
+
+	/**
+	 * The geometry's points and the history's locations both come back with the
+	 * row, each ordered by the column that defines its order: the points by
+	 * their place in the path, the locations by the date they apply.
+	 */
+	const plantingAreasQuery = new QuerySubscription(() =>
+		garden.id
+			? controller.app.plantingAreas.where({ gardenId: garden.id }).include({
+					geometry: {
+						linesCoordinates: controller.app.coordinates.orderBy('pathIndex')
+					},
+					locationHistory: {
+						locations: controller.app.locations.orderBy('date')
+					}
+				})
+			: undefined
 	);
-	const plantingAreas = $derived(plantingAreasQuery.results ?? []);
+
+	const plantingAreas: PlantingArea[] = $derived(
+		(plantingAreasQuery.current ?? []).map((plantingArea) => ({
+			...plantingArea,
+			geometry: plantingArea.geometry ?? null,
+			locationHistory: plantingArea.locationHistory ?? null
+		}))
+	);
 
 	return {
 		get workspaces() {

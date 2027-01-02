@@ -1,0 +1,12 @@
+{
+	"mcpServers": {
+		"vikunja": {
+			"command": "npx",
+			"args": ["-y", "@aimbitgmbh/vikunja-mcp@0.1.0"],
+			"env": {
+				"VIKUNJA_URL": "${VIKUNJA_URL}",
+				"VIKUNJA_API_TOKEN": "${VIKUNJA_API_TOKEN}"
+			}
+		}
+	}
+}

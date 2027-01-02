@@ -1,5 +1,5 @@
 import { AppError } from '../errors.js';
-import type { GenericObservation } from './schema.js';
+import type { GenericObservation } from './types.js';
 
 export function narrowObservation<TObservation>(
 	type: string,

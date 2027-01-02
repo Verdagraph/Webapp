@@ -112,7 +112,7 @@ export function plantingAreaTreeItem(
 		},
 		{
 			locationUpdateHandler: ctx.locationUpdateHandler,
-			onLocationHistoryExtend: ctx.locationHistoryExtendHandler,
+			locationHistoryExtendHandler: ctx.locationHistoryExtendHandler,
 			fieldErrors: ctx.fieldErrors
 		}
 	);

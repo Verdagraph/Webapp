@@ -3,8 +3,10 @@ import env from 'env.js';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import jwt, { JwtPayload } from 'jsonwebtoken';
 
+/** The name of the HTTP-only cookie the refresh token is stored on. */
+export const REFRESH_COOKIE_NAME = 'refresh';
+
 const ACCESS_HEADER_KEY = 'Authorization';
-const REFRESH_COOKIE_KEY = 'refresh';
 const ACCESS_TOKEN_EXPIRY_S = 15 * 60;
 
 /** The payload information carried by access tokens. */
@@ -17,12 +19,19 @@ type AccessTokenPayload = {
 	profileId: string;
 	/** The username of the user. */
 	username: string;
+	/**
+	 * Expiry in Unix seconds, added by `jwt.sign` from `expiresIn` rather than
+	 * set here. Jazz needs it to know when to ask a sync session to reconnect.
+	 */
+	exp?: number;
 };
 
 /** The payload information carried by refresh tokens. */
 type RefreshTokenPayload = {
 	/** The ID of the user's account. */
 	accountId: string;
+	/** Expiry in Unix seconds, added by `jwt.sign` from `expiresIn`. */
+	exp?: number;
 };
 
 /** The payload information carried by email confirmation tokens. */
@@ -201,7 +210,7 @@ export const decodePasswordResetToken = (
  * @param reply Fastify reply object.
  */
 export const setRefreshTokenCookie = (token: string, reply: FastifyReply) => {
-	reply.cookie(REFRESH_COOKIE_KEY, token, {
+	reply.cookie(REFRESH_COOKIE_NAME, token, {
 		secure: env.USING_HTTPS,
 		httpOnly: true,
 		sameSite: env.CLIENT_SAMESITE
@@ -214,7 +223,7 @@ export const setRefreshTokenCookie = (token: string, reply: FastifyReply) => {
  * @returns The refresh token value, or null if none exists.
  */
 export const getRefreshTokenCookie = (request: FastifyRequest): string | null => {
-	return request.cookies[REFRESH_COOKIE_KEY] || null;
+	return request.cookies[REFRESH_COOKIE_NAME] || null;
 };
 
 /**

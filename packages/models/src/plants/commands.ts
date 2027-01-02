@@ -8,7 +8,7 @@ import {
 	LocationHistoryCreateCommandSchema
 } from '../workspaces/commands.js';
 import { PlantObservationIds } from './observations.js';
-import { OriginEnumOptions } from './schema.js';
+import { OriginEnumOptions } from './types.js';
 
 /** Field specifications. */
 

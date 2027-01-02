@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { workspaceFields } from '../../../workspaces/index.js';
+import { workspaceFields } from '../../../workspaces/commands.js';
 
 /** Field specifications. */
 const sizeDescription = (stage: string) =>

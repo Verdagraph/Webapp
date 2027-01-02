@@ -1,0 +1,18 @@
+{
+  "$schema": "https://jazz.tools/schemas/jazz.app.v1.json",
+  "$generated": {
+    "by": "jazz-tools generate from schema.ts — edit the TypeScript, not this file",
+    "sha256": "6b48c702bd43b8ca4a9361a22b68db31e6f6f55557ac622c5bbaa81f4645ccd5"
+  },
+  "tables": {
+    "folders": {
+      "columns": { "teamId": "uuid", "name": "string" },
+      "relations": { "team": { "rel": "teams", "column": "teamId" } }
+    },
+    "notes": {
+      "columns": { "folderId": "uuid", "body": "string" },
+      "relations": { "folder": { "rel": "folders", "column": "folderId" } }
+    },
+    "teams": { "columns": { "adminIds": { "array": "uuid", "default": [] }, "label": "string" } }
+  }
+}

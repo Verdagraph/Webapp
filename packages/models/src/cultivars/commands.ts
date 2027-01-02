@@ -9,7 +9,7 @@ import { codePointLength } from './names.js';
 import {
 	CultivarCategoryEnumOptions,
 	CultivarCollectionVisibilityEnumOptions
-} from './schema.js';
+} from './types.js';
 
 /** Field specifications. */
 /**

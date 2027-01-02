@@ -1,7 +1,11 @@
 /**
- * Triplit stores sets, but commands, forms and JSON files carry them as arrays.
- * These helpers convert a whole attributes object either way, so no profile has to
- * know which of its fields are sets. Every array inside attributes is a set.
+ * Attributes are held in a JSON column, so the stored shape and the shape
+ * commands, forms and JSON files carry are the same. These helpers only prune
+ * unset values, in both directions, so no profile has to know its own shape.
+ *
+ * Nothing here may convert a list into a Set: a Set cannot survive a JSON
+ * column, since it serializes to `{}`, which would silently discard every
+ * list-valued attribute.
  */
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -10,46 +14,35 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 	return prototype === Object.prototype || prototype === null;
 }
 
+/** Drops unset values at every depth, leaving arrays and scalars as they are. */
+function prune(value: unknown): unknown {
+	if (Array.isArray(value)) return value.map(prune);
+	if (isPlainObject(value)) {
+		const result: Record<string, unknown> = {};
+		for (const [key, entry] of Object.entries(value)) {
+			if (entry === undefined || entry === null) continue;
+			result[key] = prune(entry);
+		}
+		return result;
+	}
+	return value;
+}
+
 /**
- * Converts submitted attributes into the shape stored in Triplit.
- * Arrays become sets, and unset values are dropped.
+ * Converts submitted attributes into the shape stored in the database.
  * @param attributes Attributes as submitted by a command.
  * @returns Attributes ready to insert.
  */
 export function attributesToStored(attributes: unknown): Record<string, unknown> {
-	function convert(value: unknown): unknown {
-		if (Array.isArray(value)) return new Set(value);
-		if (isPlainObject(value)) {
-			const result: Record<string, unknown> = {};
-			for (const [key, entry] of Object.entries(value)) {
-				if (entry === undefined || entry === null) continue;
-				result[key] = convert(entry);
-			}
-			return result;
-		}
-		return value;
-	}
-	return (convert(attributes ?? {}) ?? {}) as Record<string, unknown>;
+	return (prune(attributes ?? {}) ?? {}) as Record<string, unknown>;
 }
 
 /**
- * Converts stored attributes into plain data for forms, JSON and command validation.
- * Sets become sorted arrays, and unset (null) values are dropped.
- * @param attributes Attributes as read from Triplit.
+ * Converts stored attributes into plain data for forms, JSON and command
+ * validation.
+ * @param attributes Attributes as read from the database.
  * @returns Plain attributes.
  */
 export function attributesFromStored(attributes: unknown): Record<string, unknown> {
-	function convert(value: unknown): unknown {
-		if (value instanceof Set) return [...value].sort();
-		if (isPlainObject(value)) {
-			const result: Record<string, unknown> = {};
-			for (const [key, entry] of Object.entries(value)) {
-				if (entry === undefined || entry === null) continue;
-				result[key] = convert(entry);
-			}
-			return result;
-		}
-		return value;
-	}
-	return (convert(attributes ?? {}) ?? {}) as Record<string, unknown>;
+	return (prune(attributes ?? {}) ?? {}) as Record<string, unknown>;
 }

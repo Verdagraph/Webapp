@@ -1,15 +1,4 @@
-import { Schema as S } from '@triplit/client';
 import { z } from 'zod';
-
-/**
- * A measurement given as a span, as seed packets give most of them
- * ("sprouts in 7-14 days", "space 45-60cm"). Either end may be omitted.
- * The expected value used for planning is the midpoint (see rangeExpected).
- */
-export const RangeProfile = S.Record({
-	min: S.Optional(S.Number()),
-	max: S.Optional(S.Number())
-});
 
 /**
  * Builds the Zod schema of a range whose ends follow a number schema.
@@ -26,7 +15,7 @@ export function rangeSchema(value: z.ZodNumber) {
 		);
 }
 
-/** A stored or submitted range. Ends are null when Triplit reads an unset field. */
+/** A stored or submitted range. Either end may be absent or null. */
 export type RangeValue = { min?: number | null; max?: number | null };
 
 /**

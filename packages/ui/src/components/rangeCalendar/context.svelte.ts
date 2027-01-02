@@ -81,6 +81,15 @@ export type CalendarContext<EntityTypes extends readonly string[]> = ReturnType<
 >;
 
 /**
+ * A calendar context whatever its entity types, for the components that only
+ * hold one and pass it on. `any` rather than the `readonly string[]` constraint
+ * because `EntityTypes` reaches parameter positions inside the context, so the
+ * constraint makes a context built from concrete entity types unassignable.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type AnyCalendarContext = CalendarContext<any>;
+
+/**
  * Holds context for the calendar container characteristics.
  *
  * @param timeline Reference to the timeline selection.

@@ -1,0 +1,18 @@
+{
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		/**
+		 * The schema and permissions modules are input to `jazz-tools generate`,
+		 * not part of the package's API: runtime code imports `app` from
+		 * jazz.generated.ts and the permissions JSON. Their inferred types reach
+		 * into jazz-tools submodules that declaration emit cannot name (TS2742),
+		 * so they are typechecked and built here without declarations, and
+		 * excluded from the main build.
+		 */
+		"declaration": false,
+		"declarationMap": false
+	},
+	"include": ["src/**/*"],
+	/** Clears the base config's exclude, which lists exactly these files. */
+	"exclude": []
+}

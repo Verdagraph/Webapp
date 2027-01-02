@@ -1,7 +1,14 @@
 import { z } from 'zod';
 
 import { lengthRange } from '../fields.js';
-import { NutrientRoleEnumOptions, RootTypeEnumOptions } from './schema.js';
+
+export const RootTypeEnumOptions = ['TAP', 'FIBROUS', 'SHALLOW', 'TUBEROUS'] as const;
+export const NutrientRoleEnumOptions = [
+	'HEAVY_FEEDER',
+	'MODERATE_FEEDER',
+	'LIGHT_FEEDER',
+	'NITROGEN_FIXER'
+] as const;
 
 /** Field specifications. */
 const rootDepthSchema = lengthRange(

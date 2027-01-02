@@ -1,7 +1,10 @@
 import { z } from 'zod';
 
 import { OriginEnumOptions } from '../../../plants/origin.js';
-import { TransplantToleranceEnumOptions } from './schema.js';
+
+/** How well the cultivar tolerates being transplanted. */
+export const TransplantToleranceEnumOptions = ['POOR', 'FAIR', 'GOOD'] as const;
+export type TransplantTolerance = (typeof TransplantToleranceEnumOptions)[number];
 
 /** Field specifications. */
 const preferredSchema = z.enum(OriginEnumOptions).describe(

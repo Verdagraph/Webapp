@@ -1,7 +1,10 @@
 import { z } from 'zod';
 
 import { lengthRange } from '../fields.js';
-import { SunExposureEnumOptions } from './schema.js';
+
+/** Allowed values of the sun exposure field. */
+export const SunExposureEnumOptions = ['FULL_SUN', 'PARTIAL_SHADE', 'SHADE'] as const;
+export type SunExposure = (typeof SunExposureEnumOptions)[number];
 
 /** Field specifications. */
 const sunExposureSchema = z.array(z.enum(SunExposureEnumOptions)).max(3).describe(

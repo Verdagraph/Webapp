@@ -1,10 +1,13 @@
+/** A value the merge nests into: a plain object keyed by attribute name. */
+type NestedAttributes = Record<string, unknown>;
+
 /**
  * Determines if a value is an Object for the purposes
  * of implementing deeply nested per-attribute merge.
  * @param value The value to check.
  * @returns If true, the value is an Object and has keys.
  */
-function isObjectType(value: any): boolean {
+function isObjectType(value: unknown): value is NestedAttributes {
 	if (value === null || typeof value !== 'object') return false;
 	/** Dates, Sets and other class instances are values, not nested attributes. */
 	const prototype = Object.getPrototypeOf(value);
@@ -20,7 +23,10 @@ function isObjectType(value: any): boolean {
  * @param child The child that is inheriting attributes.
  * @returns The resulting attributes.
  */
-export function mergeAttributes(parent: any, child: any): any {
+export function mergeAttributes<TAttributes>(
+	parent: TAttributes,
+	child: TAttributes
+): TAttributes {
 	/** Inherit unset attributes. */
 	if (child === undefined || child === null) {
 		return parent;
@@ -32,7 +38,7 @@ export function mergeAttributes(parent: any, child: any): any {
 	}
 
 	/** Start with the parent attributes. */
-	const result: Record<string, any> = isObjectType(parent) ? { ...parent } : {};
+	const result: NestedAttributes = isObjectType(parent) ? { ...parent } : {};
 
 	/** Loop over all child keys. */
 	for (const key of Object.keys(child)) {
@@ -51,5 +57,5 @@ export function mergeAttributes(parent: any, child: any): any {
 			result[key] = childValue;
 		}
 	}
-	return result;
+	return result as TAttributes;
 }

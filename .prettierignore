@@ -1,5 +1,7 @@
 .DS_Store
 .svelte-kit
+# adapter-cloudflare's output directory in apps/docs, which has no leading dot.
+**/svelte-kit/**
 node_modules
 **/build/**
 /package
@@ -14,3 +16,13 @@ pnpm-lock.yaml
 pnpm-workspace.yaml
 package-lock.json
 yarn.lock
+
+# Written by `jazz-tools generate`, in its own format. Reformatting them makes
+# `jazz-tools generate --check` fail, since it compares what it would write.
+packages/models/src/jazz.app.json
+packages/models/src/jazz.permissions.json
+packages/models/src/jazz.generated.ts
+packages/models/src/migrations/
+
+# A standalone reproduction for an upstream bug report; kept as it runs.
+tools/upstream/hop-probe/

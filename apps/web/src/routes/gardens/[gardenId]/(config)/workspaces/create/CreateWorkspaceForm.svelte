@@ -1,11 +1,20 @@
 <script lang="ts">
 	import { WorkspaceCreateCommandSchema, workspaceFields } from '@vdg-webapp/models';
-	import { type ControlProps, Form, Input, Textarea, createForm } from '@vdg-webapp/ui';
+	import {
+		type ControlProps,
+		Form,
+		Input,
+		Textarea,
+		createForm,
+		getAppContext
+	} from '@vdg-webapp/ui';
 
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import controller from '$data/controller';
 	import createCommandHandler from '$state/commandHandler.svelte';
+
+	/** Commands come from the application context. */
+	const controller = getAppContext().controller;
 
 	let formHandler = createCommandHandler(controller.workspaces.create, {
 		onSuccess: (workspace) => {

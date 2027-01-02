@@ -1,7 +1,7 @@
 import z from 'zod';
 
 import { commonFields } from '../commands.js';
-import { GeometryTypeEnumOptions } from './schema.js';
+import { GeometryTypeEnumOptions } from './types.js';
 
 /** Field specifications. */
 

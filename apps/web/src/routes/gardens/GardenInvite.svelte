@@ -1,23 +1,24 @@
 <script lang="ts">
 	import Icon from '@iconify/svelte';
-	import { useQuery } from '@triplit/svelte';
+	import { QuerySubscriptionOne } from 'jazz-tools/svelte';
 
-	import { Button, Separator, iconIds } from '@vdg-webapp/ui';
+	import type { GardenMembershipWithGarden } from '@vdg-webapp/models';
+	import { Button, Separator, getAppContext, iconIds } from '@vdg-webapp/ui';
 
-	import controller from '$data/controller';
-	import type { AcceptancePendingMembershipsQueryResult } from '$data/gardens/queries';
-	import triplit from '$data/triplit';
 	import { userProfilesQuery } from '$data/users/queries';
 	import createCommandHandler from '$state/commandHandler.svelte';
 
 	type Props = {
-		invite: AcceptancePendingMembershipsQueryResult;
+		invite: GardenMembershipWithGarden;
 	};
 	let { invite }: Props = $props();
 
-	let inviterProfile = useQuery(
-		triplit,
-		userProfilesQuery.Vars({ profileIds: [invite.inviterId] })
+	/** Commands come from the application context, which holds the session's. */
+	const controller = getAppContext().controller;
+
+	/** The inviter is optional: their profile may since have been removed. */
+	const inviterProfile = new QuerySubscriptionOne(() =>
+		invite.inviterId ? userProfilesQuery([invite.inviterId]) : undefined
 	);
 
 	/** Mutations. */
@@ -44,12 +45,12 @@
 		<div class="my-0.5">
 			<span class="text-neutral-11 text-sm">Invited by: </span>
 			<span class="bg-neutral-4 text-neutral-11 rounded-lg p-1 text-sm italic">
-				{#if inviterProfile.fetching}
+				{#if inviterProfile.isLoading}
 					?
 				{:else if inviterProfile.error}
 					<i>unknown</i>
-				{:else if inviterProfile.results}
-					{inviterProfile.results[0].username}
+				{:else if inviterProfile.current}
+					{inviterProfile.current.username}
 				{/if}
 			</span>
 		</div>

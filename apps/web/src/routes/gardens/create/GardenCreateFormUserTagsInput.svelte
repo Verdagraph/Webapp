@@ -1,11 +1,10 @@
 <script lang="ts">
 	import Icon from '@iconify/svelte';
 	import { createTagsInput, melt } from '@melt-ui/svelte';
-	import { useQuery } from '@triplit/svelte';
+	import { QuerySubscription } from 'jazz-tools/svelte';
 
 	import { Popover, iconIds } from '@vdg-webapp/ui';
 
-	import triplit from '$data/triplit';
 	import { userProfilesUsernameQuery } from '$data/users/queries';
 
 	/** TODO: Redo this component once Melt-UI has updated the Tags-Input component to runes. */
@@ -49,11 +48,8 @@
 	});
 
 	/** Indicate in the input whether the username exists. */
-	let profiles = $derived(
-		useQuery(
-			triplit,
-			userProfilesUsernameQuery.Select(['username']).Vars({ usernames: [...tagsInput] })
-		)
+	const profiles = new QuerySubscription(() =>
+		tagsInput.length ? userProfilesUsernameQuery([...tagsInput]) : undefined
 	);
 </script>
 
@@ -72,9 +68,9 @@
 				<span class="flex items-center px-1.5">{t.value}</span>
 				<Popover.Root>
 					<Popover.Trigger class="pr-1.5">
-						{#if profiles.results && profiles.results.find((profile) => profile.username === t.value)}
+						{#if profiles.current && profiles.current.find((profile) => profile.username === t.value)}
 							<Icon icon={iconIds.checkmarkIcon} class="text-primary-8" width="1rem" />
-						{:else if profiles.fetching}
+						{:else if profiles.isLoading}
 							<Icon
 								icon={iconIds.defaultSpinnerIcon}
 								class="text-neutral-6 animate-spin"
@@ -85,9 +81,9 @@
 						{/if}
 					</Popover.Trigger>
 					<Popover.Content>
-						{#if profiles.results && profiles.results.includes({ username: t.value })}
+						{#if profiles.current && profiles.current.some((profile) => profile.username === t.value)}
 							This user exists.
-						{:else if profiles.fetching}
+						{:else if profiles.isLoading}
 							Verifying username...
 						{:else}
 							This user does not exist.

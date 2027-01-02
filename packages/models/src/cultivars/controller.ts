@@ -1,19 +1,29 @@
-import { type ControllerContext } from '../controller.js';
-import { AppError } from '../errors.js';
-import { type Cultivar, type CultivarCollection } from '../index.js';
-import { slugify } from '../utils/index.js';
-import { attributesToStored } from './attributes/index.js';
+import type { JsonValue } from 'jazz-tools';
+
+import {
+	type AppBinding,
+	type ControllerContext,
+	type RowPatch,
+	type TransactionScope
+} from '../controller.js';
+import { attributesToStored } from '../cultivars/attributes/index.js';
 import {
 	type CultivarCollectionCreateCommand,
 	type CultivarCollectionUpdateCommand,
 	type CultivarCreateCommand,
 	type CultivarUpdateCommand
-} from './commands.js';
-import type { CultivarCollectionImportCommand } from './exportImport.js';
-import { allCultivarNames, normalizeCultivarName } from './names.js';
+} from '../cultivars/commands.js';
+import type { CultivarCollectionImportCommand } from '../cultivars/exportImport.js';
+import { allCultivarNames, normalizeCultivarName } from '../cultivars/names.js';
+import { AppError } from '../errors.js';
+import { type Cultivar, type CultivarCollection } from '../jazz.generated.js';
+import { slugify } from '../utils/index.js';
 import { cultivarCollectionRows } from './rows.js';
 
 const MAX_INHERITANCE_DEPTH = 16;
+
+/** The ownership a collection and its cultivars are scoped by. */
+type Ownership = { gardenId: string | null; userId: string | null };
 
 export class CultivarController {
 	constructor(private ctx: ControllerContext) {}
@@ -24,11 +34,12 @@ export class CultivarController {
 	 * collections require the client to be the owner.
 	 * @param collection The collection ownership fields to authorize against.
 	 */
-	async #requireCollectionEdit(
-		collection: Pick<CultivarCollection, 'gardenId' | 'userId'>
-	): Promise<void> {
+	async #requireCollectionEdit(collection: Ownership): Promise<void> {
 		if (collection.gardenId) {
-			await this.ctx.requireRole(collection.gardenId, 'CultivarCollectionEdit');
+			await this.ctx.requireRoleForGardenId(
+				collection.gardenId,
+				'CultivarCollectionEdit'
+			);
 			return;
 		}
 		const client = await this.ctx.getClientOrError();
@@ -40,7 +51,9 @@ export class CultivarController {
 	}
 
 	async #getCollectionOrError(id: string): Promise<CultivarCollection> {
-		const collection = await this.ctx.triplit.fetchById('cultivarCollections', id);
+		const collection = await this.ctx.db.one(
+			this.ctx.app.cultivarCollections.where({ id })
+		);
 		if (collection == null) {
 			throw new AppError(`Failed to retrieve cultivar collection ${id}`, {
 				nonFormErrors: ['Failed to retrieve cultivar collection.']
@@ -50,13 +63,18 @@ export class CultivarController {
 	}
 
 	async #getCultivarOrError(id: string): Promise<Cultivar> {
-		const cultivar = await this.ctx.triplit.fetchById('cultivars', id);
+		const cultivar = await this.ctx.db.one(this.ctx.app.cultivars.where({ id }));
 		if (cultivar == null) {
 			throw new AppError(`Failed to retrieve cultivar ${id}`, {
 				nonFormErrors: ['Failed to retrieve cultivar.']
 			});
 		}
 		return cultivar;
+	}
+
+	/** Every cultivar in a collection. */
+	async #cultivarsIn(collectionId: string): Promise<Cultivar[]> {
+		return await this.ctx.db.all(this.ctx.app.cultivars.where({ collectionId }));
 	}
 
 	/**
@@ -66,17 +84,16 @@ export class CultivarController {
 	 * @param excludeId A collection to ignore (the one being renamed).
 	 */
 	async #requireUniqueSlug(
-		ownership: Pick<CultivarCollection, 'gardenId' | 'userId'>,
+		ownership: Ownership,
 		slug: string,
 		excludeId?: string
 	): Promise<void> {
-		const ownerFilter = ownership.gardenId
-			? (['gardenId', '=', ownership.gardenId] as const)
-			: (['userId', '=', ownership.userId] as const);
-		const existing = await this.ctx.triplit.fetchOne(
-			this.ctx.triplit
-				.query('cultivarCollections')
-				.Where([ownerFilter, ['slug', '=', slug]])
+		const existing = await this.ctx.db.one(
+			this.ctx.app.cultivarCollections.where(
+				ownership.gardenId
+					? { gardenId: ownership.gardenId, slug }
+					: { userId: ownership.userId, slug }
+			)
 		);
 		if (existing && existing.id !== excludeId) {
 			throw new AppError('Cultivar collection slug already exists.', {
@@ -86,8 +103,8 @@ export class CultivarController {
 	}
 
 	/**
-	 * Computes the denormalized ancestor ids for a collection with the given parent,
-	 * rejecting cycles through `collectionId`.
+	 * Computes the denormalized ancestor ids for a collection with the given
+	 * parent, rejecting cycles through `collectionId`.
 	 * @param parentId The parent collection, if any.
 	 * @param collectionId The collection being parented, if it exists yet.
 	 * @returns The parent and the parent's ancestors.
@@ -95,23 +112,21 @@ export class CultivarController {
 	async #resolveAncestorIds(
 		parentId: string | null | undefined,
 		collectionId?: string
-	): Promise<Set<string>> {
-		if (!parentId) {
-			return new Set();
-		}
+	): Promise<string[]> {
+		if (!parentId) return [];
 		if (parentId === collectionId) {
 			throw new AppError('Collection cannot inherit from itself.', {
 				fieldErrors: { parentId: ['A collection cannot inherit from itself.'] }
 			});
 		}
 		const parent = await this.#getCollectionOrError(parentId);
-		const ancestorIds = new Set<string>([...parent.ancestorIds, parent.id]);
-		if (collectionId && ancestorIds.has(collectionId)) {
+		const ancestorIds = [...new Set([...parent.ancestorIds, parent.id])];
+		if (collectionId && ancestorIds.includes(collectionId)) {
 			throw new AppError('Cultivar collection inheritance cycle.', {
 				fieldErrors: { parentId: ['This would create an inheritance cycle.'] }
 			});
 		}
-		if (ancestorIds.size > MAX_INHERITANCE_DEPTH) {
+		if (ancestorIds.length > MAX_INHERITANCE_DEPTH) {
 			throw new AppError('Cultivar collection inheritance too deep.', {
 				fieldErrors: {
 					parentId: [`Inheritance is limited to ${MAX_INHERITANCE_DEPTH} levels.`]
@@ -144,7 +159,7 @@ export class CultivarController {
 			if (depth === 0) {
 				const inScope =
 					current.collectionId === collection.id ||
-					collection.ancestorIds.has(current.collectionId);
+					collection.ancestorIds.includes(current.collectionId);
 				if (!inScope) {
 					throw new AppError('Cultivar parent out of scope.', {
 						fieldErrors: {
@@ -186,10 +201,7 @@ export class CultivarController {
 			claimed.add(normalized);
 		}
 
-		const siblings = await this.ctx.triplit.fetch(
-			this.ctx.triplit.query('cultivars').Where(['collectionId', '=', collectionId])
-		);
-		for (const sibling of siblings) {
+		for (const sibling of await this.#cultivarsIn(collectionId)) {
 			if (sibling.id === excludeId) continue;
 			const siblingNames = new Set(
 				allCultivarNames(sibling).map(normalizeCultivarName)
@@ -224,7 +236,7 @@ export class CultivarController {
 	): Promise<CultivarCollection> => {
 		/** Garden ownership overrides user ownership. */
 		const client = await this.ctx.getClientOrError();
-		const ownership = data.gardenId
+		const ownership: Ownership = data.gardenId
 			? { gardenId: data.gardenId, userId: null }
 			: { gardenId: null, userId: data.userId ?? client.profile.id };
 		await this.#requireCollectionEdit(ownership);
@@ -233,27 +245,30 @@ export class CultivarController {
 		await this.#requireUniqueSlug(ownership, slug);
 		const ancestorIds = await this.#resolveAncestorIds(data.parentId);
 
-		return await this.ctx.triplit.insert('cultivarCollections', {
+		const collection = this.ctx.db.insert(this.ctx.app.cultivarCollections, {
 			...ownership,
 			name: data.name,
 			slug,
 			visibility: data.visibility,
 			description: data.description,
-			tags: new Set(data.tags),
+			tags: data.tags,
 			parentId: data.parentId ?? null,
 			ancestorIds
 		});
+		await collection.wait({ tier: 'global' });
+		return collection.value;
 	};
 
 	/**
-	 * Creates a collection and all of its cultivars from an export, in one transaction.
-	 * Cultivars are inserted parents first so their parent ids can be resolved.
+	 * Creates a collection and all of its cultivars from an export, in one
+	 * transaction. Cultivars are inserted parents first so their parent ids can
+	 * be resolved.
 	 */
 	importCollection = async (
 		data: CultivarCollectionImportCommand
 	): Promise<CultivarCollection> => {
 		const client = await this.ctx.getClientOrError();
-		const ownership = data.gardenId
+		const ownership: Ownership = data.gardenId
 			? { gardenId: data.gardenId, userId: null }
 			: { gardenId: null, userId: data.userId ?? client.profile.id };
 		await this.#requireCollectionEdit(ownership);
@@ -268,19 +283,22 @@ export class CultivarController {
 			cultivarId: () => crypto.randomUUID()
 		});
 
-		let imported: CultivarCollection | undefined;
-		await this.ctx.triplit.transact(async (transaction) => {
-			imported = await transaction.insert('cultivarCollections', rows.collection);
+		const imported = await this.ctx.db.transaction(async (transaction) => {
+			const { id, ...collectionRow } = rows.collection;
+			const collection = await transaction.insert(
+				this.ctx.app.cultivarCollections,
+				collectionRow,
+				{ id }
+			);
 			for (const row of rows.cultivars) {
-				await transaction.insert('cultivars', row);
+				const { id: cultivarId, ...cultivarRow } = row;
+				await transaction.insert(this.ctx.app.cultivars, cultivarRow, {
+					id: cultivarId
+				});
 			}
+			return collection;
 		});
-		if (!imported) {
-			throw new AppError('Failed to import cultivar collection.', {
-				nonFormErrors: ['Failed to import cultivar collection.']
-			});
-		}
-		return imported;
+		return imported.value;
 	};
 
 	/**
@@ -303,22 +321,23 @@ export class CultivarController {
 			data.parentId !== undefined && data.parentId !== collection.parentId;
 		const newAncestorIds = reparent
 			? await this.#resolveAncestorIds(data.parentId, id)
-			: collection.ancestorIds;
+			: [...collection.ancestorIds];
 
-		await this.ctx.triplit.transact(async (transaction) => {
-			await transaction.update('cultivarCollections', id, (draft) => {
-				if (data.name && newSlug) {
-					draft.name = data.name;
-					draft.slug = newSlug;
-				}
-				if (data.visibility !== undefined) draft.visibility = data.visibility;
-				if (data.description !== undefined) draft.description = data.description;
-				if (data.tags !== undefined) draft.tags = new Set(data.tags);
-				if (reparent) {
-					draft.parentId = data.parentId ?? null;
-					draft.ancestorIds = newAncestorIds;
-				}
-			});
+		const patch: RowPatch<AppBinding['cultivarCollections']> = {};
+		if (data.name && newSlug) {
+			patch.name = data.name;
+			patch.slug = newSlug;
+		}
+		if (data.visibility !== undefined) patch.visibility = data.visibility;
+		if (data.description !== undefined) patch.description = data.description;
+		if (data.tags !== undefined) patch.tags = data.tags;
+		if (reparent) {
+			patch.parentId = data.parentId ?? null;
+			patch.ancestorIds = newAncestorIds;
+		}
+
+		await this.ctx.db.transaction(async (transaction) => {
+			transaction.update(this.ctx.app.cultivarCollections, id, patch);
 
 			if (reparent) {
 				await this.#rewriteDescendantAncestors(transaction, id, newAncestorIds);
@@ -327,34 +346,35 @@ export class CultivarController {
 	};
 
 	/**
-	 * Rewrites the ancestorIds of every descendant of a collection after it moved.
+	 * Rewrites the ancestorIds of every descendant of a collection after it
+	 * moved.
 	 * @param transaction The transaction to write in.
 	 * @param collectionId The collection which moved.
 	 * @param collectionAncestorIds The collection's new ancestors.
 	 */
 	async #rewriteDescendantAncestors(
-		transaction: Parameters<Parameters<ControllerContext['triplit']['transact']>[0]>[0],
+		transaction: TransactionScope,
 		collectionId: string,
-		collectionAncestorIds: Set<string>
+		collectionAncestorIds: string[]
 	): Promise<void> {
-		const descendants = await this.ctx.triplit.fetch(
-			this.ctx.triplit
-				.query('cultivarCollections')
-				.Where(['ancestorIds', 'has', collectionId])
+		const descendants = await this.ctx.db.all(
+			this.ctx.app.cultivarCollections.where({
+				ancestorIds: { contains: collectionId }
+			})
 		);
 		/** Parents are processed before their children, shallowest first. */
-		descendants.sort((a, b) => a.ancestorIds.size - b.ancestorIds.size);
+		descendants.sort((a, b) => a.ancestorIds.length - b.ancestorIds.length);
 
-		const resolved = new Map<string, Set<string>>([
-			[collectionId, collectionAncestorIds]
-		]);
+		const resolved = new Map<string, string[]>([[collectionId, collectionAncestorIds]]);
 		for (const descendant of descendants) {
 			const parentAncestorIds = resolved.get(descendant.parentId ?? '');
 			if (!parentAncestorIds) continue;
-			const ancestorIds = new Set<string>([...parentAncestorIds, descendant.parentId!]);
+			const ancestorIds = [
+				...new Set([...parentAncestorIds, descendant.parentId as string])
+			];
 			resolved.set(descendant.id, ancestorIds);
-			await transaction.update('cultivarCollections', descendant.id, (draft) => {
-				draft.ancestorIds = ancestorIds;
+			transaction.update(this.ctx.app.cultivarCollections, descendant.id, {
+				ancestorIds
 			});
 		}
 	}
@@ -368,9 +388,7 @@ export class CultivarController {
 		const collection = await this.#getCollectionOrError(id);
 		await this.#requireCollectionEdit(collection);
 
-		const collectionCultivars = await this.ctx.triplit.fetch(
-			this.ctx.triplit.query('cultivars').Where(['collectionId', '=', id])
-		);
+		const collectionCultivars = await this.#cultivarsIn(id);
 		/** Parents before children, so copies can be re-linked as they are made. */
 		const cultivarIds = new Set(collectionCultivars.map((cultivar) => cultivar.id));
 		const orderedCultivars = [...collectionCultivars].sort(
@@ -379,24 +397,25 @@ export class CultivarController {
 				this.#depthWithin(b, collectionCultivars)
 		);
 
-		const children = await this.ctx.triplit.fetch(
-			this.ctx.triplit.query('cultivarCollections').Where(['parentId', '=', id])
+		const children = await this.ctx.db.all(
+			this.ctx.app.cultivarCollections.where({ parentId: id })
 		);
-		const descendants = await this.ctx.triplit.fetch(
-			this.ctx.triplit.query('cultivarCollections').Where(['ancestorIds', 'has', id])
+		const descendants = await this.ctx.db.all(
+			this.ctx.app.cultivarCollections.where({ ancestorIds: { contains: id } })
 		);
 
-		await this.ctx.triplit.transact(async (transaction) => {
+		await this.ctx.db.transaction(async (transaction) => {
 			for (const child of children) {
 				const subtreeIds = [
 					child.id,
 					...descendants
-						.filter((descendant) => descendant.ancestorIds.has(child.id))
+						.filter((descendant) => descendant.ancestorIds.includes(child.id))
 						.map((descendant) => descendant.id)
 				];
-				const subtreeCultivars = await this.ctx.triplit.fetch(
-					this.ctx.triplit.query('cultivars').Where(['collectionId', 'in', subtreeIds])
+				const subtreeCultivars = await this.ctx.db.all(
+					this.ctx.app.cultivars.where({ collectionId: { in: subtreeIds } })
 				);
+
 				/** Every name the child's own cultivars answer to, normalized, to the cultivar. */
 				const childNames = new Map<string, string>();
 				for (const childCultivar of subtreeCultivars) {
@@ -422,16 +441,18 @@ export class CultivarController {
 					const parentId = cultivar.parentId
 						? (replacementIds.get(cultivar.parentId) ?? cultivar.parentId)
 						: null;
-					const copy = await transaction.insert('cultivars', {
+					const copy = await transaction.insert(this.ctx.app.cultivars, {
 						collectionId: child.id,
+						gardenId: child.gardenId,
 						name: cultivar.name,
-						names: new Set(copiedNames),
+						names: copiedNames,
 						category: cultivar.category,
-						tags: new Set(cultivar.tags),
+						tags: [...cultivar.tags],
 						abbreviation: cultivar.abbreviation,
 						scientificName: cultivar.scientificName,
 						description: cultivar.description,
 						attributes: cultivar.attributes,
+						createdAt: new Date(),
 						parentId
 					});
 					replacementIds.set(cultivar.id, copy.id);
@@ -447,26 +468,26 @@ export class CultivarController {
 							? replacementIds.get(subtreeCultivar.parentId)
 							: undefined;
 					if (replacementId) {
-						await transaction.update('cultivars', subtreeCultivar.id, (draft) => {
-							draft.parentId = replacementId;
+						transaction.update(this.ctx.app.cultivars, subtreeCultivar.id, {
+							parentId: replacementId
 						});
 					}
 				}
 
-				const newAncestorIds = new Set(
-					[...collection.ancestorIds].filter((ancestorId) => ancestorId !== id)
+				const newAncestorIds = [...collection.ancestorIds].filter(
+					(ancestorId) => ancestorId !== id
 				);
-				await transaction.update('cultivarCollections', child.id, (draft) => {
-					draft.parentId = collection.parentId;
-					draft.ancestorIds = newAncestorIds;
+				transaction.update(this.ctx.app.cultivarCollections, child.id, {
+					parentId: collection.parentId,
+					ancestorIds: newAncestorIds
 				});
 				await this.#rewriteDescendantAncestors(transaction, child.id, newAncestorIds);
 			}
 
 			for (const cultivar of collectionCultivars) {
-				await transaction.delete('cultivars', cultivar.id);
+				transaction.delete(this.ctx.app.cultivars, cultivar.id);
 			}
-			await transaction.delete('cultivarCollections', id);
+			transaction.delete(this.ctx.app.cultivarCollections, id);
 		});
 	};
 
@@ -495,18 +516,22 @@ export class CultivarController {
 			await this.#requireValidCultivarParent(collection, data.parentId);
 		}
 
-		return await this.ctx.triplit.insert('cultivars', {
+		const cultivar = this.ctx.db.insert(this.ctx.app.cultivars, {
 			collectionId: collection.id,
+			gardenId: collection.gardenId,
 			name: data.name,
-			names: new Set(data.names),
+			names: data.names,
 			category: data.category ?? null,
-			tags: new Set(data.tags),
+			tags: data.tags,
 			abbreviation: data.abbreviation,
-			scientificName: data.scientificName,
+			scientificName: data.scientificName ?? null,
 			description: data.description,
 			parentId: data.parentId ?? null,
-			attributes: attributesToStored(data.attributes) as Cultivar['attributes']
+			attributes: attributesToStored(data.attributes) as JsonValue,
+			createdAt: new Date()
 		});
+		await cultivar.wait({ tier: 'global' });
+		return cultivar.value;
 	};
 
 	/** Updates a cultivar. Attributes, if present, replace the stored attributes. */
@@ -527,21 +552,22 @@ export class CultivarController {
 			await this.#requireValidCultivarParent(collection, data.parentId, id);
 		}
 
-		await this.ctx.triplit.update('cultivars', id, (draft) => {
-			if (data.name !== undefined) draft.name = data.name;
-			if (data.names !== undefined) draft.names = new Set(data.names);
-			if (data.abbreviation !== undefined) draft.abbreviation = data.abbreviation;
-			if (data.scientificName !== undefined) draft.scientificName = data.scientificName;
-			if (data.description !== undefined) draft.description = data.description;
-			if (data.parentId !== undefined) draft.parentId = data.parentId;
-			if (data.category !== undefined) draft.category = data.category;
-			if (data.tags !== undefined) draft.tags = new Set(data.tags);
-			if (data.attributes) {
-				draft.attributes = attributesToStored(
-					data.attributes
-				) as Cultivar['attributes'];
-			}
-		});
+		const patch: RowPatch<AppBinding['cultivars']> = {};
+		if (data.name !== undefined) patch.name = data.name;
+		if (data.names !== undefined) patch.names = data.names;
+		if (data.abbreviation !== undefined) patch.abbreviation = data.abbreviation;
+		if (data.scientificName !== undefined) patch.scientificName = data.scientificName;
+		if (data.description !== undefined) patch.description = data.description;
+		if (data.parentId !== undefined) patch.parentId = data.parentId;
+		if (data.category !== undefined) patch.category = data.category;
+		if (data.tags !== undefined) patch.tags = data.tags;
+		if (data.attributes) {
+			patch.attributes = attributesToStored(data.attributes) as JsonValue;
+		}
+
+		await this.ctx.db
+			.update(this.ctx.app.cultivars, id, patch)
+			.wait({ tier: 'global' });
 	};
 
 	/** Deletes a cultivar. Cultivars which inherited from it are reparented to its parent. */
@@ -550,16 +576,16 @@ export class CultivarController {
 		const collection = await this.#getCollectionOrError(cultivar.collectionId);
 		await this.#requireCollectionEdit(collection);
 
-		const children = await this.ctx.triplit.fetch(
-			this.ctx.triplit.query('cultivars').Where(['parentId', '=', id])
+		const children = await this.ctx.db.all(
+			this.ctx.app.cultivars.where({ parentId: id })
 		);
-		await this.ctx.triplit.transact(async (transaction) => {
+		await this.ctx.db.transaction(async (transaction) => {
 			for (const child of children) {
-				await transaction.update('cultivars', child.id, (draft) => {
-					draft.parentId = cultivar.parentId;
+				transaction.update(this.ctx.app.cultivars, child.id, {
+					parentId: cultivar.parentId
 				});
 			}
-			await transaction.delete('cultivars', id);
+			transaction.delete(this.ctx.app.cultivars, id);
 		});
 	};
 }

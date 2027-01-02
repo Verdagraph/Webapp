@@ -1,41 +1,33 @@
-import type { QueryResult } from '@triplit/client';
+import { app } from '@vdg-webapp/models';
 
-import { schema } from '@vdg-webapp/models';
+/**
+ * Builders rather than constants: a query carries no variables, so the caller
+ * passes the values it filters on.
+ */
 
-import triplit from '$data/triplit';
+export const gardenQuery = (id: string) => app.gardens.where({ id });
 
-export const gardenQuery = triplit.query('gardens').Id('$query.id');
+/**
+ * By slug, which is what a garden URL carries. The row id is a uuid, so every
+ * route that scopes by garden resolves the slug through this first.
+ */
+export const gardenSlugQuery = (slug: string) => app.gardens.where({ slug });
 
-export const adminGardensQuery = triplit
-	.query('gardens')
-	.Where('adminIds', 'has', '$session.profileId');
+export const adminGardensQuery = (profileId: string) =>
+	app.gardens.where({ adminIds: { contains: profileId } });
 
-export const editorGardensQuery = triplit
-	.query('gardens')
-	.Where('editorIds', 'has', '$session.profileId');
+export const editorGardensQuery = (profileId: string) =>
+	app.gardens.where({ editorIds: { contains: profileId } });
 
-export const viewerGardensQuery = triplit
-	.query('gardens')
-	.Where(['viewerIds', 'has', '$session.profileId']);
+export const viewerGardensQuery = (profileId: string) =>
+	app.gardens.where({ viewerIds: { contains: profileId } });
 
-export const favoriteMembershipsQuery = triplit
-	.query('gardenMemberships')
-	.Where('favorite', '=', true)
-	.Where(['userId', '=', '$session.profileId'])
-	.Include('garden');
+export const favoriteMembershipsQuery = (profileId: string) =>
+	app.gardenMemberships
+		.where({ favorite: true, userId: profileId })
+		.include({ garden: true });
 
-export type FavoriteMembershipsQueryResult = QueryResult<
-	typeof schema,
-	typeof favoriteMembershipsQuery
->;
-
-export const acceptancePendingMembershipsQuery = triplit
-	.query('gardenMemberships')
-	.Where('status', '!=', 'ACCEPTED')
-	.Where(['userId', '=', '$session.profileId'])
-	.Include('garden');
-
-export type AcceptancePendingMembershipsQueryResult = QueryResult<
-	typeof schema,
-	typeof acceptancePendingMembershipsQuery
->;
+export const acceptancePendingMembershipsQuery = (profileId: string) =>
+	app.gardenMemberships
+		.where({ status: { ne: 'ACCEPTED' }, userId: profileId })
+		.include({ garden: true });

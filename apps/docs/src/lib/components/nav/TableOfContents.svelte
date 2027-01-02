@@ -33,6 +33,7 @@
                         is also passed down, so you can display headings
                         however you want.
                     -->
+					<!-- eslint-disable-next-line svelte/no-at-html-tags - the heading node is this page's own DOM. -->
 					{@html heading.node.innerHTML}
 				</a>
 				{#if heading.children && heading.children.length}
