@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { app as tables } from '@vdg-webapp/models';
 import permissions from '@vdg-webapp/models/permissions' with { type: 'json' };
 
+import { auth } from './auth/auth.js';
 import env from './env.js';
 import {
 	REFRESH_COOKIE_NAME,
@@ -33,20 +34,22 @@ export const jazz = createJazz({
 	store: sqlite({ path: env.JAZZ_STORE_PATH, blobs: files() }),
 
 	/**
-	 * Who sent the request, from the app's own session. Only reads and verifies
-	 * it: a token that needs refreshing is refreshed by the existing refresh
-	 * route, not here.
+	 * Who sent the request. Only reads and verifies the credential, never renews
+	 * it. The expiry is the credential's own, and `jazz.revokeUser` ends an open
+	 * sync connection sooner.
 	 *
-	 * Two credentials, because two kinds of caller arrive. A browser opening a
-	 * sync session sends whatever it sends automatically, which is the
-	 * HTTP-only refresh cookie: the client config has no place to put a bearer
-	 * token, so a cookie is the only thing it can authenticate with. Everything
-	 * else - a native client, a script, a test - sends a bearer access token.
-	 *
-	 * The expiry is the credential's own, so a sign-out reaches an open sync
-	 * session within its lifetime. `jazz.revokeUser` ends it sooner.
+	 * The Better Auth session cookie is tried first. The web app still signs in
+	 * through the user routes, whose bearer token and refresh cookie follow.
 	 */
 	authenticate: async (request: Request) => {
+		const session = await auth.api.getSession({ headers: request.headers });
+		if (session) {
+			return {
+				userId: session.user.id,
+				expiresAt: Math.floor(session.session.expiresAt.getTime() / 1000)
+			};
+		}
+
 		const header = request.headers.get('authorization');
 		const bearer = header?.startsWith('Bearer ') ? header.slice(7) : null;
 		if (bearer) {

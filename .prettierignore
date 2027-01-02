@@ -24,5 +24,8 @@ packages/models/src/jazz.permissions.json
 packages/models/src/jazz.generated.ts
 packages/models/src/migrations/
 
+# Written by apps/server's `auth:generate` script.
+packages/models/src/auth/schema.ts
+
 # A standalone reproduction for an upstream bug report; kept as it runs.
 tools/upstream/hop-probe/

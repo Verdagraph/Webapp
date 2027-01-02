@@ -26,6 +26,9 @@ vite.config.ts.timestamp-*
 # Svelte
 **/.svelte-kit/
 
+# The development server's Jazz store
+/apps/server/data
+
 # LLM
 # Local Claude Code state stays out, but the shared pieces are versioned: a
 # cloud agent clones the repository and would otherwise have neither.

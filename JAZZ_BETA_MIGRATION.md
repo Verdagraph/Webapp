@@ -52,9 +52,12 @@ versions between them).
 Until there is data to preserve, a schema change is:
 
 ```bash
-rm packages/models/src/migrations/snapshots/*.json
+rm packages/models/src/migrations/snapshots/*.json packages/models/src/jazz.generated.ts
 pnpm --filter @vdg-webapp/models jazz:generate
 ```
+
+The generated module has to go too: `generate` reads the previous version from it and
+otherwise still asks for a migration.
 
 `generate` then writes a single fresh baseline matching the new schema. No migration
 module is created, and none is kept in the repo.
@@ -685,6 +688,46 @@ Versions: `better-auth` is at **1.7.29** (2026-11-28); the Jazz adapter declares
 the adapter to lag. Do not enable `experimental.joins` (unsupported by the adapter).
 Adding any Better Auth plugin that introduces tables means regenerating both schemas and
 reseting the schema snapshot (see below).
+
+**Phase 5 state.** In progress, as three pull requests: the server side beside the old
+auth (5a), the web app's move to it (5b), and the removal of the old auth (5c).
+
+5a adds the Better Auth tables, the `/api/auth` handler and profile creation. The old user
+routes still work, and Jazz accepts either session. Checked over HTTP against the running
+server with Mailpit: sign-up, verification, sign-in, password reset, sign-out, and the
+old sign-up, verification and sign-in.
+
+#### Finding: a user's Jazz account id is not their Better Auth user id
+
+Jazz assigns its own account id to each user `authenticate` names, and policies compare
+against that one. In a real sign-up the two differed, and a garden listing the user id in
+`adminIds` was unreadable to its owner. So a profile's row id is what
+`jazz.createAccountFor(user.id)` returns, as it already was, and not the user id as
+"Decisions" says. `better_auth_user` rows still get their UUIDs from Jazz.
+
+#### Finding: a sign-up can stop halfway
+
+The adapter has no transactions, so the user, its credential and the profile are separate
+writes. Each gap has a repair:
+
+- **No profile.** The username is also the Better Auth user's `name`. Every new session
+  checks for the profile and creates it if it is missing, so the next sign-in repairs it.
+- **No credential.** The email is taken and no password works. Resetting the
+  password creates the credential.
+
+Two sign-ups racing for one username can both pass the check. The later profile takes a
+suffix, so its owner can still sign in.
+
+#### Finding: the schema CLI moved
+
+`@better-auth/cli` is deprecated and stops at 1.4. The `auth` package, from the same
+publisher, replaces it and is versioned with `better-auth`. `pnpm auth:generate` in
+`apps/server` runs it.
+
+#### Finding: emails could not be sent
+
+`import * as handlebars` has no `compile` under Node's module loader, so the old sign-up
+failed as soon as it built the email sender. Fixed in 5a with a default import.
 
 ### Phase 6: Fastify to Hono
 

@@ -2,10 +2,29 @@
   "$schema": "https://jazz.tools/schemas/jazz.permissions.v1.json",
   "$generated": {
     "by": "jazz-tools generate from schema.ts — edit the TypeScript, not this file",
-    "sha256": "1e926afee8252eeb994f5b9f93fbefcfb81647c3cf98242e5205cb249e94b88e"
+    "sha256": "74ee8b1267724a8bc2d866d4a17cb1aa91aea6290b0be30eda44e4d3d63585f6"
   },
   "tables": {
     "accounts": { "read": "profileId = session.user" },
+    "better_auth_account": {
+      "read": "false",
+      "insert": "false",
+      "update": "false",
+      "delete": "false"
+    },
+    "better_auth_session": {
+      "read": "false",
+      "insert": "false",
+      "update": "false",
+      "delete": "false"
+    },
+    "better_auth_user": { "read": "false", "insert": "false", "update": "false", "delete": "false" },
+    "better_auth_verification": {
+      "read": "false",
+      "insert": "false",
+      "update": "false",
+      "delete": "false"
+    },
     "coordinates": {
       "read": {
         "anyOf": [

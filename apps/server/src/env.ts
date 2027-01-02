@@ -38,6 +38,18 @@ const EnvSchema = z.object({
 		.number({ description: 'The port the server process is running on' })
 		.default(8000),
 
+	/** Better Auth. */
+	BETTER_AUTH_SECRET: z
+		.string({
+			description:
+				'The secret used to sign session cookies and email verification links. Must be set in production.'
+		})
+		.min(32)
+		.default('development-only-secret-not-for-production'),
+	SESSION_EXPIRY_S: z
+		.number({ description: 'How long a session lasts without use, in seconds.' })
+		.default(3 * 24 * 60 * 60),
+
 	/** JWTs. */
 	ACCESS_TOKEN_SECRET: z
 		.string({
@@ -102,4 +114,10 @@ const EnvSchema = z.object({
 });
 
 const env = EnvSchema.parse(process.env);
+
+/** The default is public, so sessions signed with it can be forged. */
+if (process.env.NODE_ENV === 'production' && !process.env.BETTER_AUTH_SECRET) {
+	throw new Error('BETTER_AUTH_SECRET must be set in production.');
+}
+
 export default env;

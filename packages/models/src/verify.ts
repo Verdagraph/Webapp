@@ -531,6 +531,34 @@ async function main() {
 			.wait({ tier: 'global' })
 	);
 
+	const authUser = backend.insert(app.better_auth_user, {
+		name: 'alice',
+		email: 'alice@example.com',
+		emailVerified: true,
+		createdAt: new Date(),
+		updatedAt: new Date()
+	}).value;
+	check(
+		'the backend reads an auth user',
+		(await backend.one(app.better_auth_user.where({ id: authUser.id }))) != null
+	);
+	check(
+		'no client reads the auth tables',
+		(
+			await Promise.all([
+				dbs.alice.all(app.better_auth_user),
+				dbs.alice.all(app.better_auth_session),
+				dbs.alice.all(app.better_auth_account),
+				dbs.alice.all(app.better_auth_verification)
+			])
+		).every((rows) => rows.length === 0)
+	);
+	await checkDenied('no client writes an auth user', async () =>
+		dbs.alice
+			.update(app.better_auth_user, authUser.id, { emailVerified: false })
+			.wait({ tier: 'global' })
+	);
+
 	await checkAllowed('bob (editor) creates a plant group', async () =>
 		dbs.bob
 			.insert(app.plantGroups, { gardenId: hiddenGarden.id, name: 'Row 1' })

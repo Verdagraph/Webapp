@@ -1,5 +1,6 @@
 import { schema as s } from 'jazz-tools';
 
+import { permissions as authPermissions, tables as authTables } from './auth/schema.js';
 import { buildAccountsRules } from './credentials/permissions.js';
 import { credentialSchema } from './credentials/schema.js';
 import {
@@ -44,6 +45,7 @@ import { workspaceSchema } from './workspaces/schema.js';
  * those is redundant.
  */
 export const schema = s.defineSchema({
+	...authTables,
 	...profileSchema,
 	...credentialSchema,
 	...gardenSchema,
@@ -61,6 +63,8 @@ export type AppSchema = typeof schema;
  * table with no rules at all is closed to clients entirely.
  */
 export const permissions = schema.definePermissions({
+	...authPermissions,
+
 	profiles: buildProfilesRules(schema),
 	accounts: buildAccountsRules(schema),
 

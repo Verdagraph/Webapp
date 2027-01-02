@@ -1,7 +1,9 @@
+import { fromNodeHeaders } from 'better-auth/node';
 import env from 'env.js';
 import Fastify from 'fastify';
 import { serializerCompiler, validatorCompiler } from 'fastify-type-provider-zod';
 
+import { auth } from './auth/auth.js';
 import { backendDb, jazz } from './jazz.js';
 import {
 	registerAuth,
@@ -16,6 +18,9 @@ import {
 /** Jazz answers everything under here; nothing else may claim the path. */
 const JAZZ_BASE_PATH = '/jazz';
 
+/** Better Auth answers everything under here, and parses its own bodies. */
+const AUTH_BASE_PATH = '/api/auth';
+
 export const buildApp = async () => {
 	const app = Fastify({ logger: true });
 
@@ -28,7 +33,10 @@ export const buildApp = async () => {
 		'application/json',
 		{ parseAs: 'buffer' },
 		(request, body, done) => {
-			if (request.url.startsWith(JAZZ_BASE_PATH)) {
+			if (
+				request.url.startsWith(JAZZ_BASE_PATH) ||
+				request.url.startsWith(AUTH_BASE_PATH)
+			) {
 				done(null, body);
 				return;
 			}
@@ -47,6 +55,19 @@ export const buildApp = async () => {
 		 */
 		reply.hijack();
 		jazz.nodeHandler(request.raw, reply.raw);
+	});
+
+	app.all(`${AUTH_BASE_PATH}/*`, async (request, reply) => {
+		const response = await auth.handler(
+			new Request(new URL(request.url, env.CLIENT_BASE_URL), {
+				method: request.method,
+				headers: fromNodeHeaders(request.headers),
+				body: request.body as Buffer<ArrayBuffer> | undefined
+			})
+		);
+		reply.code(response.status);
+		response.headers.forEach((value, name) => reply.header(name, value));
+		return reply.send(response.body ? await response.text() : null);
 	});
 
 	/** Basic middlewares. */
