@@ -2,7 +2,7 @@
   "$schema": "https://jazz.tools/schemas/jazz.app.v1.json",
   "$generated": {
     "by": "jazz-tools generate from schema.ts — edit the TypeScript, not this file",
-    "sha256": "679bfbd60013dfb85a05fea07a1602e9c4ea3e158f1da390d341bb53b7f5065d"
+    "sha256": "34e4d10a97b4e1a371d54365ae4be8716c7e998a3e1a046997a4ca2d5aa0adc8"
   },
   "tables": {
     "accounts": {
@@ -57,10 +57,7 @@
         "gardenId": "uuid?",
         "name": "string",
         "names": { "array": "string", "default": [] },
-        "category": {
-          "enum": ["VEGETABLE", "FRUIT", "HERB", "FLOWER", "COVER_CROP", "OTHER"],
-          "optional": true
-        },
+        "category": "string?",
         "tags": { "array": "string", "default": [] },
         "abbreviation": "string",
         "scientificName": "string?",
@@ -212,17 +209,7 @@
     "observations": {
       "columns": {
         "gardenId": "uuid",
-        "type": {
-          "enum": [
-            "plant-seed",
-            "plant-germ",
-            "plant-harvest",
-            "plant-expiry",
-            "plant-dormancy-enter",
-            "plant-growth-enter",
-            "plant-flower"
-          ]
-        },
+        "type": "string",
         "entityIds": { "array": "uuid", "default": [] },
         "date": "timestamp",
         "data": { "json": true, "default": {} }

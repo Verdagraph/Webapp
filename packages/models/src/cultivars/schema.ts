@@ -1,9 +1,6 @@
 import { schema as s } from 'jazz-tools';
 
-import {
-	CultivarCategoryEnumOptions,
-	CultivarCollectionVisibilityEnumOptions
-} from './types.js';
+import { CultivarCollectionVisibilityEnumOptions } from './types.js';
 
 export const cultivarSchema = {
 	cultivarCollections: s.table(
@@ -77,8 +74,16 @@ export const cultivarSchema = {
 			/** Other names the cultivar answers to. Unique among the collection's names. */
 			names: s.array(s.string()).default([]),
 
-			/** Kind of plant. Inherited from the parent cultivar when unset. */
-			category: s.enum(...CultivarCategoryEnumOptions).optional(),
+			/**
+			 * Kind of plant. Inherited from the parent cultivar when unset.
+			 *
+			 * A plain string rather than an enum, for the same reason as
+			 * `observations.type`: an enum variant's position is its sort order, so
+			 * a new category could only be appended and would need a migration.
+			 * `Cultivar` narrows it back to `CultivarCategory`, and the command
+			 * schema is what rejects an unknown value on the way in.
+			 */
+			category: s.string().optional(),
 
 			/** Free-form labels such as open-pollinated or cut-flower. Added to the parent's. */
 			tags: s.array(s.string()).default([]),

@@ -295,15 +295,7 @@
       },
       {
         "column_type": {
-          "type": "Enum",
-          "variants": [
-            "VEGETABLE",
-            "FRUIT",
-            "HERB",
-            "FLOWER",
-            "COVER_CROP",
-            "OTHER"
-          ]
+          "type": "Text"
         },
         "name": "category",
         "nullable": true
@@ -1141,16 +1133,7 @@
       },
       {
         "column_type": {
-          "type": "Enum",
-          "variants": [
-            "plant-seed",
-            "plant-germ",
-            "plant-harvest",
-            "plant-expiry",
-            "plant-dormancy-enter",
-            "plant-growth-enter",
-            "plant-flower"
-          ]
+          "type": "Text"
         },
         "name": "type",
         "nullable": false

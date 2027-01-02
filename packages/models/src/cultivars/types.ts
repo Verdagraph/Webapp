@@ -42,7 +42,8 @@ export type CultivarCollectionVisibility =
  * generated type says only `JsonValue`; these narrow it to the shape the
  * command schema defines, which is what the database actually holds.
  */
-export type Cultivar = Omit<GeneratedCultivar, 'attributes'> & {
+export type Cultivar = Omit<GeneratedCultivar, 'attributes' | 'category'> & {
+	category: CultivarCategory | null;
 	attributes: CultivarAttributes;
 };
 export type CultivarCollection = GeneratedCultivarCollection;

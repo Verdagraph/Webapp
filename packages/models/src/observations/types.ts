@@ -1,4 +1,5 @@
 import type { Observation as GeneratedObservation } from '../jazz.generated.js';
+import type { ObservationId } from './ids.js';
 
 /**
  * An observation whose payload has not been narrowed.
@@ -9,12 +10,14 @@ import type { Observation as GeneratedObservation } from '../jazz.generated.js';
  * specific `Observation<TData>` mutually unassignable, so neither the registry
  * nor the components it holds would typecheck. Readers narrow by `type`.
  */
-export type GenericObservation = Omit<GeneratedObservation, 'data'> & {
+export type GenericObservation = Omit<GeneratedObservation, 'data' | 'type'> & {
+	type: ObservationId;
 	/* eslint-disable-next-line @typescript-eslint/no-explicit-any */
 	data?: any;
 };
 
 /** An observation of a known type, with its payload shape. */
-export type Observation<TData> = Omit<GeneratedObservation, 'data'> & {
+export type Observation<TData> = Omit<GeneratedObservation, 'data' | 'type'> & {
+	type: ObservationId;
 	data: TData;
 };
