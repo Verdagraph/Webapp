@@ -13,6 +13,9 @@ import type { CultivarAttributes } from './attributes/index.js';
  * UNLISTED: the collection is visibile to anyone but is not listed
  *     on any public page - a link is required.
  * PUBLIC: the collection is visible to anyone and may be searchable.
+ *
+ * Backs an enum column, so the order is stored: a new variant appends to the
+ * end, and adding one needs a migration.
  */
 export const CultivarCollectionVisibilityEnumOptions = [
 	'HIDDEN',

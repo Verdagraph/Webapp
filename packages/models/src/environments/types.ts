@@ -7,6 +7,9 @@ import type { EnvironmentAttributes } from './attributes/index.js';
  * - WORKSPACE: the environment applies to a workspace.
  * - PLANTING_AREA: the environment applies to a planting area.
  * - INDEPENDENT: the environment applies to an independent geometry.
+ *
+ * Backs an enum column, so the order is stored: a new variant appends to the
+ * end, and adding one needs a migration.
  */
 export const EnvironmentParentTypeEnumOptions = [
 	'GARDEN',

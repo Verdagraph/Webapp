@@ -1,6 +1,9 @@
 /**
  * How a plant was created. Kept in its own file so cultivar attributes can use it
  * without importing the plant schema, which itself imports cultivar attributes.
+ *
+ * Backs an enum column, so the order is stored: a new variant appends to the
+ * end, and adding one needs a migration.
  */
 export const OriginEnumOptions = [
 	'DIRECT_SEED',

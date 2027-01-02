@@ -9,6 +9,9 @@ import type {
  * UNLISTED: the garden is visibile to anyone but is not listed
  *     on any public page - a link is required.
  * PUBLIC: the garden is visible to anyone and may be searchable.
+ *
+ * Backs an enum column, so the order is stored: a new variant appends to the
+ * end, and adding one needs a migration.
  */
 export const GardenVisibilityEnumOptions = ['HIDDEN', 'UNLISTED', 'PUBLIC'] as const;
 
@@ -18,6 +21,9 @@ export const GardenVisibilityEnumOptions = ['HIDDEN', 'UNLISTED', 'PUBLIC'] as c
  * EDITOR: routine changes in model state are supported, such as adding plant models,
  *     while configuration changes such as garden attributes are not.
  * VIEWER: Read-only access.
+ *
+ * Backs an enum column, so the order is stored: a new variant appends to the
+ * end, and adding one needs a migration.
  */
 export const GardenMembershipRoleEnumOptions = ['ADMIN', 'EDITOR', 'VIEWER'] as const;
 
@@ -26,6 +32,9 @@ export const GardenMembershipRoleEnumOptions = ['ADMIN', 'EDITOR', 'VIEWER'] as 
  * CREATED: the invite has been created but no notification has been sent.
  * PENDING: a notification has been sent and is pending acceptance.
  * ACCEPTED: the membership has been accepted.
+ *
+ * Backs an enum column, so the order is stored: a new variant appends to the
+ * end, and adding one needs a migration.
  */
 export const GardenMembershipStatusEnumOptions = [
 	'CREATED',

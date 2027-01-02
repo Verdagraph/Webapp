@@ -16,6 +16,9 @@ import type {
  * POLYGON: a closed shape specified by a number of sides and their length.
  * ELLIPSE: a closed shape specified by a major and minor radius.
  * LINES: a closed or open shape specified by a set of joined line segments.`
+ *
+ * Backs an enum column, so the order is stored: a new variant appends to the
+ * end, and adding one needs a migration.
  */
 export const GeometryTypeEnumOptions = [
 	'RECTANGLE',
